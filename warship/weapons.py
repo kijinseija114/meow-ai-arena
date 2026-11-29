@@ -1,5 +1,5 @@
 """Warship's game-space salvos. Distances are metres and times are 20 Hz ticks."""
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 import random
 
@@ -22,13 +22,26 @@ class Weapon:
     he: int = 0
     ap: int = 0
     overpenetration: int = 0
+    overpen_ratio: int = 5
+    ap_armor_factor: int = 1
+    torpedo_speed: float = 0
 
 
 SMALL = Weapon("small", 15_000, 4 * TICKS_PER_SECOND, 3, 6, 1)
 MEDIUM = Weapon("medium", 25_000, 15 * TICKS_PER_SECOND, 5, 12, 2)
 HEAVY = Weapon("heavy", 30_000, 30 * TICKS_PER_SECOND, 8, 18, 3)
-TORPEDO = Weapon("torpedo", 40_000, 50 * TICKS_PER_SECOND)
+TORPEDO = Weapon("torpedo", 40_000, 50 * TICKS_PER_SECOND, torpedo_speed=TORPEDO_SPEED)
 BOMB = Weapon("bomb", 0, 0, he=12)
+
+# V6 guns use the armor on the target's actual blueprint, including custom
+# designs. Heavy AP can fuse on cruiser plating; lighter AP loses more to armor.
+V6_GUNS = {
+    SMALL: replace(SMALL, ap_armor_factor=2),
+    MEDIUM: replace(MEDIUM, ap_armor_factor=2),
+    HEAVY: replace(HEAVY, overpen_ratio=12),
+}
+V6_SURFACE_TORPEDO = replace(TORPEDO, torpedo_speed=760)
+V6_SURFACE_WEAPONS = {**V6_GUNS, TORPEDO: V6_SURFACE_TORPEDO}
 
 # Each entry is one independently reloading, addressable mount and its barrel count.
 LOADOUTS = {
@@ -47,9 +60,9 @@ def _damage(weapon, ammo, distance, ship):
         return max(0, round(weapon.he - ship.armor, 6))
     # Test overpenetration *after* the loss at each full 30% range.
     power = weapon.ap - math.floor(distance * 10 / (3 * weapon.range))
-    if power > 5 * ship.armor:
+    if power > weapon.overpen_ratio * ship.armor:
         return weapon.overpenetration
-    return max(0, round(power - ship.armor, 6))
+    return max(0, round(power - weapon.ap_armor_factor * ship.armor, 6))
 
 
 # A quadratic height curve is drawn over eased horizontal progress.
@@ -189,7 +202,7 @@ class Arsenal:
             weapon, ammo = TORPEDO, "TORP"
             angle = math.radians(drop_heading)
             dx, dy = weapon.range*math.cos(angle), weapon.range*math.sin(angle)
-            span = weapon.range / TORPEDO_SPEED * TICKS_PER_SECOND
+            span = weapon.range / weapon.torpedo_speed * TICKS_PER_SECOND
         elif kind == "bomber":
             weapon, ammo = BOMB, "HE"
             dx, dy = target_x-x, target_y-y
@@ -231,7 +244,7 @@ class Arsenal:
                 # Fixed, symmetric fan. Each track keeps its own initial direction.
                 angle = math.atan2(dy, dx) + math.radians(1.5 * lateral)
                 travel_x, travel_y = spec.range * math.cos(angle), spec.range * math.sin(angle)
-                span = spec.range / TORPEDO_SPEED * TICKS_PER_SECOND
+                span = spec.range / spec.torpedo_speed * TICKS_PER_SECOND
             else:
                 offset = 12 * lateral
                 x0 -= dy / distance * offset

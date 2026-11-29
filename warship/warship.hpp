@@ -61,6 +61,17 @@ struct Mount {
     std::string kind;  // small, medium, heavy, torpedo
     int barrels, range, reload, remaining;  // metres, ticks, ticks
 };
+constexpr double surface_torpedo_speed_v6 = 760;
+
+// Damage of one V6 arena gun hit. Supply the observed range in game metres.
+inline double gun_damage_v6(const Mount& mount, bool ap, double armor, double distance) {
+    const bool heavy = mount.kind == "heavy";
+    const bool small = mount.kind == "small";
+    if (!ap) return std::fmax(0.0, (heavy ? 8 : small ? 3 : 5) - armor);
+    const int power = (heavy ? 18 : small ? 6 : 12) - int(std::floor(distance * 10 / (3 * mount.range)));
+    if (power > (heavy ? 12 : 5) * armor) return heavy ? 3 : small ? 1 : 2;
+    return std::fmax(0.0, power - (heavy ? 1 : 2) * armor);
+}
 struct Projectile {
     int id, owner;
     std::string kind, ammo;

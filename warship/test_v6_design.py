@@ -1,23 +1,91 @@
 """Sixth-edition shipyard, live loadouts, and hit-radius compatibility."""
 from fractions import Fraction
+from dataclasses import replace
 import math
 import unittest
+from unittest.mock import patch
 
 if __package__:
     from .aviation import SHIP_AA
-    from .design import catalog, preset_design, quote, weight_factors
+    from .design import FRAMES_V6, catalog, preset_design, quote, weight_factors
     from .fleet import FleetGame
     from .simulation import Game, HULLS, HULLS_V6
-    from .weapons import BOMB, SMALL, TORPEDO, Shot
+    from .weapons import BOMB, SMALL, TORPEDO, Shot, _damage
 else:
     from aviation import SHIP_AA
-    from design import catalog, preset_design, quote, weight_factors
+    from design import FRAMES_V6, catalog, preset_design, quote, weight_factors
     from fleet import FleetGame
     from simulation import Game, HULLS, HULLS_V6
-    from weapons import BOMB, SMALL, TORPEDO, Shot
+    from weapons import BOMB, SMALL, TORPEDO, Shot, _damage
 
 
 class V6DesignTests(unittest.TestCase):
+    def test_cve_discount_only_changes_the_v6_frame_price(self):
+        for version, price in ((5, 4800), (6, 4600)):
+            self.assertEqual(catalog(version)["preset_prices"]["cve"], price)
+            self.assertEqual(quote({"hull": "cve"}, version).price, price)
+        for blueprint in ({"hull": "cve"}, {"hull": "cve", "armor": 2, "compartments": 20}):
+            with patch.dict(FRAMES_V6, cve=replace(FRAMES_V6["cve"], price=600)):
+                old = quote(blueprint, 6).to_dict()
+            current = quote(blueprint, 6).to_dict()
+            self.assertEqual(current, dict(old, price=old["price"]-200, prices=dict(old["prices"], frame=400)))
+
+    def test_discount_funds_teammate_at_default_team_budget(self):
+        kinds = ["cve", "dd", "ca", "bb", "cv"] * 2
+        designs = [None] * 10
+        designs[1] = {"hull": "dd", "compartments": 32.2}
+        team = FleetGame("team", kinds, designs=designs, rules_version=6)
+        self.assertEqual(team.budget, 29_943)
+        self.assertEqual(team.spend, [29_943, 29_743])
+        self.assertEqual(team.quotes[0].price, 4600)
+        self.assertEqual(team.quotes[1].price, 2558)
+        self.assertEqual(FleetGame("ffa", ["cve", "cv"], rules_version=6).budget, 9573)
+        self.assertEqual(catalog(6)["budgets"], {"team": 29_943, "ffa": 9573})
+        with self.assertRaisesRegex(ValueError, "budget"):
+            FleetGame("team", kinds, designs=designs, rules_version=5)
+
+    def test_caliber_and_actual_plating_control_damage_on_mixed_designs(self):
+        designs = [dict(hull="dd", modules=["heavy2", "medium2", "torpedo3"]),
+                   dict(hull="bb", armor=1.5), dict(hull="cl", armor=4)]
+        game = FleetGame("ffa", ["dd", "bb", "cl"], designs=designs, rules_version=6)
+        shooter, thin, thick = game.ships
+        heavy, medium, torpedo = [weapon for weapon, _ in game.arsenal.racks[0]]
+        self.assertEqual(_damage(heavy, "AP", 12_000, thin), 15.5)
+        self.assertEqual(_damage(heavy, "AP", 12_000, shooter), 3)
+        self.assertEqual(_damage(medium, "AP", 12_000, thick), 3)
+        self.assertEqual(_damage(medium, "HE", 12_000, thick), 1)
+        for target in (thin, thick):
+            self.assertAlmostEqual(4 * _damage(torpedo, "TORP", 2000, target), target.max_hp)
+
+    def test_revised_bb_hull_and_guns_reach_only_v6_matches(self):
+        current = FleetGame("ffa", ["bb", "dd"], rules_version=6)
+        previous = FleetGame("ffa", ["bb", "dd"], rules_version=5)
+        self.assertEqual(current.ships[0].max_hp, quote({"hull": "bb"}, 6).hull.hp)
+        self.assertGreater(current.ships[0].max_hp, previous.ships[0].max_hp)
+        self.assertEqual(previous.ships[0].max_hp, 170)
+        self.assertEqual(Game(kinds=("bb", "dd")).ships[0].max_hp, 170)
+        for game in (previous, current):
+            self.assertEqual(game.quotes[0].price, 7952)
+        # At this distance a 1.5-armor target used to overpenetrate.
+        target = FleetGame("ffa", ["cl", "dd"], rules_version=6).ships[0]
+        self.assertEqual(_damage(previous.arsenal.racks[0][0][0], "AP", 12_000, target), 3)
+        self.assertGreater(_damage(current.arsenal.racks[0][0][0], "AP", 12_000, target), 3)
+
+    def test_v6_ship_torpedo_uses_its_own_speed_on_the_water(self):
+        for version in (5, 6):
+            with self.subTest(version=version):
+                game = FleetGame("ffa", ["dd", "cv"], rules_version=version)
+                shooter = game.ships[0]
+                shooter.x = shooter.y = 20_000
+                arsenal = game.arsenal
+                arsenal.fire(0, 0, shooter, 0, "TORP", 40_000, 20_000)
+                arsenal.airdrop(0, 1, 0, "torpedo", 20_000, 30_000, 40_000, 30_000, 0)
+                central, air = arsenal.shots[2], arsenal.shots[-1]
+                speed = 760 if version == 6 else 1000/3
+                self.assertAlmostEqual(central.state(20)[0] - central.x0, speed, delta=0.01)
+                self.assertAlmostEqual(central.span/20, 40_000/speed)
+                self.assertAlmostEqual(air.state(20)[0] - air.x0, 1000/3, delta=0.01)
+
     def test_coefficients_interpolate_in_every_band_and_drop_after_sixty(self):
         # Percentages of displacement, stock firing rate, stock HP.
         cases = ((0, 120, 110), (15, 110, 105), (30, 100, 100), (35, 100, 100),

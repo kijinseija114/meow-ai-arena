@@ -37,7 +37,7 @@ python warship/match.py team strong --vs weak --designs warship/designs/seven-pr
 
 - `--designs` 读取按席位排列的数组，或含 `ships` 数组、可选整数 `budget` 的对象。组队固定十项（A 队五席在前），死斗为 2–16 项。每项可以是蓝图对象、相对于舰队表的蓝图文件名、预设代号（如 `"bb"`），或 `null` 使用该席默认配置。例如死斗舰队表可以写成 `["my-cruiser.json","dd"]`。
 - 蓝图至少需要 `hull`，其余省略字段取该底盘的预设。`modules` 是**整份**装备清单，重复 ID 表示购买多件，空数组可以建造无武装舰。显式传入的 `--ships`、`--ships-a` 或 `--ships-b` 须与对应蓝图的底盘相符。
-- `--budget` 设置两队各自的总金币上限，死斗中设置每艘舰的相同上限。命令行金额优先于舰队表中的 `budget`。默认每队 29,943 金币，每艘死斗舰最多 9,573 金币。队伍预算仍按原五种标准舰各一艘的总价计算。第六版按武器与机库重量占比逐段调整射速和结构耐久，超预算会在开赛前报错。七种预设的实战强弱与造价见[第六版强陪练对照报告](BALANCE-V6.md)。
+- `--budget` 设置两队各自的总金币上限，死斗中设置每艘舰的相同上限。命令行金额优先于舰队表中的 `budget`。第六版默认每队 29,943 金币，每艘死斗舰最多 9,573 金币。标准 CVE 售价 4,600 金币。第六版按武器与机库重量占比逐段调整射速和结构耐久，超预算会在开赛前报错。[CVE 同预算五舰对照](CVE-TEAM-PRICING.md) · [第六版强陪练对照报告](BALANCE-V6.md)
 
 ### 编队与部署
 
@@ -153,4 +153,4 @@ python warship/render.py warship/replays/latest.json --tick 600 -o warship/repla
 
 还可用 `--camera air:0:1` 跟随 A 席 1 号编队，选择该组已升空的刻。
 
-现行造舰公式、战斗数值和裁决顺序见[第六版规则](rules.md)。七舰种全组合强陪练单挑见[第六版平衡报告](BALANCE-V6.md)。轻巡两档试价与重舰的组队采购价值见[同预算 5v5 占点赛](TEAM-PRICING-V6.md)。另有[第五版规则](rules-v5.md)、[第五版定价实验](DESIGN-BALANCE.md)和[第三版单挑实验](BALANCE.md)。
+现行造舰公式、战斗数值和裁决顺序见[第六版规则](rules.md)。七型强陪练单挑的胜负矩阵与造价建议见[重构前后单挑对照](MATRIX-REBUILT-V6.md)。BB、CL、DD 三组克制和同预算五舰复测见[战列舰平衡复盘](BB-BALANCE.md)。重构前的数据见[七舰种强陪练单挑](BALANCE-V6.md)和[同预算 5v5 占点赛](TEAM-PRICING-V6.md)。另有[第五版规则](rules-v5.md)、[第五版定价实验](DESIGN-BALANCE.md)和[第三版单挑实验](BALANCE.md)。

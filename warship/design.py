@@ -5,11 +5,11 @@ from fractions import Fraction
 import math
 
 if __package__:
-    from .simulation import HULLS_V6, Hull
-    from .weapons import SMALL, MEDIUM, HEAVY, TORPEDO
+    from .simulation import HULLS, HULLS_V6, Hull
+    from .weapons import SMALL, MEDIUM, HEAVY, TORPEDO, V6_GUNS, V6_SURFACE_WEAPONS
 else:
-    from simulation import HULLS_V6, Hull
-    from weapons import SMALL, MEDIUM, HEAVY, TORPEDO
+    from simulation import HULLS, HULLS_V6, Hull
+    from weapons import SMALL, MEDIUM, HEAVY, TORPEDO, V6_GUNS, V6_SURFACE_WEAPONS
 
 
 @dataclass(frozen=True)
@@ -62,6 +62,7 @@ FRAMES = {
 
 FRAMES_V6 = {
     **FRAMES,
+    "cve": replace(FRAMES["cve"], price=400),
     "cl": Frame(76, 475, ("medium2",)*3 + ("light2",)*2 + ("torpedo3",), 8, 1, 3, 3, 16, 1.5),
     "bc": Frame(145, 930, ("heavy2",)*3 + ("light2",)*2, 11, 2, 5, 3, 30, 3),
 }
@@ -86,9 +87,10 @@ def preset_design(kind, version=5):
                 **{key: getattr(frame, key) for key in RANGES})
 
 
-def default_budgets(prices):
-    # A team has five seats, irrespective of how many chassis the edition offers.
-    return {"team": sum(prices[kind] for kind in FRAMES), "ffa": max(prices.values())}
+def default_budgets(prices, version=5):
+    # V6 keeps the team purchasing limit fixed as individual chassis are repriced.
+    team = 29_943 if version == 6 else sum(prices[kind] for kind in FRAMES)
+    return {"team": team, "ffa": max(prices.values())}
 
 
 def catalog(version=5):
@@ -97,8 +99,15 @@ def catalog(version=5):
     result = dict(modules={key: dict(mass=m.mass, price=m.price, kind=m.weapon.kind if m.weapon else "hangar",
                                    barrels=m.barrels, role=m.role) for key, m in MODULES.items()},
                 ranges={k: dict(min=lo, max=hi, step=step) for k, (lo, hi, step) in RANGES.items()},
-                presets=presets, preset_prices=prices, budgets=default_budgets(prices))
+                presets=presets, preset_prices=prices, budgets=default_budgets(prices, version))
     if version == 6:
+        result["torpedo_speeds"] = dict(ship=V6_SURFACE_WEAPONS[TORPEDO].torpedo_speed,
+                                        aircraft=TORPEDO.torpedo_speed)
+        result["gun_profiles"] = {
+            w.kind: dict(he=w.he, ap=w.ap, overpenetration=w.overpenetration,
+                         overpen_ratio=w.overpen_ratio, ap_armor_factor=w.ap_armor_factor)
+            for w in V6_GUNS.values()
+        }
         result["weight_curve"] = [dict(share=s/100, fire_rate_factor=f/100, structure_factor=h/100)
                                   for s, f, h in WEIGHT_CURVE]
         result["over_60"] = dict(fire_rate_factor=0.5, structure_factor=0.5)
@@ -160,11 +169,11 @@ def _weights(blue):
 REFERENCE_WEIGHTS = {k: _weights(preset_design(k, 6)) for k in FRAMES_V6}
 
 
-def _prices(blue, weights, total):
+def _prices(blue, weights, total, version):
     p, i, r, c = (blue[k] for k in ("power", "integration", "radar", "control"))
     comp, armor = (Fraction(str(blue[k])) for k in ("compartments", "armor"))
     return {
-        "frame": FRAMES_V6[blue["hull"]].price,
+        "frame": _frames(version)[blue["hull"]].price,
         "weapons": sum(MODULES[m].price for m in blue["modules"]),
         "power": math.ceil((70*p + 4*p*p) * (1 + Fraction(28*i + 13*i*i, 100))),
         "radar": 55*r + 9*r*r,
@@ -178,9 +187,10 @@ def _control_gain(level):
     return 1 + 1.6*level/(level+4)
 
 
-def _performance(blue, weights, total):
+def _performance(blue, weights, total, version):
     kind = blue["hull"]
-    original, stock = HULLS_V6[kind], FRAMES_V6[kind]
+    original = (HULLS_V6 if version == 6 else HULLS)[kind]
+    stock = FRAMES_V6[kind]
     ref = REFERENCE_WEIGHTS[kind]
     ref_total = sum(ref.values())
     relative_mass = float(total/ref_total)
@@ -262,15 +272,15 @@ def quote(design, version=5):
     share = weights["weapons"]/total
     if version == 5 and share > Fraction(2, 5):
         raise ValueError(f"weapons and hangars exceed 40% of displacement ({100*float(share):.2f}%)")
-    prices = _prices(blue, weights, total)
+    prices = _prices(blue, weights, total, version)
     items = [MODULES[mid] for mid in blue["modules"]]
-    hull = _performance(blue, weights, total)
+    hull = _performance(blue, weights, total, version)
     mounts = tuple((m.weapon, m.barrels) for m in items if m.weapon)
     fire, structure = weight_factors(share) if version == 6 else (1, 1)
     if version == 6:
         hull = replace(hull, hp=round(hull.hp*float(structure), 1))
         weapons = {w for w, _ in mounts}
-        modified = {w: replace(w, reload=math.ceil(w.reload/fire)) for w in weapons}
+        modified = {w: replace(V6_SURFACE_WEAPONS[w], reload=math.ceil(w.reload/fire)) for w in weapons}
         mounts = tuple((modified[w], n) for w, n in mounts)
     return DesignQuote(
         name=blue["name"], kind=blue["hull"], price=sum(prices.values()),

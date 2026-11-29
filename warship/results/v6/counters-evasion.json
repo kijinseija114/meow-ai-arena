@@ -1,0 +1,1131 @@
+{
+  "rules_version": 6,
+  "seconds": 18,
+  "tick_hz": 20,
+  "firing_seed": 77,
+  "torpedo_speed": 760,
+  "scenario": "Open-water search course. One DD five-tube salvo. Only the projectile observation varies.",
+  "strong_sha256": "2863589af9cbc6975bfdfdb1952794ba0099bae96157052b15f17522bfe7c6bd",
+  "source_sha256": {
+    "strong.cpp": "a86e5b96ad49d15db94c1c793e41cff7bfa6ac6ef55a67b996de0d4f28596cb0",
+    "baseline.cpp": "e2987aba58150a9c3e708fd6bc4db20402e1634feb677898ed523109fbf49432",
+    "warship.hpp": "b7ac8beb9b94df35ecf58c5b595c99ece8b4a8c47f4abef685a531efa5453fb5",
+    "design.py": "68c8867a03ae673c907b68df4c9a0f592a5107b9b844bb7b49d042fdb902a1dc",
+    "weapons.py": "53b19fc7d67d8f1af16811695abf7aea6ac94a4bc404c44af161f3c80b7573ee",
+    "simulation.py": "7ef37b70761fab07c8893a9a362ad1bef671dbc5970a7df9bdde3c2639675a60",
+    "fleet.py": "7766be677b6f8e419f46319dc231c573bef95aa47f3384caad6c7fa569eda685",
+    "protocol.py": "8db1d3154eb0e6588723b5b31dc5650193a2aa1fac72ae967071218e06e47880",
+    "evasion_probe.py": "19f168a24958b9ffbea736182285bb98ca9c9a53cffaaf9bfc92825a56b3640f"
+  },
+  "pairs": [
+    {
+      "hull": "cl",
+      "distance": 5200,
+      "offset": -180,
+      "visible": {
+        "hit_ticks": [
+          61,
+          61,
+          62,
+          62
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 62,
+        "end_x": 50478,
+        "end_y": 60055
+      },
+      "hidden": {
+        "hit_ticks": [
+          61,
+          61,
+          61,
+          61
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 61,
+        "end_x": 50450,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 5200,
+      "offset": 0,
+      "visible": {
+        "hit_ticks": [
+          61,
+          61,
+          61,
+          61,
+          61
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 61,
+        "end_x": 50438,
+        "end_y": 59958
+      },
+      "hidden": {
+        "hit_ticks": [
+          61,
+          61,
+          61,
+          61,
+          61
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 61,
+        "end_x": 50450,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 5200,
+      "offset": 180,
+      "visible": {
+        "hit_ticks": [
+          61,
+          61,
+          62,
+          62
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 62,
+        "end_x": 50478,
+        "end_y": 59945
+      },
+      "hidden": {
+        "hit_ticks": [
+          61,
+          61,
+          61,
+          61
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 61,
+        "end_x": 50450,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 6800,
+      "offset": -180,
+      "visible": {
+        "hit_ticks": [
+          82,
+          82,
+          83,
+          85
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 85,
+        "end_x": 51378,
+        "end_y": 60191
+      },
+      "hidden": {
+        "hit_ticks": [
+          81,
+          81,
+          81,
+          82
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 82,
+        "end_x": 51309,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 6800,
+      "offset": 0,
+      "visible": {
+        "hit_ticks": [
+          82,
+          82,
+          82,
+          82
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 82,
+        "end_x": 51259,
+        "end_y": 59835
+      },
+      "hidden": {
+        "hit_ticks": [
+          81,
+          81,
+          81,
+          81,
+          81
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 81,
+        "end_x": 51268,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 6800,
+      "offset": 180,
+      "visible": {
+        "hit_ticks": [
+          82,
+          82,
+          83,
+          85
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 85,
+        "end_x": 51378,
+        "end_y": 59809
+      },
+      "hidden": {
+        "hit_ticks": [
+          81,
+          81,
+          81,
+          82
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 82,
+        "end_x": 51309,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 8400,
+      "offset": -180,
+      "visible": {
+        "hit_ticks": [
+          101,
+          101,
+          102,
+          102
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 102,
+        "end_x": 52112,
+        "end_y": 59979
+      },
+      "hidden": {
+        "hit_ticks": [
+          101,
+          101,
+          102,
+          102
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 102,
+        "end_x": 52135,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 8400,
+      "offset": 0,
+      "visible": {
+        "hit_ticks": [
+          102,
+          103,
+          104,
+          106
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 106,
+        "end_x": 52194,
+        "end_y": 59643
+      },
+      "hidden": {
+        "hit_ticks": [
+          101,
+          101,
+          101,
+          102,
+          102
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 102,
+        "end_x": 52135,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 8400,
+      "offset": 180,
+      "visible": {
+        "hit_ticks": [
+          103,
+          104
+        ],
+        "hits": 2,
+        "hp": 35.35,
+        "max_hp": 70.7,
+        "alive": true,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 360,
+        "end_x": 61069,
+        "end_y": 58930
+      },
+      "hidden": {
+        "hit_ticks": [
+          101,
+          101,
+          102,
+          102
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 102,
+        "end_x": 52135,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 10000,
+      "offset": -180,
+      "visible": {
+        "hit_ticks": [
+          125
+        ],
+        "hits": 1,
+        "hp": 53.025,
+        "max_hp": 70.7,
+        "alive": true,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 360,
+        "end_x": 61770,
+        "end_y": 61694
+      },
+      "hidden": {
+        "hit_ticks": [
+          121,
+          121,
+          122,
+          122
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 122,
+        "end_x": 52969,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 10000,
+      "offset": 0,
+      "visible": {
+        "hit_ticks": [
+          124,
+          125
+        ],
+        "hits": 2,
+        "hp": 35.35,
+        "max_hp": 70.7,
+        "alive": true,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 360,
+        "end_x": 61040,
+        "end_y": 58553
+      },
+      "hidden": {
+        "hit_ticks": [
+          121,
+          121,
+          121,
+          122,
+          122
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 122,
+        "end_x": 52969,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 10000,
+      "offset": 180,
+      "visible": {
+        "hit_ticks": [
+          126
+        ],
+        "hits": 1,
+        "hp": 53.025,
+        "max_hp": 70.7,
+        "alive": true,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 360,
+        "end_x": 61324,
+        "end_y": 59140
+      },
+      "hidden": {
+        "hit_ticks": [
+          121,
+          121,
+          122,
+          122
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 122,
+        "end_x": 52969,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 11600,
+      "offset": -180,
+      "visible": {
+        "hit_ticks": [
+          147
+        ],
+        "hits": 1,
+        "hp": 53.025,
+        "max_hp": 70.7,
+        "alive": true,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 360,
+        "end_x": 62176,
+        "end_y": 62114
+      },
+      "hidden": {
+        "hit_ticks": [
+          141,
+          141,
+          142,
+          143
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 143,
+        "end_x": 53852,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 11600,
+      "offset": 0,
+      "visible": {
+        "hit_ticks": [
+          145
+        ],
+        "hits": 1,
+        "hp": 53.025,
+        "max_hp": 70.7,
+        "alive": true,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 360,
+        "end_x": 61390,
+        "end_y": 58856
+      },
+      "hidden": {
+        "hit_ticks": [
+          141,
+          141,
+          141,
+          142,
+          142
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 142,
+        "end_x": 53810,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "cl",
+      "distance": 11600,
+      "offset": 180,
+      "visible": {
+        "hit_ticks": [
+          147
+        ],
+        "hits": 1,
+        "hp": 53.025,
+        "max_hp": 70.7,
+        "alive": true,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 360,
+        "end_x": 61660,
+        "end_y": 59472
+      },
+      "hidden": {
+        "hit_ticks": [
+          141,
+          141,
+          142,
+          143
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 70.7,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 143,
+        "end_x": 53852,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 5200,
+      "offset": -180,
+      "visible": {
+        "hit_ticks": [
+          68,
+          68,
+          69,
+          69,
+          69
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 69,
+        "end_x": 49963,
+        "end_y": 60001
+      },
+      "hidden": {
+        "hit_ticks": [
+          68,
+          68,
+          69,
+          69,
+          69
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 69,
+        "end_x": 49963,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 5200,
+      "offset": 0,
+      "visible": {
+        "hit_ticks": [
+          68,
+          68,
+          68,
+          68,
+          68
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 68,
+        "end_x": 49935,
+        "end_y": 60000
+      },
+      "hidden": {
+        "hit_ticks": [
+          68,
+          68,
+          68,
+          68,
+          68
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 68,
+        "end_x": 49935,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 5200,
+      "offset": 180,
+      "visible": {
+        "hit_ticks": [
+          68,
+          68,
+          69,
+          69,
+          69
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 69,
+        "end_x": 49963,
+        "end_y": 59999
+      },
+      "hidden": {
+        "hit_ticks": [
+          68,
+          68,
+          69,
+          69,
+          69
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 69,
+        "end_x": 49963,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 6800,
+      "offset": -180,
+      "visible": {
+        "hit_ticks": [
+          93,
+          93,
+          93,
+          93
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 93,
+        "end_x": 50635,
+        "end_y": 60006
+      },
+      "hidden": {
+        "hit_ticks": [
+          93,
+          93,
+          93,
+          93
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 93,
+        "end_x": 50637,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 6800,
+      "offset": 0,
+      "visible": {
+        "hit_ticks": [
+          92,
+          93,
+          93,
+          93,
+          93
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 93,
+        "end_x": 50634,
+        "end_y": 59995
+      },
+      "hidden": {
+        "hit_ticks": [
+          92,
+          93,
+          93,
+          93,
+          93
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 93,
+        "end_x": 50637,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 6800,
+      "offset": 180,
+      "visible": {
+        "hit_ticks": [
+          93,
+          93,
+          93,
+          93
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 93,
+        "end_x": 50635,
+        "end_y": 59994
+      },
+      "hidden": {
+        "hit_ticks": [
+          93,
+          93,
+          93,
+          93
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 93,
+        "end_x": 50637,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 8400,
+      "offset": -180,
+      "visible": {
+        "hit_ticks": [
+          117,
+          117,
+          117,
+          118
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 118,
+        "end_x": 51341,
+        "end_y": 60026
+      },
+      "hidden": {
+        "hit_ticks": [
+          117,
+          117,
+          117,
+          118
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 118,
+        "end_x": 51344,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 8400,
+      "offset": 0,
+      "visible": {
+        "hit_ticks": [
+          117,
+          117,
+          117,
+          117,
+          117
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 117,
+        "end_x": 51312,
+        "end_y": 59983
+      },
+      "hidden": {
+        "hit_ticks": [
+          117,
+          117,
+          117,
+          117,
+          117
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 117,
+        "end_x": 51316,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 8400,
+      "offset": 180,
+      "visible": {
+        "hit_ticks": [
+          117,
+          117,
+          117,
+          118
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 118,
+        "end_x": 51341,
+        "end_y": 59974
+      },
+      "hidden": {
+        "hit_ticks": [
+          117,
+          117,
+          117,
+          118
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 118,
+        "end_x": 51344,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 10000,
+      "offset": -180,
+      "visible": {
+        "hit_ticks": [
+          141,
+          141,
+          141,
+          143
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 143,
+        "end_x": 52049,
+        "end_y": 60066
+      },
+      "hidden": {
+        "hit_ticks": [
+          141,
+          141,
+          141,
+          142
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 142,
+        "end_x": 52030,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 10000,
+      "offset": 0,
+      "visible": {
+        "hit_ticks": [
+          141,
+          141,
+          141,
+          141
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 141,
+        "end_x": 51990,
+        "end_y": 59929
+      },
+      "hidden": {
+        "hit_ticks": [
+          141,
+          141,
+          141,
+          142,
+          142
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 142,
+        "end_x": 52030,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 10000,
+      "offset": 180,
+      "visible": {
+        "hit_ticks": [
+          141,
+          141,
+          141,
+          143
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 143,
+        "end_x": 52046,
+        "end_y": 59923
+      },
+      "hidden": {
+        "hit_ticks": [
+          141,
+          141,
+          141,
+          142
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 142,
+        "end_x": 52030,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 11600,
+      "offset": -180,
+      "visible": {
+        "hit_ticks": [
+          165,
+          165,
+          165,
+          166
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 166,
+        "end_x": 52719,
+        "end_y": 59989
+      },
+      "hidden": {
+        "hit_ticks": [
+          165,
+          165,
+          165,
+          166
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 166,
+        "end_x": 52722,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 11600,
+      "offset": 0,
+      "visible": {
+        "hit_ticks": [
+          165,
+          165,
+          166,
+          166
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 166,
+        "end_x": 52685,
+        "end_y": 59839
+      },
+      "hidden": {
+        "hit_ticks": [
+          165,
+          165,
+          165,
+          166,
+          166
+        ],
+        "hits": 5,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 166,
+        "end_x": 52722,
+        "end_y": 60000
+      }
+    },
+    {
+      "hull": "bb",
+      "distance": 11600,
+      "offset": 180,
+      "visible": {
+        "hit_ticks": [
+          165,
+          165,
+          166,
+          169
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": 0,
+        "end_tick": 169,
+        "end_x": 52768,
+        "end_y": 59826
+      },
+      "hidden": {
+        "hit_ticks": [
+          165,
+          165,
+          165,
+          166
+        ],
+        "hits": 4,
+        "hp": 0,
+        "max_hp": 220.3,
+        "alive": false,
+        "first_rudder_15_degrees": null,
+        "end_tick": 166,
+        "end_x": 52722,
+        "end_y": 60000
+      }
+    }
+  ]
+}

@@ -48,6 +48,7 @@ struct Bot {
     int delay = 0;
     double cruise = 0, previous_heading = 0;
     std::vector<int> pending_until;
+    int last_torpedo_tick = -1000;
 
     bool flight_deck(int seat) const {
         return game.designs.empty() ? carrier(game.kinds[seat]) : game.designs[seat].hangars > 0;
@@ -81,7 +82,7 @@ struct Bot {
         return {std::clamp(p.x, margin, game.size-margin), std::clamp(p.y, margin, game.size-margin)};
     }
 
-    Point contest(const Obs& o, double margin) const {
+    Point contest(const Obs& o, double margin, double working_range = 0) const {
         Point me = position(o.self), enemy = position(o.enemy);
         Point away = unit(me-enemy);
         double threat = surface_reach(o.enemy.seat);
@@ -102,6 +103,7 @@ struct Bot {
         if (!deck && reach > threat) preferred = std::max(preferred, threat+2300);
         preferred += 3800*lead*urgency;
         if (!deck) preferred = std::min(preferred, game.detection[game.seat]*0.82);
+        if (working_range > 0) preferred = working_range;
         Point side{-away.y, away.x};
         double best = -std::numeric_limits<double>::infinity();
         Point goal = me;
@@ -211,7 +213,58 @@ struct Bot {
         }
     }
 
-    void fire(const Obs& o, Action& action) {
+    // Search short time windows on the public game grid. An approaching contact can cross
+    // the launcher before the usual capped lead; a receding one can outrun a whole volley.
+    bool torpedo_point(const Obs& o, Point origin, double lag, Point& aim) const {
+        Point contact = position(o.enemy) + velocity(o.enemy)*lag;
+        double previous = length(contact-origin);
+        for (int tick = 1; tick <= 10*game.hz; ++tick) {
+            double t = double(tick)/game.hz;
+            Point target = contact + velocity(o.enemy)*t;
+            double gap = length(target-origin) - surface_torpedo_speed_v6*t;
+            if (gap <= 0) {
+                double fraction = previous/(previous-gap);
+                aim = contact + velocity(o.enemy)*((tick-1+fraction)/game.hz);
+                return true;
+            }
+            previous = gap;
+        }
+        return false;
+    }
+
+    // Advance an observed ship under its current helm and the public arena movement rules.
+    // Shells all use the same eased arc. Stop when that arc would reach the predicted tile.
+    Point gun_point(const Ship& target, Point origin, double lag) const {
+        const auto& fit = game.designs[target.seat];
+        Point pos = position(target), vel = velocity(target);
+        double heading = target.heading;
+        constexpr double dt = 0.1;
+        const double flight_speed = 4000 / (1.2 * std::hypot(1.0, .32));
+        for (double time = dt; time <= lag + 12; time += dt) {
+            Point forward = direction(heading);
+            heading += dt * fit.turn_rate * target.rudder/45 * dot(vel,forward)/fit.cruise;
+            forward = direction(heading);
+            Point side{-forward.y,forward.x};
+            double drive = fit.drive/fit.inertia;
+            Point accel = forward*(drive*target.throttle/100)
+                        - vel*(drive*length(vel)/(fit.cruise*fit.cruise))
+                        - side*(2*drive*dot(vel,side)/fit.cruise);
+            vel = vel + accel*dt;
+            Point next = pos + vel*dt;
+            if (time >= lag && length(next-origin) <= flight_speed*(time-lag)) return next;
+            if (next.x < target.radius || next.y < target.radius ||
+                next.x > game.size-target.radius || next.y > game.size-target.radius) return pos;
+            for (const auto& reef : game.islands) {
+                Point offset = next-Point{double(reef.x),double(reef.y)};
+                double radius = reef.radius+target.radius;
+                if (dot(offset,offset) <= radius*radius) return pos;
+            }
+            pos = next;
+        }
+        return pos;
+    }
+
+    void fire(const Obs& o, Action& action, bool reserve_torpedoes = false, bool predict_helm = false) {
         if (!o.visible) return;
         pending_until.resize(o.mounts.size());
         double lag = double(delay)/game.hz;
@@ -219,13 +272,25 @@ struct Bot {
         Point enemy = position(o.enemy);
         double separation = length(enemy-origin);
         double best = 0;
+        Point gun_aim{};
+        bool gun_aim_ready = false;
         for (const Mount& m : o.mounts) {
             if (m.remaining > delay || o.tick < pending_until[m.id]) continue;
             bool torpedo = m.kind == "torpedo";
+            if (torpedo && reserve_torpedoes && separation > 4500) continue;
+            if (torpedo && reserve_torpedoes && o.tick-last_torpedo_tick < game.hz*2) continue;
             // A short extrapolation is enough for a baseline. A distant torpedo
             // aims a few seconds ahead and continues down that lane on its own.
             double lead = torpedo ? std::min(9.0, separation/333) : std::min(10.0, separation/3200);
             Point aim = enemy + velocity(o.enemy)*(lag+lead);
+            if (torpedo && game.rules_version >= 6 && !torpedo_point(o, origin, lag, aim)) continue;
+            if (!torpedo && predict_helm) {
+                if (!gun_aim_ready) {
+                    gun_aim = gun_point(o.enemy, origin, lag);
+                    gun_aim_ready = true;
+                }
+                aim = gun_aim;
+            }
             aim.x = std::clamp(aim.x, 0.0, double(game.size));
             aim.y = std::clamp(aim.y, 0.0, double(game.size));
             double range = length(aim-origin);
@@ -242,11 +307,17 @@ struct Bot {
                 value = separation < 6000 ? 12 : 1;
                 ammo = "TORP";
             } else {
-                int level = m.kind == "small" ? 0 : (m.kind == "medium" ? 1 : 2);
-                const int he_base[] = {3,5,8}, ap_base[] = {6,12,18};
-                double he = std::max(0.0, he_base[level]-o.enemy.armor);
-                int power = ap_base[level] - int(range/(0.30*m.range));
-                double ap = power > o.enemy.armor*5 ? level+1 : std::max(0.0, power-o.enemy.armor);
+                double he, ap;
+                if (game.rules_version >= 6) {
+                    ap = gun_damage_v6(m, true, o.enemy.armor, range);
+                    he = gun_damage_v6(m, false, o.enemy.armor, range);
+                } else {
+                    int level = m.kind == "small" ? 0 : (m.kind == "medium" ? 1 : 2);
+                    const int he_base[] = {3,5,8}, ap_base[] = {6,12,18};
+                    he = std::max(0.0, he_base[level]-o.enemy.armor);
+                    int power = ap_base[level] - int(range/(0.30*m.range));
+                    ap = power > o.enemy.armor*5 ? level+1 : std::max(0.0, power-o.enemy.armor);
+                }
                 ammo = ap > he ? "AP" : "HE";
                 value = m.barrels*std::max(he, ap);
                 if (game.rules_version >= 6)
@@ -260,6 +331,7 @@ struct Bot {
             action.target_y = int(std::lround(aim.y));
         }
         if (action.weapon >= 0) pending_until[action.weapon] = o.tick + delay + 1;
+        if (action.ammo == "TORP") last_torpedo_tick = o.tick;
     }
 
     Point search_point(const Obs& o) const {

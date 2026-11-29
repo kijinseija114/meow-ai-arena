@@ -29,6 +29,36 @@ else:
 
 
 class ShipyardTests(unittest.TestCase):
+    def test_cpp_gun_estimates_match_the_v6_referee(self):
+        from types import SimpleNamespace
+        if __package__:
+            from .weapons import V6_GUNS, _damage
+        else:
+            from weapons import V6_GUNS, _damage
+        program = r'''
+#include "warship.hpp"
+int main() {
+    warship::Mount mount{};
+    double armor, distance;
+    int ap;
+    while (std::cin >> mount.kind >> mount.range >> ap >> armor >> distance)
+        std::cout << warship::gun_damage_v6(mount, ap, armor, distance) << '\n';
+}
+'''
+        cases, expected = [], []
+        for gun in V6_GUNS.values():
+            for distance in (0, .3 * gun.range - 1, .3 * gun.range, gun.range):
+                for armor in (1, 1.5, 4):
+                    for ap in (0, 1):
+                        cases.append(f"{gun.kind} {gun.range} {ap} {armor} {distance}")
+                        expected.append(_damage(gun, "AP" if ap else "HE", distance, SimpleNamespace(armor=armor)))
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder, "damage.cpp")
+            source.write_text(program, encoding="utf-8")
+            completed = subprocess.run([compile_cpp(source)], input="\n".join(cases), capture_output=True,
+                                       text=True, check=True, timeout=10)
+        self.assertEqual(list(map(float, completed.stdout.split())), expected)
+
     def test_exported_blueprint_in_relative_team_manifest_and_exact_budget(self):
         cli = Path(__file__).with_name("shipyard.py")
         with tempfile.TemporaryDirectory() as folder:

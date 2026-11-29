@@ -1,0 +1,225 @@
+{
+  "source_sha256": {
+    "design.py": "b00cdf01fc0a291e45627aebfc54b7aff61d63c35b49dbd43cc0236edfbf6fe9",
+    "simulation.py": "7ef37b70761fab07c8893a9a362ad1bef671dbc5970a7df9bdde3c2639675a60",
+    "fleet.py": "7766be677b6f8e419f46319dc231c573bef95aa47f3384caad6c7fa569eda685",
+    "weapons.py": "35cb7c3740fd579aeda9a1df61acd99558615f311a4aabf3f0ae60c93609c90c",
+    "aviation.py": "1bef770260c3cc492577fe4368358ceb4d2e9aac92ccc98326e226163f3b91a8",
+    "protocol.py": "8db1d3154eb0e6588723b5b31dc5650193a2aa1fac72ae967071218e06e47880",
+    "match.py": "f8d3bfdfcf1b7ba640af487bad18ccdcd3c9e2e333f22170f948c83d40019dfb",
+    "build.py": "d44e9728b1ea97774b1fb78da0875710ac78f1b41502d106b9828da4d4eec113",
+    "strong.cpp": "96be95ea366d12db1d1307aedd851bd0bdaf3aee5dd00598a184b09956ea59da",
+    "baseline.cpp": "d85c0aa4a6a2ae2cb5e4ca6366364f82d1b0d8f951dd4555f4412cc6614f5b88",
+    "warship.hpp": "ca0002b017a722e62639c1445fff9f81534572091d56c672bd28137c989245b0"
+  },
+  "binary_sha256": "08662eb0056dedd56270aede7201bccff38c57b80a9ce3bfe16de8ab42391bed",
+  "rules_version": 6,
+  "budget": 9573,
+  "maps": [
+    "strait",
+    "atoll"
+  ],
+  "seeds": [
+    7,
+    31
+  ],
+  "pairs": [
+    "bb-cl",
+    "dd-bb"
+  ],
+  "hit_scale": 1.0,
+  "summary": {
+    "bb-cl": {
+      "games": 8,
+      "wins": {
+        "bb": 4,
+        "cl": 4
+      },
+      "by_map": {
+        "strait": {
+          "bb": 4
+        },
+        "atoll": {
+          "cl": 4
+        }
+      },
+      "ships": {
+        "bb": {
+          "weapons": {
+            "heavy_HE": {
+              "fired": 180,
+              "launch_range_m_sum": 4063780.2131,
+              "miss": 117,
+              "hit": 48,
+              "nominal_damage": 312.0,
+              "hit_launch_range_m_sum": 896729.0649000001,
+              "armor_absorbed": 72.0,
+              "hp_removed": 282.8,
+              "pending": 15
+            },
+            "small_HE": {
+              "fired": 36,
+              "launch_range_m_sum": 649407.7322,
+              "miss": 36
+            },
+            "small_AP": {
+              "fired": 60,
+              "launch_range_m_sum": 745165.2372,
+              "miss": 60
+            }
+          },
+          "storm_taken": 777.2,
+          "sunk": {
+            "alive": 4,
+            "storm": 4
+          },
+          "torpedo_hit_launch_m": []
+        },
+        "cl": {
+          "weapons": {
+            "torpedo_TORP": {
+              "fired": 36,
+              "launch_range_m_sum": 870501.324,
+              "pending": 36
+            },
+            "medium_AP": {
+              "fired": 168,
+              "launch_range_m_sum": 3223957.2769000004,
+              "miss": 54,
+              "hit": 90,
+              "nominal_damage": 223.0,
+              "hit_launch_range_m_sum": 1449292.4857,
+              "falloff_loss": 137,
+              "armor_absorbed": 720.0,
+              "hp_removed": 223.0,
+              "pending": 24
+            }
+          },
+          "storm_taken": 0.0,
+          "sunk": {
+            "weapon": 4,
+            "alive": 4
+          },
+          "torpedo_hit_launch_m": []
+        }
+      }
+    },
+    "dd-bb": {
+      "games": 8,
+      "wins": {
+        "dd": 8
+      },
+      "by_map": {
+        "strait": {
+          "dd": 4
+        },
+        "atoll": {
+          "dd": 4
+        }
+      },
+      "ships": {
+        "dd": {
+          "weapons": {
+            "torpedo_TORP": {
+              "fired": 300,
+              "launch_range_m_sum": 5399656.7544,
+              "pending": 285,
+              "hit": 15,
+              "nominal_damage": 826.125,
+              "hit_launch_range_m_sum": 169815.109,
+              "hp_removed": 407.7753
+            },
+            "small_AP": {
+              "fired": 20,
+              "launch_range_m_sum": 182435.07609999998,
+              "hit": 17,
+              "nominal_damage": 0,
+              "hit_launch_range_m_sum": 160735.14349999998,
+              "falloff_loss": 21,
+              "armor_absorbed": 81,
+              "miss": 1,
+              "pending": 2
+            }
+          },
+          "storm_taken": 105.19999999999999,
+          "sunk": {
+            "alive": 8
+          },
+          "torpedo_hit_launch_m": [
+            11457,
+            11443,
+            11431,
+            11457,
+            11457,
+            11443,
+            11443,
+            11431,
+            11161,
+            11203,
+            11182,
+            11203,
+            11182,
+            11161,
+            11161
+          ]
+        },
+        "bb": {
+          "weapons": {
+            "heavy_HE": {
+              "fired": 243,
+              "launch_range_m_sum": 3606178.2075999994,
+              "miss": 234,
+              "pending": 9
+            },
+            "small_HE": {
+              "fired": 75,
+              "launch_range_m_sum": 1117888.4775,
+              "miss": 74,
+              "hit": 1,
+              "nominal_damage": 2.0,
+              "hit_launch_range_m_sum": 12071.0232,
+              "armor_absorbed": 1.0,
+              "hp_removed": 2.0
+            },
+            "small_AP": {
+              "fired": 318,
+              "launch_range_m_sum": 3624049.4651000006,
+              "miss": 305,
+              "hit": 10,
+              "nominal_damage": 23.0,
+              "hit_launch_range_m_sum": 112366.28749999998,
+              "falloff_loss": 17,
+              "armor_absorbed": 20.0,
+              "hp_removed": 23.0,
+              "pending": 3
+            }
+          },
+          "storm_taken": 1354.6247,
+          "sunk": {
+            "storm": 6,
+            "weapon": 2
+          },
+          "torpedo_hit_launch_m": []
+        }
+      }
+    }
+  },
+  "games": [
+    {"pair":"bb-cl","map":"strait","seed":7,"mirror":false,"kinds":["bb","cl"],"weapons":[{"heavy_HE":{"fired":27,"launch_range_m_sum":630859.6643,"miss":10,"hit":11,"nominal_damage":71.5,"hit_launch_range_m_sum":204102.3218,"armor_absorbed":16.5,"hp_removed":70.7,"pending":6},"small_HE":{"fired":6,"launch_range_m_sum":107496.3257,"miss":6},"small_AP":{"fired":3,"launch_range_m_sum":49763.433,"miss":3}},{"torpedo_TORP":{"fired":6,"launch_range_m_sum":158619.5243,"pending":6},"medium_AP":{"fired":30,"launch_range_m_sum":627651.3859,"miss":13,"hit":11,"nominal_damage":27.0,"hit_launch_range_m_sum":193852.5249,"falloff_loss":17,"armor_absorbed":88.0,"hp_removed":27.0,"pending":6}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":15062,"ticks_within_6km":0,"storm_taken":[0.0,0.0],"hp":[193.3,0],"sunk":[null,"weapon"],"mode":"ffa","winner":0,"reason":"elimination","tick":2469,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":"bb-cl","map":"strait","seed":7,"mirror":true,"kinds":["cl","bb"],"weapons":[{"torpedo_TORP":{"fired":6,"launch_range_m_sum":158619.5243,"pending":6},"medium_AP":{"fired":30,"launch_range_m_sum":627651.3859,"miss":9,"hit":15,"nominal_damage":36.0,"hit_launch_range_m_sum":265956.1201,"falloff_loss":24,"armor_absorbed":120.0,"hp_removed":36.0,"pending":6}},{"heavy_HE":{"fired":27,"launch_range_m_sum":630859.6643,"miss":11,"hit":11,"nominal_damage":71.5,"hit_launch_range_m_sum":206208.7997,"armor_absorbed":16.5,"hp_removed":70.7,"pending":5},"small_HE":{"fired":6,"launch_range_m_sum":107496.3257,"miss":6},"small_AP":{"fired":3,"launch_range_m_sum":49763.433,"miss":3}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":15062,"ticks_within_6km":0,"storm_taken":[0.0,0.0],"hp":[0,184.3],"sunk":["weapon",null],"mode":"ffa","winner":1,"reason":"elimination","tick":2469,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":"bb-cl","map":"strait","seed":31,"mirror":false,"kinds":["bb","cl"],"weapons":[{"heavy_HE":{"fired":27,"launch_range_m_sum":630840.5235,"miss":12,"hit":12,"nominal_damage":78.0,"hit_launch_range_m_sum":222071.7286,"armor_absorbed":18.0,"hp_removed":70.7,"pending":3},"small_HE":{"fired":6,"launch_range_m_sum":107496.3257,"miss":6},"small_AP":{"fired":3,"launch_range_m_sum":49763.433,"miss":3}},{"torpedo_TORP":{"fired":6,"launch_range_m_sum":158619.5243,"pending":6},"medium_AP":{"fired":30,"launch_range_m_sum":627635.4817,"miss":13,"hit":11,"nominal_damage":25.0,"hit_launch_range_m_sum":202232.5826,"falloff_loss":19,"armor_absorbed":88.0,"hp_removed":25.0,"pending":6}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":15062,"ticks_within_6km":0,"storm_taken":[0.0,0.0],"hp":[195.3,0],"sunk":[null,"weapon"],"mode":"ffa","winner":0,"reason":"elimination","tick":2469,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":"bb-cl","map":"strait","seed":31,"mirror":true,"kinds":["cl","bb"],"weapons":[{"torpedo_TORP":{"fired":6,"launch_range_m_sum":158619.5243,"pending":6},"medium_AP":{"fired":30,"launch_range_m_sum":627651.3859,"miss":11,"hit":13,"nominal_damage":31.0,"hit_launch_range_m_sum":232380.1426,"falloff_loss":21,"armor_absorbed":104.0,"hp_removed":31.0,"pending":6}},{"heavy_HE":{"fired":27,"launch_range_m_sum":630859.6643,"miss":12,"hit":14,"nominal_damage":91.0,"hit_launch_range_m_sum":264346.2148,"armor_absorbed":21.0,"hp_removed":70.7,"pending":1},"small_HE":{"fired":6,"launch_range_m_sum":107496.3257,"miss":6},"small_AP":{"fired":3,"launch_range_m_sum":49763.433,"miss":3}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":15062,"ticks_within_6km":0,"storm_taken":[0.0,0.0],"hp":[0,189.3],"sunk":["weapon",null],"mode":"ffa","winner":1,"reason":"elimination","tick":2470,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":"bb-cl","map":"atoll","seed":7,"mirror":false,"kinds":["bb","cl"],"weapons":[{"heavy_HE":{"fired":18,"launch_range_m_sum":380127.4497,"miss":18},"small_HE":{"fired":3,"launch_range_m_sum":54554.6141,"miss":3},"small_AP":{"fired":12,"launch_range_m_sum":133541.1502,"miss":12}},{"medium_AP":{"fired":12,"launch_range_m_sum":175490.6058,"hit":11,"nominal_damage":28.0,"hit_launch_range_m_sum":155816.3021,"falloff_loss":16,"armor_absorbed":88.0,"miss":1,"hp_removed":28.0},"torpedo_TORP":{"fired":3,"launch_range_m_sum":58691.1435,"pending":3}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":9206,"ticks_within_6km":0,"storm_taken":[192.3,0.0],"hp":[0,70.7],"sunk":["storm",null],"mode":"ffa","winner":1,"reason":"elimination","tick":3221,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":"bb-cl","map":"atoll","seed":7,"mirror":true,"kinds":["cl","bb"],"weapons":[{"medium_AP":{"fired":12,"launch_range_m_sum":181195.7878,"hit":11,"nominal_damage":28.0,"hit_launch_range_m_sum":161311.463,"falloff_loss":16,"armor_absorbed":88.0,"hp_removed":28.0,"miss":1},"torpedo_TORP":{"fired":3,"launch_range_m_sum":59320.4699,"pending":3}},{"heavy_HE":{"fired":18,"launch_range_m_sum":390363.4679,"miss":18},"small_HE":{"fired":3,"launch_range_m_sum":55156.6006,"miss":3},"small_AP":{"fired":12,"launch_range_m_sum":139517.7446,"miss":12}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":9807,"ticks_within_6km":0,"storm_taken":[0.0,192.3],"hp":[70.7,0],"sunk":[null,"storm"],"mode":"ffa","winner":0,"reason":"elimination","tick":3217,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":"bb-cl","map":"atoll","seed":31,"mirror":false,"kinds":["bb","cl"],"weapons":[{"heavy_HE":{"fired":18,"launch_range_m_sum":379906.8087,"miss":18},"small_HE":{"fired":3,"launch_range_m_sum":54554.6141,"miss":3},"small_AP":{"fired":12,"launch_range_m_sum":133541.1502,"miss":12}},{"medium_AP":{"fired":12,"launch_range_m_sum":175490.6058,"hit":10,"nominal_damage":26.0,"hit_launch_range_m_sum":136087.8051,"falloff_loss":14,"armor_absorbed":80.0,"hp_removed":26.0,"miss":2},"torpedo_TORP":{"fired":3,"launch_range_m_sum":58691.1435,"pending":3}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":9206,"ticks_within_6km":0,"storm_taken":[194.3,0.0],"hp":[0,70.7],"sunk":["storm",null],"mode":"ffa","winner":1,"reason":"elimination","tick":3230,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":"bb-cl","map":"atoll","seed":31,"mirror":true,"kinds":["cl","bb"],"weapons":[{"medium_AP":{"fired":12,"launch_range_m_sum":181190.6381,"miss":4,"hit":8,"nominal_damage":22.0,"hit_launch_range_m_sum":101655.5453,"falloff_loss":10,"armor_absorbed":64.0,"hp_removed":22.0},"torpedo_TORP":{"fired":3,"launch_range_m_sum":59320.4699,"pending":3}},{"heavy_HE":{"fired":18,"launch_range_m_sum":389962.9704,"miss":18},"small_HE":{"fired":3,"launch_range_m_sum":55156.6006,"miss":3},"small_AP":{"fired":12,"launch_range_m_sum":139511.4602,"miss":12}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":9806,"ticks_within_6km":0,"storm_taken":[0.0,198.3],"hp":[70.7,0],"sunk":[null,"storm"],"mode":"ffa","winner":0,"reason":"elimination","tick":3243,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":"dd-bb","map":"strait","seed":7,"mirror":false,"kinds":["dd","bb"],"weapons":[{"torpedo_TORP":{"fired":45,"launch_range_m_sum":924021.3758,"pending":45},"small_AP":{"fired":4,"launch_range_m_sum":38877.4185,"hit":4,"nominal_damage":0,"hit_launch_range_m_sum":38877.4185,"falloff_loss":5,"armor_absorbed":19}},{"heavy_HE":{"fired":36,"launch_range_m_sum":575815.997,"miss":36},"small_HE":{"fired":9,"launch_range_m_sum":147495.7844,"miss":9},"small_AP":{"fired":54,"launch_range_m_sum":601544.7444,"miss":51,"hit":3,"nominal_damage":8.0,"hit_launch_range_m_sum":35253.9969,"falloff_loss":4,"armor_absorbed":6.0,"hp_removed":8.0}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":8489,"ticks_within_6km":0,"storm_taken":[15.64,220.3],"hp":[16.36,0],"sunk":[null,"storm"],"mode":"ffa","winner":0,"reason":"elimination","tick":3520,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":"dd-bb","map":"strait","seed":7,"mirror":true,"kinds":["bb","dd"],"weapons":[{"heavy_HE":{"fired":36,"launch_range_m_sum":576450.7345,"miss":36},"small_HE":{"fired":9,"launch_range_m_sum":147593.4209,"miss":9},"small_AP":{"fired":54,"launch_range_m_sum":602100.0492,"miss":52,"hit":2,"nominal_damage":5.0,"hit_launch_range_m_sum":21546.688,"falloff_loss":3,"armor_absorbed":4.0,"hp_removed":5.0}},{"torpedo_TORP":{"fired":45,"launch_range_m_sum":925457.4944,"pending":45},"small_AP":{"fired":4,"launch_range_m_sum":38877.4185,"hit":4,"nominal_damage":0,"hit_launch_range_m_sum":38877.4185,"falloff_loss":6,"armor_absorbed":18}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":8489,"ticks_within_6km":0,"storm_taken":[220.3,15.68],"hp":[0,19.32],"sunk":["storm",null],"mode":"ffa","winner":1,"reason":"elimination","tick":3521,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":"dd-bb","map":"strait","seed":31,"mirror":false,"kinds":["dd","bb"],"weapons":[{"torpedo_TORP":{"fired":45,"launch_range_m_sum":921800.556,"pending":45},"small_AP":{"fired":4,"launch_range_m_sum":38877.4185,"hit":3,"nominal_damage":0,"hit_launch_range_m_sum":30380.83,"falloff_loss":4,"armor_absorbed":14,"miss":1}},{"heavy_HE":{"fired":36,"launch_range_m_sum":578784.3309,"miss":36},"small_HE":{"fired":9,"launch_range_m_sum":148075.0114,"miss":9},"small_AP":{"fired":54,"launch_range_m_sum":609967.5802,"miss":53,"hit":1,"nominal_damage":2.0,"hit_launch_range_m_sum":11206.7334,"falloff_loss":2,"armor_absorbed":2.0,"hp_removed":2.0}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":8489,"ticks_within_6km":0,"storm_taken":[18.0,220.3],"hp":[20.0,0],"sunk":[null,"storm"],"mode":"ffa","winner":0,"reason":"elimination","tick":3521,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":"dd-bb","map":"strait","seed":31,"mirror":true,"kinds":["bb","dd"],"weapons":[{"heavy_HE":{"fired":36,"launch_range_m_sum":576450.7345,"miss":36},"small_HE":{"fired":9,"launch_range_m_sum":147593.4209,"miss":9},"small_AP":{"fired":54,"launch_range_m_sum":602100.0492,"miss":52,"hit":2,"nominal_damage":4.0,"hit_launch_range_m_sum":21546.688,"falloff_loss":4,"armor_absorbed":4.0,"hp_removed":4.0}},{"torpedo_TORP":{"fired":45,"launch_range_m_sum":925457.4944,"pending":45},"small_AP":{"fired":4,"launch_range_m_sum":38877.4185,"hit":4,"nominal_damage":0,"hit_launch_range_m_sum":38877.4185,"falloff_loss":4,"armor_absorbed":20}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":8489,"ticks_within_6km":0,"storm_taken":[220.3,15.68],"hp":[0,20.32],"sunk":["storm",null],"mode":"ffa","winner":1,"reason":"elimination","tick":3521,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":"dd-bb","map":"atoll","seed":7,"mirror":false,"kinds":["dd","bb"],"weapons":[{"torpedo_TORP":{"fired":30,"launch_range_m_sum":430530.1239,"pending":30}},{"heavy_HE":{"fired":27,"launch_range_m_sum":358138.1465,"miss":27},"small_HE":{"fired":6,"launch_range_m_sum":81687.3853,"miss":6},"small_AP":{"fired":33,"launch_range_m_sum":394193.7507,"miss":33}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":10083,"ticks_within_6km":0,"storm_taken":[5.24,220.3],"hp":[34.76,0],"sunk":[null,"storm"],"mode":"ffa","winner":0,"reason":"elimination","tick":3372,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":"dd-bb","map":"atoll","seed":7,"mirror":true,"kinds":["bb","dd"],"weapons":[{"heavy_HE":{"fired":27,"launch_range_m_sum":320304.261,"miss":18,"pending":9},"small_HE":{"fired":15,"launch_range_m_sum":199954.4564,"miss":14,"hit":1,"nominal_damage":2.0,"hit_launch_range_m_sum":12071.0232,"armor_absorbed":1.0,"hp_removed":2.0},"small_AP":{"fired":18,"launch_range_m_sum":203462.4777,"miss":13,"hit":2,"nominal_damage":4.0,"hit_launch_range_m_sum":22812.1812,"falloff_loss":4,"armor_absorbed":4.0,"hp_removed":4.0,"pending":3}},{"torpedo_TORP":{"fired":30,"launch_range_m_sum":422890.447,"hit":8,"nominal_damage":440.6,"hit_launch_range_m_sum":91560.967,"hp_removed":202.0151,"pending":22},"small_AP":{"fired":2,"launch_range_m_sum":13722.058,"hit":2,"nominal_damage":0,"hit_launch_range_m_sum":13722.058,"falloff_loss":2,"armor_absorbed":10}}],"torpedo_hit_launch_m":[[],[11457,11443,11431,11457,11457,11443,11443,11431]],"min_distance_m":6342,"ticks_within_6km":0,"storm_taken":[18.2849,14.6],"hp":[0,19.4],"sunk":["weapon",null],"mode":"ffa","winner":1,"reason":"elimination","tick":3083,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":"dd-bb","map":"atoll","seed":31,"mirror":false,"kinds":["dd","bb"],"weapons":[{"torpedo_TORP":{"fired":30,"launch_range_m_sum":430530.1239,"pending":30}},{"heavy_HE":{"fired":27,"launch_range_m_sum":358138.1465,"miss":27},"small_HE":{"fired":6,"launch_range_m_sum":81687.3853,"miss":6},"small_AP":{"fired":33,"launch_range_m_sum":394193.7507,"miss":33}}],"torpedo_hit_launch_m":[[],[]],"min_distance_m":10083,"ticks_within_6km":0,"storm_taken":[5.24,220.3],"hp":[34.76,0],"sunk":[null,"storm"],"mode":"ffa","winner":0,"reason":"elimination","tick":3372,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":"dd-bb","map":"atoll","seed":31,"mirror":true,"kinds":["bb","dd"],"weapons":[{"heavy_HE":{"fired":18,"launch_range_m_sum":262095.8567,"miss":18},"small_HE":{"fired":12,"launch_range_m_sum":163801.6129,"miss":12},"small_AP":{"fired":18,"launch_range_m_sum":216487.063,"miss":18}},{"torpedo_TORP":{"fired":30,"launch_range_m_sum":418969.139,"hit":7,"nominal_damage":385.525,"hit_launch_range_m_sum":78254.142,"hp_removed":205.7602,"pending":23},"small_AP":{"fired":2,"launch_range_m_sum":13203.3441,"pending":2}}],"torpedo_hit_launch_m":[[],[11161,11203,11182,11203,11182,11161,11161]],"min_distance_m":6404,"ticks_within_6km":0,"storm_taken":[14.5398,15.12],"hp":[0,24.88],"sunk":["weapon",null],"mode":"ffa","winner":1,"reason":"elimination","tick":3067,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]}
+  ]
+}

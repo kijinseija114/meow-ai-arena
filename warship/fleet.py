@@ -111,7 +111,7 @@ def price_fleet(mode, kinds, designs, budget, version=5):
     if budget is None:
         hulls = HULLS_V6 if version == 6 else HULLS
         prices = {k: quote(preset_design(k, version), version).price for k in hulls}
-        budget = default_budgets(prices)[mode]
+        budget = default_budgets(prices, version)[mode]
     if type(budget) is not int or not 0 <= budget <= MAX_BUDGET:
         raise ValueError(f"budget must be an integer between 0 and {MAX_BUDGET} credits")
     quotes = []

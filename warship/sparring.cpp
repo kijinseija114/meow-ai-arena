@@ -95,7 +95,8 @@ struct Bot {
         for (const Mount& m : o.mounts) {
             if (o.tick < next_order[m.id] || m.remaining > lag || distance > m.range) continue;
             const bool torpedo = m.kind == "torpedo";
-            const double flight = distance / (torpedo ? 333.333 : 3200.0);
+            const double torpedo_speed = map.rules_version >= 6 ? surface_torpedo_speed_v6 : 333.333;
+            const double flight = distance / (torpedo ? torpedo_speed : 3200.0);
             const double ahead = lag / static_cast<double>(map.hz) + flight;
             a.target_x = std::clamp(static_cast<int>(std::lround(x + ahead * o.enemy.vx)), 0, map.size);
             a.target_y = std::clamp(static_cast<int>(std::lround(y + ahead * o.enemy.vy)), 0, map.size);
@@ -103,10 +104,9 @@ struct Bot {
             a.weapon = m.id;
             a.ammo = torpedo ? "TORP" : (o.enemy.armor == 1 && m.kind != "small" ? "HE" : "AP");
             if (map.rules_version >= 6 && !torpedo) {
-                const int he = m.kind == "small" ? 3 : (m.kind == "medium" ? 5 : 8);
-                const int base = m.kind == "small" ? 6 : (m.kind == "medium" ? 12 : 18);
-                const int power = base - int(distance / (.3*m.range));
-                if (power > 5*o.enemy.armor && he > o.enemy.armor+base/6) a.ammo = "HE";
+                double range = std::hypot(a.target_x - me.x, a.target_y - me.y);
+                a.ammo = gun_damage_v6(m, true, o.enemy.armor, range) >
+                         gun_damage_v6(m, false, o.enemy.armor, range) ? "AP" : "HE";
             }
             next_order[m.id] = o.tick + lag + 1;
             break;

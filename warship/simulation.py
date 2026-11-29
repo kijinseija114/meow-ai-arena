@@ -47,6 +47,7 @@ HULLS["cv"] = replace(HULLS["bb"], hp=120, armor=2)
 # Keep HULLS as the five historical hulls used by V3–V5.
 HULLS_V6 = {
     **HULLS,
+    "bb": replace(HULLS["bb"], hp=215),
     "cl": Hull(70, 1.5, 500, 15, 36, 32, 2, 900, 150, 21, 34_000, 0.78),
     "bc": Hull(135, 3, 630, 30, 20, 15, 5, 760, 195, 14, 41_000, 0.93),
 }
@@ -180,7 +181,7 @@ class Game:
         self.map = MAPS[map_name]
         self.seed = seed
         self.lot_winner = Random(seed).randrange(2)
-        self.ships = [Ship(i, k, self.map.spawns[i]) for i, k in enumerate(kinds)]
+        self.ships = [Ship(i, k, self.map.spawns[i], HULLS[k]) for i, k in enumerate(kinds)]
         self.detection = tuple(round(observer.hull.search * self.ships[1-i].hull.signature)
                                for i, observer in enumerate(self.ships))
         self.arsenal = Arsenal(tuple(kinds), seed=seed)

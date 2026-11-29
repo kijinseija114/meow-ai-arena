@@ -114,7 +114,7 @@ def extra_cases(args,exe,budget,refits):
 def schedule(args,exe,budget):
     pairs=PROBE_PAIRS if args.probe else combinations_with_replacement(HULLS,2)
     for a,b in pairs:
-        seats=((a,b),) if a==b else ((a,b),(b,a))
+        seats=((a,b),(b,a)) if a!=b or args.mirror_self else ((a,b),)
         for chart in args.maps:
             for seed in args.seeds:
                 for kinds in seats:
@@ -174,6 +174,8 @@ def main():
     parser.add_argument("--seeds",nargs="+",type=int,default=[7,31])
     parser.add_argument("--workers",type=int,default=4)
     parser.add_argument("--hit-scale",type=float,choices=[1.0,1.15],default=1.0)
+    parser.add_argument("--mirror-self",action="store_true",
+                        help="play a second, seat-swapped leg even for identical stock designs")
     mode=parser.add_mutually_exclusive_group()
     mode.add_argument("--probe",action="store_true",help="six representative pairs, both seat orders")
     mode.add_argument("--refits",action="store_true",help="four proposed designs against their stock matchup")
@@ -192,7 +194,11 @@ def main():
     cases=list(extra_cases(args,exe,budget,refits) if args.refits else schedule(args,exe,budget))
     rows=[]
     with ProcessPoolExecutor(args.workers) as pool:
-        for row in pool.map(run_case,cases):
+        for index,row in enumerate(pool.map(run_case,cases)):
+            if args.mirror_self:
+                # Cases within each map/seed are adjacent. This distinguishes the
+                # two participants when both seats use identical designs and bots.
+                row["swapped"] = bool(index % 2)
             rows.append(row)
             if len(rows)%8==0 or len(rows)==len(cases):
                 print(f"{len(rows)}/{len(cases)}",flush=True)
@@ -209,9 +215,11 @@ def main():
                 presets=presets,probe=args.probe,summary=summary,games=rows)
     if args.refits:
         report["refits"]=refits
+    if args.mirror_self:
+        report["mirror_self"]=True
     label="refits" if args.refits else "probe" if args.probe else "matrix"
     suffix=f"{label}-{args.hit_scale:g}"
-    out=args.output or HERE/"results"/"v6"/(suffix+".json")
+    out=args.output or HERE/"results"/"v6"/(suffix+("-mirrored" if args.mirror_self else "")+".json")
     save(report,out)
     print(out.resolve(),summary.get("overall",summary),flush=True)
 

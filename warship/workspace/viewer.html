@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>海战回放 · Warship Arena</title>
+  <link rel="stylesheet" href="viewer.css">
+  <script defer src="voxel-models.js"></script>
+  <script defer src="sample-replay.js"></script>
+  <script defer src="sea-scene.js"></script>
+  <script defer src="viewer.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="emblem" aria-hidden="true">≋</span> WARSHIP<span>ARENA</span></div>
+      <div class="actions">
+        <button id="demo" type="button">七舰实战</button>
+        <button id="domination-demo" type="button">三点全占</button>
+        <button class="primary" id="open" type="button">打开回放</button>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+      </div>
+    </header>
+    <div class="title-row">
+      <h1>海战回放</h1>
+      <p id="map-title">等待载入回放</p>
+    </div>
+    <p id="feedback" role="status" hidden></p>
+    <div id="objectives" class="objectives" aria-label="战局积分与据点" hidden></div>
+    <div class="layout">
+      <section class="theater" aria-label="回放战场">
+        <div class="stage">
+          <canvas id="sea" role="img" aria-label="立体海图，显示舰船、航空编队、弹道与安全海域"></canvas>
+          <div class="stage-top"><span class="readout" id="scene-label">全域观战</span><span class="readout" id="safe-width"></span></div>
+          <span id="camera-note" class="readout" hidden></span>
+          <div class="legend"><span><i class="he"></i>高爆弹</span><span><i class="ap"></i>穿甲弹</span><span><i class="torp"></i>鱼雷</span><span id="origin-key" hidden></span></div>
+        </div>
+        <div class="transport">
+          <div class="progress"><span id="now">00:00.00</span><input id="timeline" type="range" min="0" max="1" value="0" step="1" aria-label="回放时间"><span id="end">00:00.00</span></div>
+          <div class="tools">
+            <div class="actions">
+              <button class="primary" id="play" type="button" title="空格键">播放</button>
+              <button id="prev" class="step" type="button" aria-label="上一记录帧" title="上一记录帧（左方向键）">◂</button>
+              <button id="next" class="step" type="button" aria-label="下一记录帧" title="下一记录帧（右方向键）">▸</button>
+              <select id="speed" aria-label="播放倍速"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+            </div>
+            <div class="view-tools">
+              <label>镜头 <select id="camera"><option value="-1">全图</option><option value="0">跟随 A</option><option value="1">跟随 B</option></select></label>
+              <label>景别 <select id="zoom"><option value="1.65">远景</option><option value="2.4" selected>中景</option><option value="3.4">近景</option></select></label>
+              <label>视野 <select id="perspective"><option value="-1">全域观战</option><option value="0">A 席视野</option><option value="1">B 席视野</option></select></label>
+            </div>
+          </div>
+        </div>
+      </section>
+      <aside aria-label="舰队状态与对局记录">
+        <h2 id="roster-title">参赛舰船</h2>
+        <div id="fleet"></div>
+        <div class="record-head"><h2>对局记录</h2><span id="tick"></span></div>
+        <ul id="log"></ul>
+        <p id="outcome" role="status" hidden></p>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

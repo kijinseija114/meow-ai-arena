@@ -1,0 +1,15 @@
+{
+  "name": "你跑不过我信不信",
+  "hull": "bc",
+  "modules": [
+    "heavy2",
+    "heavy2",
+    "light1"
+  ],
+  "power": 20,
+  "integration": 1,
+  "radar": 1,
+  "control": 1,
+  "compartments": 0,
+  "armor": 2
+}

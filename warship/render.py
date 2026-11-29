@@ -83,29 +83,32 @@ def framing(frame, chart, camera, recent=()):
     return target, yaw, 35, width, size
 
 
-def observed(frame, view):
+def observed(frame, view, air_sight=None):
     if view=="all":
         return frame
     seat=int(view)
     if "plane_visibility" in frame:
         visible=frame["visible"][seat]
         wings={(w["owner"],w["id"]) for w in frame["plane_visibility"][seat]}
+        ship_range = air_sight["from_ship"] if air_sight else 15000
+        plane_range = air_sight["from_plane"] if air_sight else 8000
         friendly=lambda i: frame["ships"][i]["team"]==frame["ships"][seat]["team"]
         def can_see_wing(i,g):
             return friendly(i) or (i,g) in wings
         def observed_wing(i,g,x,y):
             if can_see_wing(i,g):
                 return True
-            # A friendly source can confirm the group it just destroyed even
-            # though the post-damage snapshot no longer lists it in the air.
-            if any(a["type"] in ("aa_flak","aa_tracer") and friendly(a["owner"]) and
+            # Earlier replays used the firing unit as a spotter as well.
+            if air_sight is None and any(a["type"] in ("aa_flak","aa_tracer") and friendly(a["owner"]) and
                    (a["target"],a["target_group"])==(i,g) for a in frame["events"]):
                 return True
-            return (any(friendly(s["seat"]) and s["hp"]>0 and math.hypot(x-s["x"],y-s["y"])<=15000
+            return (any(friendly(s["seat"]) and s["hp"]>0 and math.hypot(x-s["x"],y-s["y"])<=ship_range
                         for s in frame["ships"]) or
-                    any(friendly(a["owner"]) and math.hypot(x-a["x"],y-a["y"])<=8000 for a in frame["aircraft"]))
+                    any(friendly(a["owner"]) and math.hypot(x-a["x"],y-a["y"])<=plane_range for a in frame["aircraft"]))
         def can_see_event(e):
             kind=e["type"]
+            if air_sight and kind in ("launch","land"):
+                return visible[e["owner"]] and observed_wing(e["owner"],e["id"],e["x"],e["y"])
             if kind in ("sink","score"): return True
             if kind in ("aa_tracer","aa_flak"):
                 source=visible[e["owner"]] if e["group"]<0 else can_see_wing(e["owner"],e["group"])
@@ -441,7 +444,7 @@ def fleet_effects(frame, recent, scale, geom, sl):
     for p in frame["points"]:
         r=p["radius"]/KM
         v,f=geom.lathe([(r-.05,.04),(r+.05,.04)],seg=64,close_top=False,close_bottom=False)
-        color="#E2AB57" if p["contested"] else "#E5EDDB" if p["owner"]<0 else TEAM_COLORS[p["owner"]]
+        color="#E2AB57" if p["contested"] or p.get("score_blocked") else "#E5EDDB" if p["owner"]<0 else TEAM_COLORS[p["owner"]]
         rings.add(geom.transform(v,loc=(p["x"]/KM,p["y"]/KM,0)),f,color=sl.hexc(color))
     for mesh,name,emission in [(tracer,"Anti-air tracers",1.4),(smoke,"Timed flak smoke",.03),(rings,"Capture zones",.35)]:
         if mesh.n:
@@ -455,7 +458,12 @@ def fleet_hud(replay,frame,cam,width,bpy,sl):
         title="BLUE   %s    /    ORANGE   %s" % tuple(frame["scores"])
         points=[]
         for p in frame["points"]:
-            status="CONTESTED" if p["contested"] else {-1:"OPEN",0:"BLUE",1:"ORANGE"}[p["owner"]]
+            status={-1:"OPEN",0:"BLUE",1:"ORANGE"}[p["owner"]]
+            if p.get("capture_ticks", 0) > 0:
+                team=("BLUE", "ORANGE")[p["capturing_team"]]
+                status+=f" / {team} {100*p['capture_ticks']//p['capture_required']}%"
+            if p["contested"] or p.get("score_blocked"):
+                status+=" / CONTESTED"
             points.append(chr(65+p["id"])+"  "+status)
         detail="     ".join(points)
     else:
@@ -571,6 +579,7 @@ def render(args):
     if replay.get("version") != 1 or not replay.get("frames"):
         raise ValueError("Expected a Warship version 1 replay with recorded ticks")
     frames = replay["frames"]
+    air_sight = replay.get("air_sight")
     count=len(frames[0]["ships"])
     indices=[int(value) for value in (args.view,args.camera) if value.isdecimal()]
     if args.camera.startswith("air:"):
@@ -581,7 +590,7 @@ def render(args):
         if args.camera.startswith("air:"):
             _,owner,group=args.camera.split(":")
             index=next((i for i,f in enumerate(frames) if any(
-                g["owner"]==int(owner) and g["id"]==int(group) for g in observed(f,args.view).get("aircraft",[]))),0)
+                g["owner"]==int(owner) and g["id"]==int(group) for g in observed(f,args.view,air_sight).get("aircraft",[]))),0)
         else:
             index = next((i for i, f in enumerate(frames) if f["projectiles"]), 0)
     else:
@@ -589,10 +598,10 @@ def render(args):
         if index is None:
             raise ValueError("Tick %d is absent; recorded range %d..%d" %
                              (args.tick, frames[0]["tick"], frames[-1]["tick"]))
-    frame = observed(frames[index], args.view)
+    frame = observed(frames[index], args.view, air_sight)
     chart = replay["map"]
     hz=replay.get("hz",20)
-    recent=[observed(f,args.view) for f in frames[max(0,index-math.ceil(1.4*hz)-1):index+1]
+    recent=[observed(f,args.view,air_sight) for f in frames[max(0,index-math.ceil(1.4*hz)-1):index+1]
             if frame["tick"]-f["tick"]<1.4*hz]
     target, yaw, pitch, width, scale = framing(frame,chart,args.camera,recent)
     sl.clear_scene()

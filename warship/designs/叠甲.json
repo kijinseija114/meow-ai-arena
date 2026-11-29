@@ -1,0 +1,18 @@
+{
+  "name": "叠甲",
+  "hull": "bb",
+  "modules": [
+    "heavy3",
+    "heavy3",
+    "heavy3",
+    "heavy3",
+    "heavy3",
+    "heavy3"
+  ],
+  "power": 5,
+  "integration": 0,
+  "radar": 2,
+  "control": 3,
+  "compartments": 0,
+  "armor": 10
+}

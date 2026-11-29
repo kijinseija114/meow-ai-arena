@@ -149,7 +149,7 @@ WARSHIP_MAIN(Inspect)
 struct Verify {{
     void init(const warship::GameInfo& g) {{
         const auto& d = g.designs.at(0);
-        if (g.rules_version != 6 || g.hit_scale != 1.15 || g.kinds.at(1) != "bc" ||
+        if (&warship::info() != &g || g.rules_version != 6 || g.hit_scale != 1.15 || g.kinds.at(1) != "bc" ||
             d.weapon_share <= .4 || std::abs(d.structure_factor-{q.structure_factor}) > 1e-6 ||
             std::abs(d.fire_rate_factor-{q.fire_rate_factor}) > 1e-6) std::exit(2);
     }}

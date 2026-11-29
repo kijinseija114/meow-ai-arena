@@ -123,6 +123,14 @@ def fleet_observation(obs):
     return encode(tokens)
 
 
+def point_observation(obs):
+    tokens = ["P", len(obs["points"])]
+    for p in obs["points"]:
+        tokens.extend(fields(p, ("capturing_team", "capture_ticks", "capture_required")))
+        tokens.append(int(p["score_blocked"]))
+    return encode(tokens)
+
+
 def read_action(line, tick):
     try:
         tokens = line.decode("ascii").split()

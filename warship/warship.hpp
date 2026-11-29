@@ -1,9 +1,11 @@
 #ifndef WARSHIP_HPP
 #define WARSHIP_HPP
 
-// Warship C++17 player interface. Coordinates are metres, velocities m/s.
+// Warship C++17 player interface. Coordinates are metres, velocities m/s;
+// headings are degrees from +X toward +Y. Durations are simulation ticks.
 #include <cmath>
 #include <array>
+#include <cstdlib>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -12,7 +14,12 @@ namespace warship {
 struct Island { int x, y, radius; };
 struct Spawn { int x, y; double heading; };
 struct Deployment { int team, x0, y0, x1, y1; };
-struct Objective { int id, x, y, radius, owner = -1; bool contested = false; };
+struct Objective {
+    int id, x, y, radius, owner = -1;
+    bool contested = false;       // both teams have a live ship inside the circle
+    int capturing_team = -1, capture_ticks = 0, capture_required = 0;
+    bool score_blocked = false;   // an enemy of the owner is inside the circle
+};
 struct DesignInfo {
     std::string name;
     long long price = 0;
@@ -29,7 +36,8 @@ struct GameInfo {
     int rules_version = 3;
     double hit_scale = 1;  // v6 projectile hit radius / hull collision radius
     std::string map, mode = "duel";
-    int air_detection = 8000;
+    int air_detection = 8000;  // distance at which a friendly aircraft spots a ship
+    int ship_air_detection = 0, plane_air_detection = 0;  // fleet ranges for detecting aircraft
     int capture_goal = 0, point_award = 0, stalemate_ticks = 0;
     int domination_points = 0;  // v5: simultaneous uncontested points needed for an immediate win
     std::vector<std::string> kinds;
@@ -55,6 +63,7 @@ struct Ship {
     double hp = 0, max_hp = 0;
     double armor = 0;
     int radius = 0, team = -1;
+    double displacement = 0;  // arena displacement from this known ship's public design (v5+)
 };
 struct Mount {
     int id;
@@ -94,7 +103,7 @@ struct Aircraft {
     std::string kind;
     double x, y, z, vx, vy, heading, hp;
     int count;
-    std::string state;  // hold, move, attack, dive, return
+    std::string state;  // hold, move, attack, dive, return, pilot
     int payload;        // 1 while carrying a bomb or torpedo
     int throttle, rudder;   // PILOT settings; zero during automatic flight
     int ammo = 0;
@@ -130,6 +139,8 @@ struct Action {
 };
 
 namespace detail {
+inline GameInfo game_info{};
+
 inline void read_ship(Ship& s) {
     std::cin >> s.seat >> s.kind >> s.x >> s.y >> s.vx >> s.vy >> s.heading
              >> s.throttle >> s.rudder >> s.hp >> s.max_hp >> s.armor >> s.radius;
@@ -151,6 +162,7 @@ inline void read_fleet_contacts(const GameInfo& g, Obs& o) {
         if (known) {
             read_ship(c.ship);
             c.ship.team = g.teams[i];
+            if (!g.designs.empty()) c.ship.displacement = g.designs[i].mass;
         }
     }
     o.self = o.contacts[g.seat].ship;
@@ -176,10 +188,15 @@ inline void read_fleet_contacts(const GameInfo& g, Obs& o) {
 }
 }  // namespace detail
 
+// The same match configuration passed to the optional Bot::init callback.
+// Read it from decide() without retaining a copy of the chart and blueprints.
+inline const GameInfo& info() { return detail::game_info; }
+
 template<class Bot> int run() {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
-    GameInfo g{};
+    GameInfo& g = detail::game_info;
+    g = GameInfo{};
     std::string tag;
     int count = 0;
     if (!(std::cin >> tag) || (tag != "WARSHIP/1" && tag != "WARSHIP/4" && tag != "WARSHIP/5" && tag != "WARSHIP/6")) return 1;
@@ -189,8 +206,16 @@ template<class Bot> int run() {
     int n = 2;
     std::cin >> g.seat;
     if (fleet) std::cin >> g.mode;
+    const char* point_offer = std::getenv("WARSHIP_POINT_PROGRESS");
+    const bool point_progress = g.rules_version == 6 && g.mode == "team" &&
+                                point_offer && std::string(point_offer) == "1";
     std::cin >> g.hz >> g.max_ticks >> g.size >> g.map;
-    if (fleet) std::cin >> g.air_detection >> g.capture_goal >> g.point_award >> g.stalemate_ticks >> n;
+    if (fleet) {
+        std::cin >> g.air_detection >> g.capture_goal >> g.point_award >> g.stalemate_ticks >> n;
+        // Fleet sensor radii share the edition's scale (base 4000, 15000, 8000).
+        g.ship_air_detection = g.air_detection * 15 / 4;
+        g.plane_air_detection = g.air_detection * 2;
+    }
     g.kinds.resize(n); g.teams.resize(n); g.detection.resize(n); g.spawns.resize(n);
     if (fleet) {
         g.signature.resize(n); g.delay.resize(n);
@@ -236,6 +261,8 @@ template<class Bot> int run() {
             if (g.rules_version >= 6) std::cin >> d.weapon_share >> d.fire_rate_factor >> d.structure_factor;
         }
     }
+    if (!std::cin) return 1;
+    if (point_progress) std::cout << "POINTS/1" << std::endl;
     Bot bot;
     detail::initialize(bot, g, 0);
     while (std::cin >> tag && tag == (fleet ? "F" : "T")) {
@@ -271,6 +298,11 @@ template<class Bot> int run() {
                      >> f.heading >> f.hp >> f.count >> f.state >> f.payload >> f.throttle >> f.rudder;
             if (fleet) std::cin >> f.ammo;
             f.friendly = g.friendly(f.owner);
+        }
+        if (point_progress) {
+            if (!(std::cin >> tag >> count) || tag != "P" || count != int(o.points.size())) return 1;
+            for (auto& p : o.points)
+                std::cin >> p.capturing_team >> p.capture_ticks >> p.capture_required >> p.score_blocked;
         }
         if (!std::cin) return 1;
         Action a = bot.decide(o);

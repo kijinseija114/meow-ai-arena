@@ -5,11 +5,11 @@ from math import isclose
 if __package__:
     from .aviation import Group
     from .fleet import segment_hits_circle
-    from .team_v6_benchmark import distribute
+    from .team_v6_benchmark import damage_shares
 else:
     from aviation import Group
     from fleet import segment_hits_circle
-    from team_v6_benchmark import distribute
+    from team_v6_benchmark import damage_shares
 
 
 class AirContributions:
@@ -26,7 +26,7 @@ class AirContributions:
                  fighter_aa_damage=0.0, ship_aa_damage=0.0, air_only_spot_target_ticks=0)
             for deck in self.deck
         ]
-        self.damage = defaultdict(lambda: {"damage": 0.0})
+        self.damage = Counter()
         self.terminal = False
 
     def _spot(self, game):
@@ -89,6 +89,8 @@ class AirContributions:
                         weapon["misses"] += 1
                 if kind == "hit":
                     hull_hits[e["target"]][e["owner"], arm] += e["damage"]
+            elif kind == "collision":
+                hull_hits[e["target"]][e["owner"], "collision"] += e["damage"]
             elif kind in ("aa_flak", "aa_tracer"):
                 source = "fighter_aa" if e["group"] >= 0 else "ship_aa"
                 aa_hits[e["target"], e["target_group"]][e["owner"], source] += e["damage"]
@@ -96,11 +98,13 @@ class AirContributions:
                 aa_loss[e["owner"], e["id"]] = e["damage"]
 
         for target, sources in hull_hits.items():
-            distribute(sources, self.hp[target] - game.ships[target].hp, self.damage, "damage")
+            for source, amount in damage_shares(sources, self.hp[target] - game.ships[target].hp):
+                self.damage[source] += amount
         if aa_hits.keys() != aa_loss.keys():
             raise RuntimeError("Unmatched source or recipient of anti-aircraft fire")
         for target, sources in aa_hits.items():
-            distribute(sources, aa_loss[target], self.damage, "damage")
+            for source, amount in damage_shares(sources, aa_loss[target]):
+                self.damage[source] += amount
         self.hp = [s.hp for s in game.ships]
         self._spot(game)
         if game.result is not None:
@@ -124,12 +128,14 @@ class AirContributions:
                 weapon = row[arm]
                 if weapon["fired"] != weapon["hits"] + weapon["misses"] + weapon["pending"]:
                     raise RuntimeError(f"Unaccounted air-dropped {arm} for seat {i}")
-                weapon["damage"] = round(self.damage[i, arm]["damage"], 6)
-            surface = sum(self.damage[i, arm]["damage"] for arm in ("surface", "bomb", "torpedo"))
-            aa = sum(self.damage[i, arm]["damage"] for arm in ("fighter_aa", "ship_aa"))
-            if not isclose(surface, seat["surface_damage"], abs_tol=2e-6) or not isclose(
-                    aa, seat["aa_damage"], abs_tol=2e-6):
+                weapon["damage"] = round(self.damage[i, arm], 6)
+            surface = sum(self.damage[i, arm] for arm in ("surface", "bomb", "torpedo"))
+            aa = sum(self.damage[i, arm] for arm in ("fighter_aa", "ship_aa"))
+            collision = seat["friendly_collision_damage"] + seat["enemy_collision_damage"]
+            if (not isclose(surface, seat["surface_damage"], abs_tol=2e-6)
+                    or not isclose(aa, seat["aa_damage"], abs_tol=2e-6)
+                    or not isclose(self.damage[i, "collision"], collision, abs_tol=2e-6)):
                 raise RuntimeError(f"Aviation breakdown differs from total effective damage for seat {i}")
             for source in ("fighter_aa", "ship_aa"):
-                row[source + "_damage"] = round(self.damage[i, source]["damage"], 6)
+                row[source + "_damage"] = round(self.damage[i, source], 6)
             seat["aviation"] = row

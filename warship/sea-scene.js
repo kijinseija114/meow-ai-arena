@@ -483,12 +483,17 @@
         ctx.restore();
       }
       for (const p of points || []) {
-        const color=p.contested?"#D79A3F":p.owner<0?"#E6ECD9":team[p.owner%team.length];
+        const color=p.contested || p.score_blocked?"#D79A3F":p.owner<0?"#E6ECD9":team[p.owner%team.length];
         this.ring(ctx,p.x,p.y,p.radius,color+"45",0); this.ring(ctx,p.x,p.y,p.radius,color,2);
         const [x,y]=this.point(p.x,p.y);
         ctx.save(); ctx.fillStyle=p.owner<0?"#435D62":team[p.owner%team.length];
         ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2); ctx.fill(); ctx.fillStyle="white";
         ctx.font="bold 11px sans-serif"; ctx.textAlign="center"; ctx.fillText(String.fromCharCode(65+p.id),x,y+3.5);
+        if (p.capture_ticks>0 && p.capture_required>0 && p.capturing_team>=0) {
+          const start=-Math.PI/2;
+          ctx.beginPath(); ctx.strokeStyle=team[p.capturing_team]; ctx.lineWidth=3;
+          ctx.arc(x,y,12,start,start+Math.PI*2*p.capture_ticks/p.capture_required); ctx.stroke();
+        }
         ctx.restore();
       }
     }
@@ -516,10 +521,15 @@
       }
       if (view>=0 && replay.detection) {
         const bounds=[];
+        const trackedEnemy=focus?.seat!==undefined && this.teamOf(focus.seat)!==this.teamOf(view);
         contacts.forEach((s,i)=>{
           if (!s || s.hp<=0 || this.teamOf(i)!==this.teamOf(view)) return;
           const d=replay.detection[i];
-          const radius=Array.isArray(d)?Math.max(0,...d.filter((_,j)=>this.teamOf(i)!==this.teamOf(j))):d;
+          let radius=d;
+          if (Array.isArray(d)) {
+            const enemies=d.filter((_,j)=>this.teamOf(i)!==this.teamOf(j) && (!frame.alive || frame.alive[j]));
+            radius=trackedEnemy?d[focus.seat]:Math.max(0,...enemies);
+          }
           if (radius>0) bounds.push(this.sightPolygon(s,radius));
         });
         const scouts=aircraft.filter(g=>this.teamOf(g.owner)===this.teamOf(view) && replay.air_detection>0);

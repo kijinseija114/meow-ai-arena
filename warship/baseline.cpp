@@ -49,6 +49,7 @@ struct Bot {
     double cruise = 0, previous_heading = 0;
     std::vector<int> pending_until;
     int last_torpedo_tick = -1000;
+    int lane = 0, blocked_ticks = 0, back_until = -1;
 
     bool flight_deck(int seat) const {
         return game.designs.empty() ? carrier(game.kinds[seat]) : game.designs[seat].hangars > 0;
@@ -76,6 +77,20 @@ struct Bot {
             cruise = info.designs[info.seat].cruise;
         }
         previous_heading = game.spawns[game.seat].heading;
+        if (game.rules_version >= 6 && game.objectives.size() == 3) {
+            // Match the five starting positions to three lanes without crossing at spawn.
+            Point axis{double(game.objectives.back().x-game.objectives.front().x),
+                       double(game.objectives.back().y-game.objectives.front().y)};
+            const auto& spawn = game.spawns[game.seat];
+            int rank = 0;
+            for (int i=0; i<int(game.spawns.size()); ++i) {
+                if (!game.friendly(i)) continue;
+                const auto& other = game.spawns[i];
+                double offset = dot(Point{double(other.x-spawn.x), double(other.y-spawn.y)}, axis);
+                if (offset < 0 || (offset == 0 && i < game.seat)) ++rank;
+            }
+            lane = rank < 2 ? 0 : (rank == 2 ? 1 : 2);
+        }
     }
 
     Point keep_in_zone(Point p, double margin) const {
@@ -166,7 +181,29 @@ struct Bot {
         return Point{double(p.x), double(p.y)} + direction(angle)*(p.radius*0.44);
     }
 
-    void steer(const Obs& o, Point goal, Action& action) {
+    Point lane_station(const Obs& o) const {
+        int target = lane;
+        const int team = game.teams[game.seat];
+        if (o.points[lane].capture_required > 0 && o.points[lane].owner == team && !o.points[lane].score_blocked) {
+            double best = std::numeric_limits<double>::infinity();
+            for (int i = 0; i < int(o.points.size()); ++i) {
+                const auto& other = o.points[i];
+                if (other.owner == team && !other.score_blocked) continue;
+                const double distance = std::hypot(other.x-o.self.x, other.y-o.self.y);
+                if (distance < best) { best = distance; target = i; }
+            }
+        }
+        const auto& p = o.points[target];
+        Point center{double(p.x), double(p.y)};
+        const auto& spawn = game.spawns[game.seat];
+        Point approach = unit(center-Point{double(spawn.x),double(spawn.y)});
+        // A deck works from the near rim; a BB takes the far part of the scoring disk.
+        if (air_only(game.seat)) return center-approach*(p.radius*.55);
+        if (o.self.kind == "bb") return center+approach*(p.radius*.42);
+        return station(p,game.seat%5);
+    }
+
+    void steer(const Obs& o, Point goal, Action& action, bool mind_traffic = false) {
         const Ship& self = o.self;
         Point me = position(self);
         double lag = double(delay)/game.hz;
@@ -187,6 +224,16 @@ struct Bot {
                 double clearance = segment_distance(start, end, rock) - island.radius - self.radius;
                 if (clearance < cruise*2.5) score -= (cruise*2.5-clearance)*5;
                 if (clearance <= 0) score -= 13000;
+            }
+            if (mind_traffic) {
+                for (const auto& c : o.contacts) {
+                    const Ship& ship = c.ship;
+                    if (!c.alive || !c.visible || ship.seat == self.seat) continue;
+                    Point relative = me-position(ship);
+                    if (dot(relative,end-me-velocity(ship)*horizon) >= 0) continue;
+                    double clearance = segment_distance(relative,end-position(ship)-velocity(ship)*horizon,{0,0});
+                    score -= std::max(0.0, self.radius+ship.radius+350-clearance)*6;
+                }
             }
             double edge = std::min({end.x, end.y, game.size-end.x, game.size-end.y});
             score -= std::max(0.0, o.zone+self.radius+1000-edge)*3;
@@ -210,6 +257,36 @@ struct Bot {
             if (remaining < 1800 && dot(velocity(self), unit(goal-me)) > remaining/3.0)
                 action.throttle = -45;
             else if (remaining < 900) action.throttle = 0;
+        }
+    }
+
+    void clear_blockage(const Obs& o, Point goal, Action& a) {
+        Point me = position(o.self);
+        if (o.tick >= back_until) {
+            // The referee zeroes velocity on contact, so a stationary hull cannot turn.
+            // Allow for normal acceleration and leave a ship holding its scoring station alone.
+            bool waiting = a.throttle > 40 && o.self.throttle > 35 &&
+                           length(velocity(o.self)) < cruise*.10 && length(goal-me) > 1800;
+            blocked_ticks = waiting ? blocked_ticks+1 : 0;
+            if (blocked_ticks >= game.hz*3) {
+                const double touch = o.self.radius+180;
+                bool obstruction = std::min({me.x, me.y, game.size-me.x, game.size-me.y}) <= touch;
+                for (const auto& island : game.islands)
+                    obstruction |= std::hypot(me.x-island.x,me.y-island.y) <= touch+island.radius;
+                for (const auto& c : o.contacts)
+                    if (c.alive && c.visible && c.ship.seat != game.seat)
+                        obstruction |= length(position(c.ship)-me) <= touch+c.ship.radius;
+                if (obstruction) {
+                    const auto& fit = game.designs[game.seat];
+                    double seconds = (o.self.throttle+80)/fit.throttle_rate + 5;
+                    back_until = o.tick + delay + int(seconds*game.hz);
+                }
+                blocked_ticks = 0;
+            }
+        }
+        if (o.tick < back_until) {
+            a.throttle = -80;
+            a.rudder = 0;
         }
     }
 
@@ -445,7 +522,10 @@ struct Bot {
 
     Action decide(const Obs& o) {
         Action action;
-        steer(o, destination(o), action);
+        bool lanes = game.rules_version >= 6 && o.points.size() == 3;
+        Point goal = lanes ? lane_station(o) : destination(o);
+        steer(o, goal, action, lanes);
+        if (lanes) clear_blockage(o, goal, action);
         fire(o, action);
         fly(o, action);
         return action;

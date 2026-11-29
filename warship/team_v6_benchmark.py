@@ -84,26 +84,54 @@ def sdk_economy(expected, spend, hit_scale):
     return (" " + " ".join(map(str, tokens)) + "\n").encode("ascii")
 
 
-def distribute(potential, actual, seats, field):
-    """Attribute the HP actually removed in this simultaneous damage batch."""
+def damage_shares(potential, actual):
+    """Yield each source's share of the HP actually removed from one target."""
     total = sum(potential.values())
     if actual < -1e-6 or actual > total + 2e-5:
-        raise RuntimeError(f"Inconsistent {field} damage events: {actual} vs {total}")
+        raise RuntimeError(f"Inconsistent damage events: {actual} vs {total}")
     if total > 0:
-        for owner, damage in potential.items():
-            seats[owner][field] += max(0, actual) * damage / total
+        for source, damage in potential.items():
+            yield source, max(0, actual) * damage / total
 
 
 class Contributions:
     def __init__(self, expected, sides):
         self.expected = expected
         self.hp = [q["stats"]["hp"] for q in expected]
+        self.capture_work = defaultdict(Counter)
+        self.point_holders = {}
         self.seats = [
             dict(seat=i, team=i//5, side=sides[i//5], slot=i%5, hull=q["hull"], price=q["price"],
-                 max_hp=self.hp[i], surface_damage=0.0, aa_damage=0.0, point_share=0.0)
+                 max_hp=self.hp[i], surface_damage=0.0, enemy_collision_damage=0.0,
+                 friendly_collision_damage=0.0, aa_damage=0.0, point_share=0.0)
             for i, q in enumerate(expected)
         ]
         self.finished = False
+
+    def track_capture_work(self, game):
+        captured = {e["point"]: e["team"] for e in game.events if e["type"] == "capture"}
+        for point in game.points:
+            key = point["id"]
+            work = self.capture_work[key]
+            team = captured.get(key, point["capturing_team"])
+            if team < 0:
+                work.clear()
+                continue
+            if point["contested"]:
+                continue
+            if point["capture_ticks"] == 1:
+                work.clear()
+            inside = [s.seat for s in game.ships if s.hp > 0 and game.teams[s.seat] == team
+                      and (s.x-point["x"])**2 + (s.y-point["y"])**2 <= point["radius"]**2]
+            if not inside:
+                raise RuntimeError("Capture advanced without an occupying ship")
+            for seat in inside:
+                work[seat] += 1 / len(inside)
+            if key in captured:
+                if not math.isclose(sum(work.values()), point["capture_required"]):
+                    raise RuntimeError("Personal capture contributions differ from the point timer")
+                self.point_holders[key] = work.copy()
+                work.clear()
 
     def __call__(self, game):
         if game.tick == 1:
@@ -115,28 +143,34 @@ class Contributions:
                         or roles != q["hangar_roles"] or self.hp[ship.seat] != ship.max_hp):
                     raise RuntimeError(f"Actual equipment differs from quote for seat {ship.seat}")
 
+        self.track_capture_work(game)
         ship_hits, air_hits, air_loss = defaultdict(Counter), defaultdict(Counter), {}
         for e in game.events:
             if e["type"] == "hit":
-                ship_hits[e["target"]][e["owner"]] += e["damage"]
+                ship_hits[e["target"]][e["owner"], "surface_damage"] += e["damage"]
+            elif e["type"] == "collision":
+                owner, target = e["owner"], e["target"]
+                friendly = game.teams[owner] == game.teams[target]
+                field = "friendly_collision_damage" if friendly else "enemy_collision_damage"
+                ship_hits[target][owner, field] += e["damage"]
             elif e["type"] in ("aa_tracer", "aa_flak"):
                 air_hits[e["target"], e["target_group"]][e["owner"]] += e["damage"]
             elif e["type"] == "aa":
                 air_loss[e["owner"], e["id"]] = e["damage"]
             elif e["type"] == "score":
                 point = game.points[e["point"]]
-                inside = [s.seat for s in game.ships if s.hp > 0 and game.teams[s.seat] == e["team"]
-                          and (s.x-point["x"])**2 + (s.y-point["y"])**2 <= point["radius"]**2]
-                if not inside or point["owner"] != e["team"] or point["contested"]:
-                    raise RuntimeError("Scoring event without exclusive live occupants")
-                for i in inside:
-                    self.seats[i]["point_share"] += e["points"]/len(inside)
+                if point["owner"] != e["team"] or point["score_blocked"]:
+                    raise RuntimeError("Scoring event on a blocked or unowned point")
+                for seat, ticks in self.point_holders[e["point"]].items():
+                    self.seats[seat]["point_share"] += e["points"] * ticks / point["capture_required"]
         for target, contributions in ship_hits.items():
-            distribute(contributions, self.hp[target]-game.ships[target].hp, self.seats, "surface_damage")
+            for (owner, field), amount in damage_shares(contributions, self.hp[target]-game.ships[target].hp):
+                self.seats[owner][field] += amount
         if air_loss.keys() != air_hits.keys():
             raise RuntimeError("Missing source or target for AA damage event")
         for target, loss in air_loss.items():
-            distribute(air_hits[target], loss, self.seats, "aa_damage")
+            for owner, amount in damage_shares(air_hits[target], loss):
+                self.seats[owner]["aa_damage"] += amount
         self.hp = [s.hp for s in game.ships]
         if game.result is None:
             return
@@ -148,14 +182,16 @@ class Contributions:
             allies = [r for r in self.seats if r["team"] == team]
             opponents = [r for r in self.seats if r["team"] != team]
             score = sum(r["point_share"] for r in allies)
-            inflicted = sum(r["surface_damage"] for r in allies)
+            inflicted = sum(r["surface_damage"] + r["enemy_collision_damage"] for r in allies)
+            friendly_loss = sum(r["friendly_collision_damage"] for r in opponents)
             lost = sum(r["max_hp"]-r["hp"] for r in opponents)
             if not math.isclose(score, game.team_scores[team], abs_tol=1e-6):
                 raise RuntimeError("Attributed capture total differs from scoreboard")
-            if not math.isclose(inflicted, lost, abs_tol=1e-5):
+            if not math.isclose(inflicted + friendly_loss, lost, abs_tol=1e-5):
                 raise RuntimeError("Attributed ship damage differs from enemy HP lost")
         for row in self.seats:
-            for field in ("surface_damage", "aa_damage", "point_share"):
+            for field in ("surface_damage", "enemy_collision_damage", "friendly_collision_damage",
+                          "aa_damage", "point_share"):
                 row[field] = round(row[field], 6)
         self.finished = True
 
@@ -265,6 +301,8 @@ def summarize(games):
             sample = [r["seats"][r["focus"][side]] for r in rows]
             fields = ("surface_damage","aa_damage","point_share","kills","hp","alive","survival_ticks")
             focus[side] = {k:round(sum(r[k] for r in sample)/len(rows),6) for k in fields}
+            for k in ("enemy_collision_damage", "friendly_collision_damage"):
+                focus[side][k] = round(sum(r.get(k, 0.0) for r in sample) / len(rows), 6)
         summary.append(dict(suite=suite, fixture=name, **{f"{SUITE_HULLS[suite]}_price": price}, games=len(rows),
                             left_wins=wins["left"], right_wins=wins["right"], draws=wins["draw"],
                             mean_focus=focus))
@@ -313,8 +351,12 @@ def main():
                 suite=args.suite, maps=args.maps, seeds=args.seeds, workers=args.workers,
                 source_sha256=hashes,
                 executable_sha256=hashlib.sha256(exe.read_bytes()).hexdigest(),
-                damage="Surface HP loss and capped AA pulses divided proportionally by source in the same tick.",
-                point_share="Each award divided equally among living allied ship centres in its circle.")
+                damage="Effective HP loss is divided proportionally across simultaneous sources. "
+                       "surface_damage is weapon damage to ships. enemy_collision_damage and "
+                       "friendly_collision_damage measure HP removed from opponents and allies, respectively. "
+                       "aa_damage counts capped AA pulses.",
+                point_share="Holding points go to the ships that captured the point. Each active capture tick "
+                            "is shared equally among its occupying ships, including the final tick.")
     if "solo" in args.suite:
         meta["solo_cve_price_source"] = "Official V6 preset catalog"
     for hull in dict.fromkeys(SUITE_HULLS[suite] for suite in args.suite if suite != "solo"):

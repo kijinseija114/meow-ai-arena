@@ -6,10 +6,10 @@ from math import cos, hypot, radians, sin
 from random import Random
 
 if __package__:
-    from .aviation import AIR_DETECTION, Aviation
+    from .aviation import AIR_DETECTION, V6_VISION_DIVISOR, Aviation
     from .weapons import Arsenal, MAP_SIZE as SIZE, TICKS_PER_SECOND as HZ
 else:
-    from aviation import AIR_DETECTION, Aviation
+    from aviation import AIR_DETECTION, V6_VISION_DIVISOR, Aviation
     from weapons import Arsenal, MAP_SIZE as SIZE, TICKS_PER_SECOND as HZ
 
 
@@ -45,12 +45,12 @@ HULLS["cv"] = replace(HULLS["bb"], hp=120, armor=2)
 
 # Base stats before the sixth-edition equipment-share modifiers.
 # Keep HULLS as the five historical hulls used by V3–V5.
-HULLS_V6 = {
+HULLS_V6 = {kind: replace(hull, search=hull.search // V6_VISION_DIVISOR) for kind, hull in {
     **HULLS,
     "bb": replace(HULLS["bb"], hp=215),
     "cl": Hull(70, 1.5, 500, 15, 36, 32, 2, 900, 150, 21, 34_000, 0.78),
     "bc": Hull(135, 3, 630, 30, 20, 15, 5, 760, 195, 14, 41_000, 0.93),
-}
+}.items()}
 
 
 @dataclass(frozen=True)

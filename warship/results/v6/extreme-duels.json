@@ -1,0 +1,1994 @@
+{
+  "meta": {
+    "edition": 6,
+    "modes": [
+      "ffa"
+    ],
+    "official_budget": 9573,
+    "maps": [
+      "strait"
+    ],
+    "seed": 7,
+    "controller": "strong",
+    "executable_sha256": "372e94b676eec88a6438ce32bde901a7df6b0af5944f2e5d7fc25563e2bf76e4",
+    "source_sha256": {
+      "design.py": "ca00188071aa871aa8b8d0f65580acc1ba2b5198420554a3c1318537eea75228",
+      "simulation.py": "e34a34f549e8a7ca75dbe07fe14d6d9d0e60e4f9fc37151ec83d86390b289b18",
+      "fleet.py": "29df8a916ad19a158a75c1e18b3cf62c5bf89225923d5a1a9aa80e2e4003f62f",
+      "weapons.py": "53b19fc7d67d8f1af16811695abf7aea6ac94a4bc404c44af161f3c80b7573ee",
+      "aviation.py": "e32ee6201a3493bfb58368d24564ac00aefc5a7530f46c3424a48e8e2a7d7b4a",
+      "protocol.py": "f31ed6cc07a055ad7926828453158516699514d73c332d0fc4069befb294cae4",
+      "match.py": "601cd86c221fc06dd661214579fcf9d1d81532fb1d184ce9df34ec26fe3de581",
+      "build.py": "f38aeace926cd41ebca6ef3d84f7a7c4a7e837639acb9b4d76412f6bd119b37c",
+      "strong.cpp": "91fef832bb7414efcc8fb5a223827e6cc1973030e4b5a01c5d67d1a287308643",
+      "baseline.cpp": "d8ee3b816c4f5fee0eb7a5c640d40bab99df8aeeb63c01b8b97ab7f699dc5cda",
+      "warship.hpp": "1353e08d983298f12435808f0958be8b391d375e8021763d85411f9987129d24",
+      "counter_benchmark.py": "e7d991327d1baab2354c32217508ca3c0ab3b468e7fa2fd7593608e3122588cc",
+      "extreme_duels.py": "e8016ad56c151324ee5a026bbf636b5f63ada837e1f329c9fb44897e9e31933c",
+      "designs/\u53e0\u7532.json": "12f963074edfe0ddd0878b48f3af9f19245efb0b8efee5b174834586a295ad03",
+      "designs/\u9f9f.json": "50ab4b7cf88fe0309e16bf6a332e31e3869ab9d433bae611d0109b87908cf2ad",
+      "designs/\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1.json": "5ba95a1b6d9b0828919de2a810ee47c39066ac9ce2afc7b7ce1efb026e81a430",
+      "designs/\u6211\u9876\u6b7b\u4f60.json": "51c9938e9aae40022c05065c2134f202b1f24a6347d735ec863e91994feddb45",
+      "designs/\u5e73\u5747cv\u73a9\u5bb6.json": "a3c0c629fe665db448e5721b1102b93156fee70fd05cbe33d9bb9dc2dc14f1cc",
+      "designs/\u98ce\u7b5d.json": "6fe3a7a4237150843014d43fb6cae74ed43019dd2a8183e354442a985d581cb5"
+    }
+  },
+  "quotes": {
+    "\u53e0\u7532": {
+      "name": "\u53e0\u7532",
+      "hull": "bb",
+      "price": 7987,
+      "mass": 632.475,
+      "weapon_mass": 210,
+      "weapon_share": 0.33202893394995847,
+      "design": {
+        "name": "\u53e0\u7532",
+        "hull": "bb",
+        "modules": [
+          "heavy3",
+          "heavy3",
+          "heavy3",
+          "heavy3",
+          "heavy3",
+          "heavy3"
+        ],
+        "power": 5,
+        "integration": 0,
+        "radar": 2,
+        "control": 3,
+        "compartments": 0.0,
+        "armor": 10.0
+      },
+      "weights": {
+        "frame": 175.0,
+        "weapons": 210.0,
+        "power": 31.25,
+        "radar": 3.0,
+        "control": 2.4,
+        "compartments": 0.0,
+        "armor": 210.825
+      },
+      "prices": {
+        "frame": 1200,
+        "weapons": 3660,
+        "power": 450,
+        "radar": 146,
+        "control": 266,
+        "compartments": 0,
+        "armor": 2265
+      },
+      "stats": {
+        "hp": 186.8,
+        "armor": 10.0,
+        "radius": 756,
+        "delay": 47,
+        "throttle_rate": 12.899,
+        "rudder_rate": 8.599,
+        "mass": 8.829437621140448,
+        "cruise": 384,
+        "drive": 84.84848484848484,
+        "turn_rate": 9.978,
+        "search": 9375,
+        "signature": 1.072138
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 600
+        },
+        {
+          "id": 1,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 600
+        },
+        {
+          "id": 2,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 600
+        },
+        {
+          "id": 3,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 600
+        },
+        {
+          "id": 4,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 600
+        },
+        {
+          "id": 5,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 600
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.0,
+      "structure_factor": 1.0
+    },
+    "\u9f9f": {
+      "name": "\u9f9f",
+      "hull": "bb",
+      "price": 7980,
+      "mass": 689.0625,
+      "weapon_mass": 126,
+      "weapon_share": 0.18285714285714286,
+      "design": {
+        "name": "\u9f9f",
+        "hull": "bb",
+        "modules": [
+          "heavy3",
+          "heavy3",
+          "heavy3",
+          "medium3",
+          "light1"
+        ],
+        "power": 1,
+        "integration": 0,
+        "radar": 0,
+        "control": 1,
+        "compartments": 200.0,
+        "armor": 10.0
+      },
+      "weights": {
+        "frame": 175.0,
+        "weapons": 126.0,
+        "power": 4.45,
+        "radar": 0.0,
+        "control": 0.8,
+        "compartments": 153.125,
+        "armor": 229.6875
+      },
+      "prices": {
+        "frame": 1200,
+        "weapons": 2275,
+        "power": 74,
+        "radar": 0,
+        "control": 69,
+        "compartments": 1983,
+        "armor": 2379
+      },
+      "stats": {
+        "hp": 375.9,
+        "armor": 10.0,
+        "radius": 778,
+        "delay": 63,
+        "throttle_rate": 9.553,
+        "rudder_rate": 6.369,
+        "mass": 9.619406871128644,
+        "cruise": 167,
+        "drive": 16.96969696969697,
+        "turn_rate": 9.625,
+        "search": 8125,
+        "signature": 1.100057
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 557
+        },
+        {
+          "id": 1,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 557
+        },
+        {
+          "id": 2,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 557
+        },
+        {
+          "id": 3,
+          "kind": "medium",
+          "barrels": 3,
+          "range": 25000,
+          "reload": 279
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 1,
+          "range": 15000,
+          "reload": 75
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.078095238095238,
+      "structure_factor": 1.039047619047619
+    },
+    "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1": {
+      "name": "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1",
+      "hull": "bc",
+      "price": 6496,
+      "mass": 466.881724,
+      "weapon_mass": 53,
+      "weapon_share": 0.11351911471339193,
+      "design": {
+        "name": "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1",
+        "hull": "bc",
+        "modules": [
+          "heavy2",
+          "heavy2",
+          "light1"
+        ],
+        "power": 20,
+        "integration": 1,
+        "radar": 1,
+        "control": 1,
+        "compartments": 0.0,
+        "armor": 2.0
+      },
+      "weights": {
+        "frame": 145.0,
+        "weapons": 53.0,
+        "power": 224.137931,
+        "radar": 1.5,
+        "control": 0.8,
+        "compartments": 0.0,
+        "armor": 42.443793
+      },
+      "prices": {
+        "frame": 930,
+        "weapons": 930,
+        "power": 4230,
+        "radar": 64,
+        "control": 47,
+        "compartments": 0,
+        "armor": 295
+      },
+      "stats": {
+        "hp": 127.7,
+        "armor": 2.0,
+        "radius": 670,
+        "delay": 43,
+        "throttle_rate": 13.904,
+        "rudder_rate": 10.428,
+        "mass": 6.004445947829186,
+        "cruise": 966,
+        "drive": 354.54545454545456,
+        "turn_rate": 12.964,
+        "search": 7750,
+        "signature": 0.982503
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "heavy",
+          "barrels": 2,
+          "range": 30000,
+          "reload": 534
+        },
+        {
+          "id": 1,
+          "kind": "heavy",
+          "barrels": 2,
+          "range": 30000,
+          "reload": 534
+        },
+        {
+          "id": 2,
+          "kind": "small",
+          "barrels": 1,
+          "range": 15000,
+          "reload": 72
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.124320590191072,
+      "structure_factor": 1.062160295095536
+    },
+    "\u6211\u9876\u6b7b\u4f60": {
+      "name": "\u6211\u9876\u6b7b\u4f60",
+      "hull": "dd",
+      "price": 2493,
+      "mass": 162.889224,
+      "weapon_mass": 74,
+      "weapon_share": 0.45429647290442254,
+      "design": {
+        "name": "\u6211\u9876\u6b7b\u4f60",
+        "hull": "dd",
+        "modules": [
+          "torpedo5",
+          "torpedo5",
+          "torpedo5",
+          "torpedo5",
+          "torpedo3",
+          "torpedo3"
+        ],
+        "power": 5,
+        "integration": 1,
+        "radar": 1,
+        "control": 0,
+        "compartments": 0.0,
+        "armor": 1.8
+      },
+      "weights": {
+        "frame": 47.0,
+        "weapons": 74.0,
+        "power": 26.939655,
+        "radar": 1.5,
+        "control": 0.0,
+        "compartments": 0.0,
+        "armor": 13.449569
+      },
+      "prices": {
+        "frame": 300,
+        "weapons": 1380,
+        "power": 635,
+        "radar": 64,
+        "control": 0,
+        "compartments": 0,
+        "armor": 114
+      },
+      "stats": {
+        "hp": 29.8,
+        "armor": 1.8,
+        "radius": 416,
+        "delay": 17,
+        "throttle_rate": 30.165,
+        "rudder_rate": 27.148,
+        "mass": 1.1273224701953997,
+        "cruise": 879,
+        "drive": 104.16666666666667,
+        "turn_rate": 24.724,
+        "search": 6875,
+        "signature": 0.725625
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1089
+        },
+        {
+          "id": 1,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1089
+        },
+        {
+          "id": 2,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1089
+        },
+        {
+          "id": 3,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1089
+        },
+        {
+          "id": 4,
+          "kind": "torpedo",
+          "barrels": 3,
+          "range": 40000,
+          "reload": 1089
+        },
+        {
+          "id": 5,
+          "kind": "torpedo",
+          "barrels": 3,
+          "range": 40000,
+          "reload": 1089
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 0.9185552906433662,
+      "structure_factor": 0.9457035270955775
+    },
+    "\u5e73\u5747cv\u73a9\u5bb6": {
+      "name": "\u5e73\u5747cv\u73a9\u5bb6",
+      "hull": "cv",
+      "price": 9664,
+      "mass": 404.45,
+      "weapon_mass": 264,
+      "weapon_share": 0.6527382865619977,
+      "design": {
+        "name": "\u5e73\u5747cv\u73a9\u5bb6",
+        "hull": "cv",
+        "modules": [
+          "hangar_torpedo",
+          "hangar_torpedo",
+          "hangar_torpedo",
+          "hangar_torpedo",
+          "hangar_torpedo",
+          "hangar_torpedo",
+          "hangar_torpedo",
+          "hangar_torpedo",
+          "hangar_torpedo",
+          "hangar_torpedo",
+          "hangar_torpedo",
+          "hangar_torpedo"
+        ],
+        "power": 1,
+        "integration": 0,
+        "radar": 0,
+        "control": 0,
+        "compartments": 0.0,
+        "armor": 0.0
+      },
+      "weights": {
+        "frame": 136.0,
+        "weapons": 264.0,
+        "power": 4.45,
+        "radar": 0.0,
+        "control": 0.0,
+        "compartments": 0.0,
+        "armor": 0.0
+      },
+      "prices": {
+        "frame": 950,
+        "weapons": 8640,
+        "power": 74,
+        "radar": 0,
+        "control": 0,
+        "compartments": 0,
+        "armor": 0
+      },
+      "stats": {
+        "hp": 51.9,
+        "armor": 0.0,
+        "radius": 704,
+        "delay": 68,
+        "throttle_rate": 8.79,
+        "rudder_rate": 5.86,
+        "mass": 7.132617210577509,
+        "cruise": 192,
+        "drive": 18.512396694214875,
+        "turn_rate": 10.914,
+        "search": 8125,
+        "signature": 1.005646
+      },
+      "mounts": [],
+      "hangar_roles": [
+        "torpedo",
+        "torpedo",
+        "torpedo",
+        "torpedo",
+        "torpedo",
+        "torpedo",
+        "torpedo",
+        "torpedo",
+        "torpedo",
+        "torpedo",
+        "torpedo",
+        "torpedo"
+      ],
+      "fire_rate_factor": 0.5,
+      "structure_factor": 0.5
+    },
+    "\u98ce\u7b5d": {
+      "name": "\u98ce\u7b5d",
+      "hull": "cve",
+      "price": 4950,
+      "mass": 292.0,
+      "weapon_mass": 120,
+      "weapon_share": 0.410958904109589,
+      "design": {
+        "name": "\u98ce\u7b5d",
+        "hull": "cve",
+        "modules": [
+          "hangar_bomber",
+          "hangar_bomber",
+          "hangar_bomber",
+          "hangar_bomber",
+          "hangar_bomber"
+        ],
+        "power": 10,
+        "integration": 0,
+        "radar": 0,
+        "control": 0,
+        "compartments": 0.0,
+        "armor": 0.0
+      },
+      "weights": {
+        "frame": 87.0,
+        "weapons": 120.0,
+        "power": 85.0,
+        "radar": 0.0,
+        "control": 0.0,
+        "compartments": 0.0,
+        "armor": 0.0
+      },
+      "prices": {
+        "frame": 400,
+        "weapons": 3450,
+        "power": 1100,
+        "radar": 0,
+        "control": 0,
+        "compartments": 0,
+        "armor": 0
+      },
+      "stats": {
+        "hp": 64.9,
+        "armor": 0.0,
+        "radius": 601,
+        "delay": 40,
+        "throttle_rate": 12.457,
+        "rudder_rate": 9.966,
+        "mass": 3.9232491782948804,
+        "cruise": 821,
+        "drive": 214.28571428571428,
+        "turn_rate": 15.188,
+        "search": 6750,
+        "signature": 0.921247
+      },
+      "mounts": [],
+      "hangar_roles": [
+        "bomber",
+        "bomber",
+        "bomber",
+        "bomber",
+        "bomber"
+      ],
+      "fire_rate_factor": 0.9835616438356164,
+      "structure_factor": 0.989041095890411
+    },
+    "DD": {
+      "name": "DD",
+      "hull": "dd",
+      "price": 2358,
+      "mass": 144.492129,
+      "weapon_mass": 48,
+      "weapon_share": 0.3321980251042191,
+      "design": {
+        "name": "DD",
+        "hull": "dd",
+        "modules": [
+          "torpedo5",
+          "torpedo5",
+          "torpedo5",
+          "light1",
+          "light1"
+        ],
+        "power": 6,
+        "integration": 1,
+        "radar": 2,
+        "control": 2,
+        "compartments": 10.0,
+        "armor": 1.0
+      },
+      "weights": {
+        "frame": 47.0,
+        "weapons": 48.0,
+        "power": 34.655172,
+        "radar": 3.0,
+        "control": 1.6,
+        "compartments": 3.356379,
+        "armor": 6.880578
+      },
+      "prices": {
+        "frame": 300,
+        "weapons": 940,
+        "power": 796,
+        "radar": 146,
+        "control": 35,
+        "compartments": 89,
+        "armor": 52
+      },
+      "stats": {
+        "hp": 40.0,
+        "armor": 1.0,
+        "radius": 400,
+        "delay": 10,
+        "throttle_rate": 50.0,
+        "rudder_rate": 45.0,
+        "mass": 1.0,
+        "cruise": 1000,
+        "drive": 125.0,
+        "turn_rate": 26.0,
+        "search": 7500,
+        "signature": 0.7
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1000
+        },
+        {
+          "id": 1,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1000
+        },
+        {
+          "id": 2,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1000
+        },
+        {
+          "id": 3,
+          "kind": "small",
+          "barrels": 1,
+          "range": 15000,
+          "reload": 80
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 1,
+          "range": 15000,
+          "reload": 80
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.0,
+      "structure_factor": 1.0
+    },
+    "CL": {
+      "name": "CL",
+      "hull": "cl",
+      "price": 3455,
+      "mass": 216.124821,
+      "weapon_mass": 58,
+      "weapon_share": 0.2683634383821431,
+      "design": {
+        "name": "CL",
+        "hull": "cl",
+        "modules": [
+          "medium2",
+          "medium2",
+          "medium2",
+          "light2",
+          "light2",
+          "torpedo3"
+        ],
+        "power": 8,
+        "integration": 1,
+        "radar": 3,
+        "control": 3,
+        "compartments": 16.0,
+        "armor": 1.5
+      },
+      "weights": {
+        "frame": 76.0,
+        "weapons": 58.0,
+        "power": 52.413793,
+        "radar": 4.5,
+        "control": 2.4,
+        "compartments": 7.732552,
+        "armor": 15.078476
+      },
+      "prices": {
+        "frame": 475,
+        "weapons": 1231,
+        "power": 1151,
+        "radar": 246,
+        "control": 91,
+        "compartments": 148,
+        "armor": 113
+      },
+      "stats": {
+        "hp": 70.7,
+        "armor": 1.5,
+        "radius": 500,
+        "delay": 15,
+        "throttle_rate": 36.0,
+        "rudder_rate": 32.0,
+        "mass": 2.0,
+        "cruise": 900,
+        "drive": 150.0,
+        "turn_rate": 21.0,
+        "search": 8500,
+        "signature": 0.78
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "medium",
+          "barrels": 2,
+          "range": 25000,
+          "reload": 294
+        },
+        {
+          "id": 1,
+          "kind": "medium",
+          "barrels": 2,
+          "range": 25000,
+          "reload": 294
+        },
+        {
+          "id": 2,
+          "kind": "medium",
+          "barrels": 2,
+          "range": 25000,
+          "reload": 294
+        },
+        {
+          "id": 3,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 79
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 79
+        },
+        {
+          "id": 5,
+          "kind": "torpedo",
+          "barrels": 3,
+          "range": 40000,
+          "reload": 980
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.0210910410785712,
+      "structure_factor": 1.0105455205392857
+    },
+    "BB": {
+      "name": "BB",
+      "hull": "bb",
+      "price": 7952,
+      "mass": 501.427745,
+      "weapon_mass": 113,
+      "weapon_share": 0.225356496572732,
+      "design": {
+        "name": "BB",
+        "hull": "bb",
+        "modules": [
+          "heavy3",
+          "heavy3",
+          "heavy3",
+          "light2",
+          "light1"
+        ],
+        "power": 12,
+        "integration": 2,
+        "radar": 5,
+        "control": 3,
+        "compartments": 36.0,
+        "armor": 4.0
+      },
+      "weights": {
+        "frame": 175.0,
+        "weapons": 113.0,
+        "power": 85.454545,
+        "radar": 7.5,
+        "control": 2.4,
+        "compartments": 34.501909,
+        "armor": 83.571291
+      },
+      "prices": {
+        "frame": 1200,
+        "weapons": 2058,
+        "power": 2946,
+        "radar": 500,
+        "control": 211,
+        "compartments": 375,
+        "armor": 662
+      },
+      "stats": {
+        "hp": 220.3,
+        "armor": 4.0,
+        "radius": 700,
+        "delay": 40,
+        "throttle_rate": 15.0,
+        "rudder_rate": 10.0,
+        "mass": 7.0,
+        "cruise": 640,
+        "drive": 203.63636363636363,
+        "turn_rate": 11.0,
+        "search": 11250,
+        "signature": 1.0
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 572
+        },
+        {
+          "id": 1,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 572
+        },
+        {
+          "id": 2,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 572
+        },
+        {
+          "id": 3,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 77
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 1,
+          "range": 15000,
+          "reload": 77
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.0497623356181787,
+      "structure_factor": 1.0248811678090894
+    },
+    "BC": {
+      "name": "BC",
+      "hull": "bc",
+      "price": 6468,
+      "mass": 388.780021,
+      "weapon_mass": 85,
+      "weapon_share": 0.21863263399648505,
+      "design": {
+        "name": "BC",
+        "hull": "bc",
+        "modules": [
+          "heavy2",
+          "heavy2",
+          "heavy2",
+          "light2",
+          "light2"
+        ],
+        "power": 11,
+        "integration": 2,
+        "radar": 5,
+        "control": 3,
+        "compartments": 30.0,
+        "armor": 3.0
+      },
+      "weights": {
+        "frame": 145.0,
+        "weapons": 85.0,
+        "power": 74.583333,
+        "radar": 7.5,
+        "control": 2.4,
+        "compartments": 23.58625,
+        "armor": 50.710437
+      },
+      "prices": {
+        "frame": 930,
+        "weapons": 1571,
+        "power": 2609,
+        "radar": 500,
+        "control": 164,
+        "compartments": 299,
+        "armor": 395
+      },
+      "stats": {
+        "hp": 138.7,
+        "armor": 3.0,
+        "radius": 630,
+        "delay": 30,
+        "throttle_rate": 20.0,
+        "rudder_rate": 15.0,
+        "mass": 5.0,
+        "cruise": 760,
+        "drive": 195.0,
+        "turn_rate": 14.0,
+        "search": 10250,
+        "signature": 0.93
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "heavy",
+          "barrels": 2,
+          "range": 30000,
+          "reload": 570
+        },
+        {
+          "id": 1,
+          "kind": "heavy",
+          "barrels": 2,
+          "range": 30000,
+          "reload": 570
+        },
+        {
+          "id": 2,
+          "kind": "heavy",
+          "barrels": 2,
+          "range": 30000,
+          "reload": 570
+        },
+        {
+          "id": 3,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 76
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 76
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.05424491066901,
+      "structure_factor": 1.027122455334505
+    },
+    "CV": {
+      "name": "CV",
+      "hull": "cv",
+      "price": 9573,
+      "mass": 396.930035,
+      "weapon_mass": 128,
+      "weapon_share": 0.32247496704657863,
+      "design": {
+        "name": "CV",
+        "hull": "cv",
+        "modules": [
+          "hangar_fighter",
+          "hangar_bomber",
+          "hangar_torpedo",
+          "hangar_fighter",
+          "hangar_bomber",
+          "hangar_torpedo"
+        ],
+        "power": 11,
+        "integration": 3,
+        "radar": 5,
+        "control": 3,
+        "compartments": 24.0,
+        "armor": 2.0
+      },
+      "weights": {
+        "frame": 136.0,
+        "weapons": 128.0,
+        "power": 66.52027,
+        "radar": 7.5,
+        "control": 2.4,
+        "compartments": 20.425216,
+        "armor": 36.084549
+      },
+      "prices": {
+        "frame": 950,
+        "weapons": 3680,
+        "power": 3775,
+        "radar": 500,
+        "control": 167,
+        "compartments": 244,
+        "armor": 257
+      },
+      "stats": {
+        "hp": 120.0,
+        "armor": 2.0,
+        "radius": 700,
+        "delay": 40,
+        "throttle_rate": 15.0,
+        "rudder_rate": 10.0,
+        "mass": 7.0,
+        "cruise": 640,
+        "drive": 203.63636363636363,
+        "turn_rate": 11.0,
+        "search": 11250,
+        "signature": 1.0
+      },
+      "mounts": [],
+      "hangar_roles": [
+        "fighter",
+        "bomber",
+        "torpedo",
+        "fighter",
+        "bomber",
+        "torpedo"
+      ],
+      "fire_rate_factor": 1.0,
+      "structure_factor": 1.0
+    },
+    "CVE": {
+      "name": "CVE",
+      "hull": "cve",
+      "price": 4600,
+      "mass": 223.284314,
+      "weapon_mass": 64,
+      "weapon_share": 0.28663007695305065,
+      "design": {
+        "name": "CVE",
+        "hull": "cve",
+        "modules": [
+          "hangar_fighter",
+          "hangar_bomber",
+          "hangar_torpedo"
+        ],
+        "power": 8,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 14.0,
+        "armor": 1.0
+      },
+      "weights": {
+        "frame": 87.0,
+        "weapons": 64.0,
+        "power": 46.060606,
+        "radar": 6.0,
+        "control": 2.4,
+        "compartments": 7.191121,
+        "armor": 10.632586
+      },
+      "prices": {
+        "frame": 400,
+        "weapons": 1840,
+        "power": 1698,
+        "radar": 364,
+        "control": 94,
+        "compartments": 130,
+        "armor": 74
+      },
+      "stats": {
+        "hp": 70.3,
+        "armor": 1.0,
+        "radius": 550,
+        "delay": 20,
+        "throttle_rate": 25.0,
+        "rudder_rate": 20.0,
+        "mass": 3.0,
+        "cruise": 800,
+        "drive": 171.42857142857142,
+        "turn_rate": 17.0,
+        "search": 9250,
+        "signature": 0.85
+      },
+      "mounts": [],
+      "hangar_roles": [
+        "fighter",
+        "bomber",
+        "torpedo"
+      ],
+      "fire_rate_factor": 1.0089132820312996,
+      "structure_factor": 1.0044566410156497
+    }
+  },
+  "summary": {
+    "\u53e0\u7532": {
+      "DD": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 80.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "CL": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 141.4,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "BB": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 14.7572,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u9f9f": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 255.4,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u6211\u9876\u6b7b\u4f60": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 59.6,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u5e73\u5747cv\u73a9\u5bb6": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u98ce\u7b5d": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 129.8,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      }
+    },
+    "DD": {
+      "\u53e0\u7532": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u9f9f": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 12.0,
+        "torpedo": 243.4,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u6211\u9876\u6b7b\u4f60": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 9.6,
+        "torpedo": 50.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u5e73\u5747cv\u73a9\u5bb6": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u98ce\u7b5d": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 129.8,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      }
+    },
+    "CL": {
+      "\u53e0\u7532": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u9f9f": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 44.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 40.049958
+      },
+      "\u6211\u9876\u6b7b\u4f60": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 57.6,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 2.0
+      },
+      "\u5e73\u5747cv\u73a9\u5bb6": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u98ce\u7b5d": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 84.0,
+        "torpedo": 45.8,
+        "air": 0.0,
+        "collision": 0.0
+      }
+    },
+    "BB": {
+      "\u53e0\u7532": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 194.7452,
+        "launches": 0,
+        "gun": 252.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u9f9f": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 255.4,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u6211\u9876\u6b7b\u4f60": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 59.6,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u5e73\u5747cv\u73a9\u5bb6": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u98ce\u7b5d": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 129.8,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      }
+    },
+    "\u9f9f": {
+      "DD": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 751.8,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "CL": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 751.8,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "BB": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 751.8,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u53e0\u7532": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 751.8,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 751.8,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u6211\u9876\u6b7b\u4f60": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 751.8,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u5e73\u5747cv\u73a9\u5bb6": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 751.8,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u98ce\u7b5d": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 751.8,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      }
+    },
+    "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1": {
+      "DD": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 62.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "CL": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 130.016645,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 11.383355
+      },
+      "BB": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "BC": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 120.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 19.923168
+      },
+      "\u53e0\u7532": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u9f9f": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u6211\u9876\u6b7b\u4f60": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 52.72625,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 6.87375
+      },
+      "\u5e73\u5747cv\u73a9\u5bb6": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u98ce\u7b5d": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 111.777922,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 18.022078
+      }
+    },
+    "BC": {
+      "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 237.056896,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 18.343104
+      }
+    },
+    "\u6211\u9876\u6b7b\u4f60": {
+      "DD": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "CL": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 22.060102
+      },
+      "BB": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u53e0\u7532": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u9f9f": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 36.200666
+      },
+      "\u5e73\u5747cv\u73a9\u5bb6": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u98ce\u7b5d": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 0,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      }
+    },
+    "\u5e73\u5747cv\u73a9\u5bb6": {
+      "DD": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 47.6442,
+        "launches": 8,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 80.0,
+        "collision": 0.0
+      },
+      "CL": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 50.862,
+        "launches": 8,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 141.4,
+        "collision": 0.0
+      },
+      "BB": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 103.8,
+        "launches": 14,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "CV": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 103.8,
+        "launches": 14,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u53e0\u7532": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 103.8,
+        "launches": 14,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u9f9f": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 102.1392,
+        "launches": 12,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 51.0696,
+        "launches": 8,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 255.4,
+        "collision": 0.0
+      },
+      "\u6211\u9876\u6b7b\u4f60": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 51.0696,
+        "launches": 8,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 59.6,
+        "collision": 0.0
+      },
+      "\u98ce\u7b5d": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 54.5988,
+        "launches": 10,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 129.8,
+        "collision": 0.0
+      }
+    },
+    "CV": {
+      "\u5e73\u5747cv\u73a9\u5bb6": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 12,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      }
+    },
+    "\u98ce\u7b5d": {
+      "DD": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 12,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 22.0,
+        "collision": 0.0
+      },
+      "CL": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 10,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 105.0,
+        "collision": 0.0
+      },
+      "BB": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 10,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "CVE": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 10,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u53e0\u7532": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 10,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u9f9f": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 10,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      },
+      "\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 10,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 100.0,
+        "collision": 35.461006
+      },
+      "\u6211\u9876\u6b7b\u4f60": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 10,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 59.6,
+        "collision": 0.0
+      },
+      "\u5e73\u5747cv\u73a9\u5bb6": {
+        "games": 2,
+        "wins": 0,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 10,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 0.0,
+        "collision": 0.0
+      }
+    },
+    "CVE": {
+      "\u98ce\u7b5d": {
+        "games": 2,
+        "wins": 2,
+        "draws": 0,
+        "storm_taken": 0.0,
+        "launches": 12,
+        "gun": 0.0,
+        "torpedo": 0.0,
+        "air": 129.8,
+        "collision": 0.0
+      }
+    }
+  },
+  "games": [
+    {"pair":["\u53e0\u7532","DD"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7987,2358],"seats":[{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":40.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":2993,"visible_seconds":3.5,"weapons":{"heavy_HE":{"platform":"surface","fired":18,"hits":7,"misses":0,"pending":11,"actual_hp":40.0}}},{"name":"DD","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":2958,"visible_seconds":5.25,"weapons":{"torpedo_TORP":{"platform":"surface","fired":5,"hits":0,"misses":0,"pending":5,"actual_hp":0}}}],"min_distance_m":3034,"within_6km_seconds":2.95,"mode":"ffa","winner":0,"reason":"elimination","tick":3063,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u53e0\u7532","DD"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[2358,7987],"seats":[{"name":"DD","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":2958,"visible_seconds":5.25,"weapons":{"torpedo_TORP":{"platform":"surface","fired":5,"hits":0,"misses":0,"pending":5,"actual_hp":0}}},{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":40.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":2993,"visible_seconds":3.5,"weapons":{"heavy_HE":{"platform":"surface","fired":18,"hits":6,"misses":0,"pending":12,"actual_hp":40.0}}}],"min_distance_m":3034,"within_6km_seconds":2.95,"mode":"ffa","winner":1,"reason":"elimination","tick":3063,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u53e0\u7532","CL"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7987,3455],"seats":[{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":70.7,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":2983,"visible_seconds":3.95,"weapons":{"heavy_AP":{"platform":"surface","fired":18,"hits":6,"misses":0,"pending":12,"actual_hp":70.7}}},{"name":"CL","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":2929,"visible_seconds":6.65,"weapons":{"torpedo_TORP":{"platform":"surface","fired":3,"hits":0,"misses":0,"pending":3,"actual_hp":0}}}],"min_distance_m":4481,"within_6km_seconds":2.2,"mode":"ffa","winner":0,"reason":"elimination","tick":3062,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u53e0\u7532","CL"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[3455,7987],"seats":[{"name":"CL","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":2929,"visible_seconds":6.65,"weapons":{"torpedo_TORP":{"platform":"surface","fired":3,"hits":0,"misses":0,"pending":3,"actual_hp":0}}},{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":70.7,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":2983,"visible_seconds":3.95,"weapons":{"heavy_AP":{"platform":"surface","fired":18,"hits":5,"misses":0,"pending":13,"actual_hp":70.7}}}],"min_distance_m":4481,"within_6km_seconds":2.2,"mode":"ffa","winner":1,"reason":"elimination","tick":3062,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u53e0\u7532","BB"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7987,7952],"seats":[{"name":"\u53e0\u7532","hp":53.5148,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":7.2852,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"BB","hp":122.9274,"inflicted":{"gun":126.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":97.3726,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":2410,"visible_seconds":42.15,"weapons":{"heavy_AP":{"platform":"surface","fired":18,"hits":18,"misses":0,"pending":0,"actual_hp":126.0}}}],"min_distance_m":10308,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"time","tick":3600,"scores":[0.5,0.5],"kills":[0,0],"ranks":[2,1],"survival_points":[0.5,0.5]},
+    {"pair":["\u53e0\u7532","BB"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[7952,7987],"seats":[{"name":"BB","hp":122.9274,"inflicted":{"gun":126.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":97.3726,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":2410,"visible_seconds":42.15,"weapons":{"heavy_AP":{"platform":"surface","fired":18,"hits":18,"misses":0,"pending":0,"actual_hp":126.0}}},{"name":"\u53e0\u7532","hp":53.328,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":7.472,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":10308,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"time","tick":3600,"scores":[0.5,0.5],"kills":[0,0],"ranks":[1,2],"survival_points":[0.5,0.5]},
+    {"pair":["\u9f9f","DD"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7980,2358],"seats":[{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"DD","hp":40.0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":43921,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1665,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u9f9f","DD"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[2358,7980],"seats":[{"name":"DD","hp":40.0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":43921,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1665,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u9f9f","CL"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7980,3455],"seats":[{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"CL","hp":70.7,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":42018,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1665,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u9f9f","CL"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[3455,7980],"seats":[{"name":"CL","hp":70.7,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":42018,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1665,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u9f9f","BB"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7980,7952],"seats":[{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"BB","hp":220.3,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":56619,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1665,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u9f9f","BB"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[7952,7980],"seats":[{"name":"BB","hp":220.3,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":56619,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1665,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","DD"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[6496,2358],"seats":[{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":0,"inflicted":{"gun":31.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1244,"visible_seconds":5.25,"weapons":{"heavy_HE":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":28.0},"small_AP":{"platform":"surface","fired":1,"hits":1,"misses":0,"pending":0,"actual_hp":3.0}}},{"name":"DD","hp":9.0,"inflicted":{"gun":6.0,"torpedo":121.7,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1214,"visible_seconds":7.0,"weapons":{"small_HE":{"platform":"surface","fired":2,"hits":2,"misses":0,"pending":0,"actual_hp":2.0},"torpedo_TORP":{"platform":"surface","fired":5,"hits":4,"misses":0,"pending":1,"actual_hp":121.7},"small_AP":{"platform":"surface","fired":2,"hits":2,"misses":0,"pending":0,"actual_hp":4.0}}}],"min_distance_m":3902,"within_6km_seconds":6.05,"mode":"ffa","winner":1,"reason":"elimination","tick":1354,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","DD"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[2358,6496],"seats":[{"name":"DD","hp":9.0,"inflicted":{"gun":6.0,"torpedo":121.7,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1214,"visible_seconds":7.0,"weapons":{"small_HE":{"platform":"surface","fired":2,"hits":2,"misses":0,"pending":0,"actual_hp":2.0},"torpedo_TORP":{"platform":"surface","fired":5,"hits":4,"misses":0,"pending":1,"actual_hp":121.7},"small_AP":{"platform":"surface","fired":2,"hits":2,"misses":0,"pending":0,"actual_hp":4.0}}},{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":0,"inflicted":{"gun":31.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1244,"visible_seconds":5.25,"weapons":{"heavy_HE":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":28.0},"small_AP":{"platform":"surface","fired":1,"hits":1,"misses":0,"pending":0,"actual_hp":3.0}}}],"min_distance_m":3902,"within_6km_seconds":6.05,"mode":"ffa","winner":0,"reason":"elimination","tick":1354,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","CL"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[6496,3455],"seats":[{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":85.675021,"inflicted":{"gun":67.000947,"torpedo":0.0,"air":0.0,"collision":3.699053},"storm_taken":0.0,"collision_taken":20.024979,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1311,"visible_seconds":2.8,"weapons":{"heavy_AP":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":66.0},"small_AP":{"platform":"surface","fired":1,"hits":1,"misses":0,"pending":0,"actual_hp":1.000947}}},{"name":"CL","hp":0,"inflicted":{"gun":22.0,"torpedo":0.0,"air":0.0,"collision":20.024979},"storm_taken":0.0,"collision_taken":3.699053,"sunk":"collision","launches":{},"landings":0,"first_contact_tick":1286,"visible_seconds":4.05,"weapons":{"medium_HE":{"platform":"surface","fired":6,"hits":6,"misses":0,"pending":0,"actual_hp":18.0},"small_HE":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":4.0},"torpedo_TORP":{"platform":"surface","fired":3,"hits":0,"misses":0,"pending":3,"actual_hp":0}}}],"min_distance_m":1204,"within_6km_seconds":2.8,"mode":"ffa","winner":0,"reason":"elimination","tick":1367,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","CL"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[3455,6496],"seats":[{"name":"CL","hp":0,"inflicted":{"gun":22.0,"torpedo":0.0,"air":0.0,"collision":20.024979},"storm_taken":0.0,"collision_taken":7.684302,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1286,"visible_seconds":4.05,"weapons":{"medium_HE":{"platform":"surface","fired":6,"hits":6,"misses":0,"pending":0,"actual_hp":18.0},"small_HE":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":4.0},"torpedo_TORP":{"platform":"surface","fired":3,"hits":0,"misses":0,"pending":3,"actual_hp":0}}},{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":85.675021,"inflicted":{"gun":63.015698,"torpedo":0.0,"air":0.0,"collision":7.684302},"storm_taken":0.0,"collision_taken":20.024979,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1311,"visible_seconds":2.8,"weapons":{"heavy_AP":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":60.93636},"small_AP":{"platform":"surface","fired":1,"hits":1,"misses":0,"pending":0,"actual_hp":2.079338}}}],"min_distance_m":1204,"within_6km_seconds":2.8,"mode":"ffa","winner":1,"reason":"elimination","tick":1367,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","BB"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[6496,7952],"seats":[{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1563,"visible_seconds":1.85,"weapons":{}},{"name":"BB","hp":220.3,"inflicted":{"gun":127.7,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1511,"visible_seconds":4.45,"weapons":{"heavy_AP":{"platform":"surface","fired":9,"hits":9,"misses":0,"pending":0,"actual_hp":126.254545},"small_HE":{"platform":"surface","fired":3,"hits":2,"misses":0,"pending":1,"actual_hp":1.445455}}}],"min_distance_m":5848,"within_6km_seconds":0.2,"mode":"ffa","winner":1,"reason":"elimination","tick":1600,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","BB"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[7952,6496],"seats":[{"name":"BB","hp":220.3,"inflicted":{"gun":127.7,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1511,"visible_seconds":4.45,"weapons":{"heavy_AP":{"platform":"surface","fired":9,"hits":9,"misses":0,"pending":0,"actual_hp":126.7},"small_HE":{"platform":"surface","fired":3,"hits":1,"misses":0,"pending":2,"actual_hp":1.0}}},{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1563,"visible_seconds":1.85,"weapons":{}}],"min_distance_m":5848,"within_6km_seconds":0.2,"mode":"ffa","winner":0,"reason":"elimination","tick":1600,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","BC"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[6496,6468],"seats":[{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":0,"inflicted":{"gun":60.0,"torpedo":0.0,"air":0.0,"collision":9.961584},"storm_taken":0.0,"collision_taken":9.171552,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1450,"visible_seconds":12.25,"weapons":{"heavy_AP":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":60.0}}},{"name":"BC","hp":68.738416,"inflicted":{"gun":118.528448,"torpedo":0.0,"air":0.0,"collision":9.171552},"storm_taken":0.0,"collision_taken":9.961584,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1415,"visible_seconds":14.0,"weapons":{"heavy_AP":{"platform":"surface","fired":6,"hits":6,"misses":0,"pending":0,"actual_hp":96.0},"small_HE":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":4.0},"small_AP":{"platform":"surface","fired":12,"hits":10,"misses":0,"pending":2,"actual_hp":18.528448}}}],"min_distance_m":1309,"within_6km_seconds":11.55,"mode":"ffa","winner":1,"reason":"elimination","tick":1695,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","BC"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[6468,6496],"seats":[{"name":"BC","hp":68.738416,"inflicted":{"gun":118.528448,"torpedo":0.0,"air":0.0,"collision":9.171552},"storm_taken":0.0,"collision_taken":9.961584,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1415,"visible_seconds":14.05,"weapons":{"heavy_AP":{"platform":"surface","fired":6,"hits":6,"misses":0,"pending":0,"actual_hp":96.0},"small_HE":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":4.0},"small_AP":{"platform":"surface","fired":12,"hits":12,"misses":0,"pending":0,"actual_hp":18.528448}}},{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":0,"inflicted":{"gun":60.0,"torpedo":0.0,"air":0.0,"collision":9.961584},"storm_taken":0.0,"collision_taken":9.171552,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1450,"visible_seconds":12.3,"weapons":{"heavy_AP":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":60.0}}}],"min_distance_m":1309,"within_6km_seconds":11.6,"mode":"ffa","winner":0,"reason":"elimination","tick":1696,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u6211\u9876\u6b7b\u4f60","DD"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[2493,2358],"seats":[{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1207,"visible_seconds":3.0,"weapons":{"torpedo_TORP":{"platform":"surface","fired":5,"hits":0,"misses":0,"pending":5,"actual_hp":0}}},{"name":"DD","hp":40.0,"inflicted":{"gun":4.8,"torpedo":25.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1198,"visible_seconds":3.45,"weapons":{"small_AP":{"platform":"surface","fired":2,"hits":2,"misses":0,"pending":0,"actual_hp":4.8},"torpedo_TORP":{"platform":"surface","fired":5,"hits":4,"misses":0,"pending":1,"actual_hp":25.0}}}],"min_distance_m":2625,"within_6km_seconds":3.85,"mode":"ffa","winner":1,"reason":"elimination","tick":1267,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u6211\u9876\u6b7b\u4f60","DD"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[2358,2493],"seats":[{"name":"DD","hp":40.0,"inflicted":{"gun":4.8,"torpedo":25.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1198,"visible_seconds":3.45,"weapons":{"small_AP":{"platform":"surface","fired":2,"hits":2,"misses":0,"pending":0,"actual_hp":4.8},"torpedo_TORP":{"platform":"surface","fired":5,"hits":4,"misses":0,"pending":1,"actual_hp":25.0}}},{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1207,"visible_seconds":3.0,"weapons":{"torpedo_TORP":{"platform":"surface","fired":5,"hits":0,"misses":0,"pending":5,"actual_hp":0}}}],"min_distance_m":2625,"within_6km_seconds":3.85,"mode":"ffa","winner":0,"reason":"elimination","tick":1267,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u6211\u9876\u6b7b\u4f60","CL"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[2493,3455],"seats":[{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":11.030051},"storm_taken":0.0,"collision_taken":1.0,"sunk":"collision","launches":{},"landings":0,"first_contact_tick":1288,"visible_seconds":2.6,"weapons":{"torpedo_TORP":{"platform":"surface","fired":5,"hits":0,"misses":0,"pending":5,"actual_hp":0}}},{"name":"CL","hp":59.669949,"inflicted":{"gun":28.8,"torpedo":0.0,"air":0.0,"collision":1.0},"storm_taken":0.0,"collision_taken":11.030051,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1279,"visible_seconds":3.05,"weapons":{"torpedo_TORP":{"platform":"surface","fired":3,"hits":0,"misses":0,"pending":3,"actual_hp":0},"small_AP":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":9.6},"medium_HE":{"platform":"surface","fired":6,"hits":6,"misses":0,"pending":0,"actual_hp":19.2}}}],"min_distance_m":984,"within_6km_seconds":3.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1340,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u6211\u9876\u6b7b\u4f60","CL"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[3455,2493],"seats":[{"name":"CL","hp":59.669949,"inflicted":{"gun":28.8,"torpedo":0.0,"air":0.0,"collision":1.0},"storm_taken":0.0,"collision_taken":11.030051,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1279,"visible_seconds":3.05,"weapons":{"torpedo_TORP":{"platform":"surface","fired":3,"hits":0,"misses":0,"pending":3,"actual_hp":0},"small_AP":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":9.6},"medium_HE":{"platform":"surface","fired":6,"hits":6,"misses":0,"pending":0,"actual_hp":19.2}}},{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":11.030051},"storm_taken":0.0,"collision_taken":1.0,"sunk":"collision","launches":{},"landings":0,"first_contact_tick":1288,"visible_seconds":2.6,"weapons":{"torpedo_TORP":{"platform":"surface","fired":5,"hits":0,"misses":0,"pending":5,"actual_hp":0}}}],"min_distance_m":984,"within_6km_seconds":3.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1340,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u6211\u9876\u6b7b\u4f60","BB"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[2493,7952],"seats":[{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1888,"visible_seconds":2.25,"weapons":{}},{"name":"BB","hp":220.3,"inflicted":{"gun":29.8,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1855,"visible_seconds":3.9,"weapons":{"heavy_AP":{"platform":"surface","fired":9,"hits":6,"misses":0,"pending":3,"actual_hp":29.8},"small_AP":{"platform":"surface","fired":3,"hits":0,"misses":0,"pending":3,"actual_hp":0}}}],"min_distance_m":4824,"within_6km_seconds":1.3,"mode":"ffa","winner":1,"reason":"elimination","tick":1933,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u6211\u9876\u6b7b\u4f60","BB"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[7952,2493],"seats":[{"name":"BB","hp":220.3,"inflicted":{"gun":29.8,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1855,"visible_seconds":3.9,"weapons":{"heavy_AP":{"platform":"surface","fired":9,"hits":7,"misses":0,"pending":2,"actual_hp":29.8},"small_AP":{"platform":"surface","fired":3,"hits":0,"misses":0,"pending":3,"actual_hp":0}}},{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1888,"visible_seconds":2.25,"weapons":{}}],"min_distance_m":4824,"within_6km_seconds":1.3,"mode":"ffa","winner":0,"reason":"elimination","tick":1933,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u5e73\u5747cv\u73a9\u5bb6","DD"],"mirror":false,"map":"strait","seed":7,"budget":9664,"spend":[9664,2358],"seats":[{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":28.0779,"inflicted":{"gun":0.0,"torpedo":0.0,"air":40.0,"collision":0.0},"storm_taken":23.8221,"collision_taken":0.0,"sunk":null,"launches":{"torpedo":4},"landings":1,"first_contact_tick":486,"visible_seconds":0.4,"weapons":{"torpedo_TORP":{"platform":"air","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":40.0}}},{"name":"DD","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":48624,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1140,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u5e73\u5747cv\u73a9\u5bb6","DD"],"mirror":true,"map":"strait","seed":7,"budget":9664,"spend":[2358,9664],"seats":[{"name":"DD","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":28.0779,"inflicted":{"gun":0.0,"torpedo":0.0,"air":40.0,"collision":0.0},"storm_taken":23.8221,"collision_taken":0.0,"sunk":null,"launches":{"torpedo":4},"landings":1,"first_contact_tick":486,"visible_seconds":0.4,"weapons":{"torpedo_TORP":{"platform":"air","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":40.0}}}],"min_distance_m":48624,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1140,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u5e73\u5747cv\u73a9\u5bb6","CL"],"mirror":false,"map":"strait","seed":7,"budget":9664,"spend":[9664,3455],"seats":[{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":26.469,"inflicted":{"gun":0.0,"torpedo":0.0,"air":70.7,"collision":0.0},"storm_taken":25.431,"collision_taken":0.0,"sunk":null,"launches":{"torpedo":4},"landings":1,"first_contact_tick":724,"visible_seconds":1.0,"weapons":{"torpedo_TORP":{"platform":"air","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":70.7}}},{"name":"CL","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":54990,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1171,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u5e73\u5747cv\u73a9\u5bb6","CL"],"mirror":true,"map":"strait","seed":7,"budget":9664,"spend":[3455,9664],"seats":[{"name":"CL","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":26.469,"inflicted":{"gun":0.0,"torpedo":0.0,"air":70.7,"collision":0.0},"storm_taken":25.431,"collision_taken":0.0,"sunk":null,"launches":{"torpedo":4},"landings":1,"first_contact_tick":724,"visible_seconds":1.0,"weapons":{"torpedo_TORP":{"platform":"air","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":70.7}}}],"min_distance_m":54990,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1171,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u5e73\u5747cv\u73a9\u5bb6","BB"],"mirror":false,"map":"strait","seed":7,"budget":9664,"spend":[9664,7952],"seats":[{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":51.9,"collision_taken":0.0,"sunk":"storm","launches":{"torpedo":7},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"BB","hp":220.3,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":54367,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1681,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u5e73\u5747cv\u73a9\u5bb6","BB"],"mirror":true,"map":"strait","seed":7,"budget":9664,"spend":[7952,9664],"seats":[{"name":"BB","hp":220.3,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":51.9,"collision_taken":0.0,"sunk":"storm","launches":{"torpedo":7},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":54367,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1681,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u5e73\u5747cv\u73a9\u5bb6","CV"],"mirror":false,"map":"strait","seed":7,"budget":9664,"spend":[9664,9573],"seats":[{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":51.9,"collision_taken":0.0,"sunk":"storm","launches":{"torpedo":7},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"CV","hp":120.0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{"fighter":2,"bomber":2,"torpedo":2},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":54367,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1681,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u5e73\u5747cv\u73a9\u5bb6","CV"],"mirror":true,"map":"strait","seed":7,"budget":9664,"spend":[9573,9664],"seats":[{"name":"CV","hp":120.0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{"fighter":2,"bomber":2,"torpedo":2},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":51.9,"collision_taken":0.0,"sunk":"storm","launches":{"torpedo":7},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":54367,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1681,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u98ce\u7b5d","DD"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[4950,2358],"seats":[{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":11.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{"bomber":6},"landings":5,"first_contact_tick":463,"visible_seconds":33.65,"weapons":{"bomb_HE":{"platform":"air","fired":5,"hits":1,"misses":4,"pending":0,"actual_hp":11.0}}},{"name":"DD","hp":29.0,"inflicted":{"gun":64.9,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1549,"visible_seconds":42.65,"weapons":{"small_HE":{"platform":"surface","fired":22,"hits":22,"misses":0,"pending":0,"actual_hp":64.9},"torpedo_TORP":{"platform":"surface","fired":15,"hits":0,"misses":15,"pending":0,"actual_hp":0}}}],"min_distance_m":1487,"within_6km_seconds":38.2,"mode":"ffa","winner":1,"reason":"elimination","tick":2402,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u98ce\u7b5d","DD"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[2358,4950],"seats":[{"name":"DD","hp":29.0,"inflicted":{"gun":64.9,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1549,"visible_seconds":42.65,"weapons":{"small_HE":{"platform":"surface","fired":22,"hits":22,"misses":0,"pending":0,"actual_hp":64.9},"torpedo_TORP":{"platform":"surface","fired":15,"hits":0,"misses":15,"pending":0,"actual_hp":0}}},{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":11.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{"bomber":6},"landings":5,"first_contact_tick":463,"visible_seconds":33.65,"weapons":{"bomb_HE":{"platform":"air","fired":5,"hits":1,"misses":4,"pending":0,"actual_hp":11.0}}}],"min_distance_m":1487,"within_6km_seconds":38.2,"mode":"ffa","winner":0,"reason":"elimination","tick":2402,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u98ce\u7b5d","CL"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[4950,3455],"seats":[{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":52.5,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{"bomber":5},"landings":1,"first_contact_tick":1161,"visible_seconds":4.75,"weapons":{"bomb_HE":{"platform":"air","fired":5,"hits":5,"misses":0,"pending":0,"actual_hp":52.5}}},{"name":"CL","hp":18.2,"inflicted":{"gun":42.0,"torpedo":22.9,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1368,"visible_seconds":4.7,"weapons":{"medium_HE":{"platform":"surface","fired":6,"hits":6,"misses":0,"pending":0,"actual_hp":30.0},"small_HE":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":12.0},"torpedo_TORP":{"platform":"surface","fired":3,"hits":3,"misses":0,"pending":0,"actual_hp":22.9}}}],"min_distance_m":2302,"within_6km_seconds":3.55,"mode":"ffa","winner":1,"reason":"elimination","tick":1462,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u98ce\u7b5d","CL"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[3455,4950],"seats":[{"name":"CL","hp":18.2,"inflicted":{"gun":42.0,"torpedo":22.9,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1368,"visible_seconds":4.7,"weapons":{"medium_HE":{"platform":"surface","fired":6,"hits":6,"misses":0,"pending":0,"actual_hp":30.0},"small_HE":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":12.0},"torpedo_TORP":{"platform":"surface","fired":3,"hits":3,"misses":0,"pending":0,"actual_hp":22.9}}},{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":52.5,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{"bomber":5},"landings":1,"first_contact_tick":1161,"visible_seconds":4.75,"weapons":{"bomb_HE":{"platform":"air","fired":5,"hits":5,"misses":0,"pending":0,"actual_hp":52.5}}}],"min_distance_m":2302,"within_6km_seconds":3.55,"mode":"ffa","winner":0,"reason":"elimination","tick":1462,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u98ce\u7b5d","BB"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[4950,7952],"seats":[{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{"bomber":5},"landings":0,"first_contact_tick":1681,"visible_seconds":1.35,"weapons":{}},{"name":"BB","hp":220.3,"inflicted":{"gun":64.9,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1624,"visible_seconds":4.2,"weapons":{"heavy_HE":{"platform":"surface","fired":9,"hits":8,"misses":0,"pending":1,"actual_hp":59.705263},"small_HE":{"platform":"surface","fired":3,"hits":2,"misses":0,"pending":1,"actual_hp":5.194737}}}],"min_distance_m":5199,"within_6km_seconds":0.75,"mode":"ffa","winner":1,"reason":"elimination","tick":1708,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u98ce\u7b5d","BB"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[7952,4950],"seats":[{"name":"BB","hp":220.3,"inflicted":{"gun":64.9,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1624,"visible_seconds":4.2,"weapons":{"heavy_HE":{"platform":"surface","fired":9,"hits":9,"misses":0,"pending":0,"actual_hp":61.9},"small_HE":{"platform":"surface","fired":3,"hits":1,"misses":0,"pending":2,"actual_hp":3.0}}},{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{"bomber":5},"landings":0,"first_contact_tick":1681,"visible_seconds":1.35,"weapons":{}}],"min_distance_m":5199,"within_6km_seconds":0.75,"mode":"ffa","winner":0,"reason":"elimination","tick":1708,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u98ce\u7b5d","CVE"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[4950,4600],"seats":[{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{"bomber":5},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"CVE","hp":70.3,"inflicted":{"gun":0.0,"torpedo":0.0,"air":64.9,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{"fighter":1,"bomber":3,"torpedo":2},"landings":3,"first_contact_tick":694,"visible_seconds":55.35,"weapons":{"bomb_HE":{"platform":"air","fired":3,"hits":3,"misses":0,"pending":0,"actual_hp":36.0},"torpedo_TORP":{"platform":"air","fired":2,"hits":2,"misses":0,"pending":0,"actual_hp":28.9}}}],"min_distance_m":7790,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":2235,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u98ce\u7b5d","CVE"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[4600,4950],"seats":[{"name":"CVE","hp":70.3,"inflicted":{"gun":0.0,"torpedo":0.0,"air":64.9,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{"fighter":1,"bomber":3,"torpedo":2},"landings":3,"first_contact_tick":694,"visible_seconds":55.35,"weapons":{"bomb_HE":{"platform":"air","fired":3,"hits":3,"misses":0,"pending":0,"actual_hp":36.0},"torpedo_TORP":{"platform":"air","fired":2,"hits":2,"misses":0,"pending":0,"actual_hp":28.9}}},{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{"bomber":5},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":7790,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":2235,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u53e0\u7532","\u9f9f"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7987,7980],"seats":[{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":77008,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1665,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u53e0\u7532","\u9f9f"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[7980,7987],"seats":[{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":77008,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1665,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u53e0\u7532","\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7987,6496],"seats":[{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":127.7,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":3273,"visible_seconds":5.4,"weapons":{"heavy_AP":{"platform":"surface","fired":18,"hits":14,"misses":0,"pending":4,"actual_hp":127.7}}},{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":3380,"visible_seconds":0.05,"weapons":{}}],"min_distance_m":8292,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":3381,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u53e0\u7532","\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[6496,7987],"seats":[{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":3380,"visible_seconds":0.05,"weapons":{}},{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":127.7,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":3273,"visible_seconds":5.4,"weapons":{"heavy_AP":{"platform":"surface","fired":18,"hits":14,"misses":0,"pending":4,"actual_hp":127.7}}}],"min_distance_m":8292,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":3381,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u53e0\u7532","\u6211\u9876\u6b7b\u4f60"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7987,2493],"seats":[{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":29.8,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":2849,"visible_seconds":4.0,"weapons":{"heavy_AP":{"platform":"surface","fired":18,"hits":4,"misses":0,"pending":14,"actual_hp":29.8}}},{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":2835,"visible_seconds":4.7,"weapons":{}}],"min_distance_m":4237,"within_6km_seconds":3.0,"mode":"ffa","winner":0,"reason":"elimination","tick":2929,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u53e0\u7532","\u6211\u9876\u6b7b\u4f60"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[2493,7987],"seats":[{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":2835,"visible_seconds":4.7,"weapons":{}},{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":29.8,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":2849,"visible_seconds":4.0,"weapons":{"heavy_AP":{"platform":"surface","fired":18,"hits":4,"misses":0,"pending":14,"actual_hp":29.8}}}],"min_distance_m":4237,"within_6km_seconds":3.0,"mode":"ffa","winner":1,"reason":"elimination","tick":2929,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u53e0\u7532","\u5e73\u5747cv\u73a9\u5bb6"],"mirror":false,"map":"strait","seed":7,"budget":9664,"spend":[7987,9664],"seats":[{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":51.9,"collision_taken":0.0,"sunk":"storm","launches":{"torpedo":7},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":74968,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1681,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u53e0\u7532","\u5e73\u5747cv\u73a9\u5bb6"],"mirror":true,"map":"strait","seed":7,"budget":9664,"spend":[9664,7987],"seats":[{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":51.9,"collision_taken":0.0,"sunk":"storm","launches":{"torpedo":7},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":74968,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1681,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u53e0\u7532","\u98ce\u7b5d"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7987,4950],"seats":[{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":64.9,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":2760,"visible_seconds":4.35,"weapons":{"heavy_HE":{"platform":"surface","fired":18,"hits":13,"misses":0,"pending":5,"actual_hp":64.9}}},{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{"bomber":5},"landings":0,"first_contact_tick":2795,"visible_seconds":2.6,"weapons":{}}],"min_distance_m":5121,"within_6km_seconds":1.15,"mode":"ffa","winner":0,"reason":"elimination","tick":2847,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u53e0\u7532","\u98ce\u7b5d"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[4950,7987],"seats":[{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{"bomber":5},"landings":0,"first_contact_tick":2795,"visible_seconds":2.6,"weapons":{}},{"name":"\u53e0\u7532","hp":186.8,"inflicted":{"gun":64.9,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":2760,"visible_seconds":4.35,"weapons":{"heavy_HE":{"platform":"surface","fired":18,"hits":14,"misses":0,"pending":4,"actual_hp":64.9}}}],"min_distance_m":5121,"within_6km_seconds":1.15,"mode":"ffa","winner":1,"reason":"elimination","tick":2847,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u9f9f","\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7980,6496],"seats":[{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":127.7,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":37125,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1665,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u9f9f","\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[6496,7980],"seats":[{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":127.7,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":37125,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1665,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u9f9f","\u6211\u9876\u6b7b\u4f60"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7980,2493],"seats":[{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u6211\u9876\u6b7b\u4f60","hp":29.8,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":42830,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1665,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u9f9f","\u6211\u9876\u6b7b\u4f60"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[2493,7980],"seats":[{"name":"\u6211\u9876\u6b7b\u4f60","hp":29.8,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":42830,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1665,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u9f9f","\u5e73\u5747cv\u73a9\u5bb6"],"mirror":false,"map":"strait","seed":7,"budget":9664,"spend":[7980,9664],"seats":[{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":0.8304,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":51.0696,"collision_taken":0.0,"sunk":null,"launches":{"torpedo":6},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":89691,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1665,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u9f9f","\u5e73\u5747cv\u73a9\u5bb6"],"mirror":true,"map":"strait","seed":7,"budget":9664,"spend":[9664,7980],"seats":[{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":0.8304,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":51.0696,"collision_taken":0.0,"sunk":null,"launches":{"torpedo":6},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":89691,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1665,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u9f9f","\u98ce\u7b5d"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[7980,4950],"seats":[{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u98ce\u7b5d","hp":64.9,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{"bomber":5},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":42368,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1665,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u9f9f","\u98ce\u7b5d"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[4950,7980],"seats":[{"name":"\u98ce\u7b5d","hp":64.9,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{"bomber":5},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u9f9f","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":375.9,"collision_taken":0.0,"sunk":"storm","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":42368,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1665,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","\u6211\u9876\u6b7b\u4f60"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[6496,2493],"seats":[{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":109.599667,"inflicted":{"gun":26.363125,"torpedo":0.0,"air":0.0,"collision":3.436875},"storm_taken":0.0,"collision_taken":18.100333,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1315,"visible_seconds":2.65,"weapons":{"heavy_AP":{"platform":"surface","fired":4,"hits":2,"misses":0,"pending":2,"actual_hp":26.363125},"small_AP":{"platform":"surface","fired":1,"hits":0,"misses":0,"pending":1,"actual_hp":0}}},{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":18.100333},"storm_taken":0.0,"collision_taken":3.436875,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1302,"visible_seconds":3.3,"weapons":{"torpedo_TORP":{"platform":"surface","fired":5,"hits":0,"misses":0,"pending":5,"actual_hp":0}}}],"min_distance_m":1136,"within_6km_seconds":2.9,"mode":"ffa","winner":0,"reason":"elimination","tick":1368,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","\u6211\u9876\u6b7b\u4f60"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[2493,6496],"seats":[{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":18.100333},"storm_taken":0.0,"collision_taken":3.436875,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1302,"visible_seconds":3.3,"weapons":{"torpedo_TORP":{"platform":"surface","fired":5,"hits":0,"misses":0,"pending":5,"actual_hp":0}}},{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":109.599667,"inflicted":{"gun":26.363125,"torpedo":0.0,"air":0.0,"collision":3.436875},"storm_taken":0.0,"collision_taken":18.100333,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1315,"visible_seconds":2.65,"weapons":{"heavy_AP":{"platform":"surface","fired":4,"hits":2,"misses":0,"pending":2,"actual_hp":26.363125},"small_AP":{"platform":"surface","fired":1,"hits":0,"misses":0,"pending":1,"actual_hp":0}}}],"min_distance_m":1136,"within_6km_seconds":2.9,"mode":"ffa","winner":1,"reason":"elimination","tick":1368,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","\u5e73\u5747cv\u73a9\u5bb6"],"mirror":false,"map":"strait","seed":7,"budget":9664,"spend":[6496,9664],"seats":[{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":26.3652,"inflicted":{"gun":0.0,"torpedo":0.0,"air":127.7,"collision":0.0},"storm_taken":25.5348,"collision_taken":0.0,"sunk":null,"launches":{"torpedo":4},"landings":1,"first_contact_tick":743,"visible_seconds":1.5,"weapons":{"torpedo_TORP":{"platform":"air","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":127.7}}}],"min_distance_m":57901,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1173,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","\u5e73\u5747cv\u73a9\u5bb6"],"mirror":true,"map":"strait","seed":7,"budget":9664,"spend":[9664,6496],"seats":[{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":26.3652,"inflicted":{"gun":0.0,"torpedo":0.0,"air":127.7,"collision":0.0},"storm_taken":25.5348,"collision_taken":0.0,"sunk":null,"launches":{"torpedo":4},"landings":1,"first_contact_tick":743,"visible_seconds":1.5,"weapons":{"torpedo_TORP":{"platform":"air","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":127.7}}},{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":57901,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1173,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","\u98ce\u7b5d"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[6496,4950],"seats":[{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":59.969497,"inflicted":{"gun":55.888961,"torpedo":0.0,"air":0.0,"collision":9.011039},"storm_taken":0.0,"collision_taken":17.730503,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1403,"visible_seconds":27.85,"weapons":{"heavy_HE":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":32.0},"small_HE":{"platform":"surface","fired":8,"hits":8,"misses":0,"pending":0,"actual_hp":23.888961}}},{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":50.0,"collision":17.730503},"storm_taken":0.0,"collision_taken":9.011039,"sunk":"weapon","launches":{"bomber":5},"landings":4,"first_contact_tick":690,"visible_seconds":36.3,"weapons":{"bomb_HE":{"platform":"air","fired":5,"hits":5,"misses":0,"pending":0,"actual_hp":50.0}}}],"min_distance_m":1272,"within_6km_seconds":27.25,"mode":"ffa","winner":0,"reason":"elimination","tick":1960,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","\u98ce\u7b5d"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[4950,6496],"seats":[{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":50.0,"collision":17.730503},"storm_taken":0.0,"collision_taken":9.011039,"sunk":"weapon","launches":{"bomber":5},"landings":4,"first_contact_tick":690,"visible_seconds":36.3,"weapons":{"bomb_HE":{"platform":"air","fired":5,"hits":5,"misses":0,"pending":0,"actual_hp":50.0}}},{"name":"\u4f60\u8dd1\u4e0d\u8fc7\u6211\u4fe1\u4e0d\u4fe1","hp":59.969497,"inflicted":{"gun":55.888961,"torpedo":0.0,"air":0.0,"collision":9.011039},"storm_taken":0.0,"collision_taken":17.730503,"sunk":null,"launches":{},"landings":0,"first_contact_tick":1403,"visible_seconds":27.85,"weapons":{"heavy_HE":{"platform":"surface","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":32.0},"small_HE":{"platform":"surface","fired":8,"hits":8,"misses":0,"pending":0,"actual_hp":23.888961}}}],"min_distance_m":1272,"within_6km_seconds":27.25,"mode":"ffa","winner":1,"reason":"elimination","tick":1960,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u6211\u9876\u6b7b\u4f60","\u5e73\u5747cv\u73a9\u5bb6"],"mirror":false,"map":"strait","seed":7,"budget":9664,"spend":[2493,9664],"seats":[{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":26.3652,"inflicted":{"gun":0.0,"torpedo":0.0,"air":29.8,"collision":0.0},"storm_taken":25.5348,"collision_taken":0.0,"sunk":null,"launches":{"torpedo":4},"landings":1,"first_contact_tick":721,"visible_seconds":0.85,"weapons":{"torpedo_TORP":{"platform":"air","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":29.8}}}],"min_distance_m":54652,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1173,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u6211\u9876\u6b7b\u4f60","\u5e73\u5747cv\u73a9\u5bb6"],"mirror":true,"map":"strait","seed":7,"budget":9664,"spend":[9664,2493],"seats":[{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":26.3652,"inflicted":{"gun":0.0,"torpedo":0.0,"air":29.8,"collision":0.0},"storm_taken":25.5348,"collision_taken":0.0,"sunk":null,"launches":{"torpedo":4},"landings":1,"first_contact_tick":721,"visible_seconds":0.85,"weapons":{"torpedo_TORP":{"platform":"air","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":29.8}}},{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":54652,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1173,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u6211\u9876\u6b7b\u4f60","\u98ce\u7b5d"],"mirror":false,"map":"strait","seed":7,"budget":9573,"spend":[2493,4950],"seats":[{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1389,"visible_seconds":3.7,"weapons":{"torpedo_TORP":{"platform":"surface","fired":5,"hits":0,"misses":0,"pending":5,"actual_hp":0}}},{"name":"\u98ce\u7b5d","hp":64.9,"inflicted":{"gun":0.0,"torpedo":0.0,"air":29.8,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{"bomber":5},"landings":1,"first_contact_tick":1160,"visible_seconds":4.4,"weapons":{"bomb_HE":{"platform":"air","fired":5,"hits":3,"misses":1,"pending":1,"actual_hp":29.8}}}],"min_distance_m":2698,"within_6km_seconds":3.5,"mode":"ffa","winner":1,"reason":"elimination","tick":1463,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"pair":["\u6211\u9876\u6b7b\u4f60","\u98ce\u7b5d"],"mirror":true,"map":"strait","seed":7,"budget":9573,"spend":[4950,2493],"seats":[{"name":"\u98ce\u7b5d","hp":64.9,"inflicted":{"gun":0.0,"torpedo":0.0,"air":29.8,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":null,"launches":{"bomber":5},"landings":1,"first_contact_tick":1160,"visible_seconds":4.4,"weapons":{"bomb_HE":{"platform":"air","fired":5,"hits":3,"misses":1,"pending":1,"actual_hp":29.8}}},{"name":"\u6211\u9876\u6b7b\u4f60","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{},"landings":0,"first_contact_tick":1389,"visible_seconds":3.7,"weapons":{"torpedo_TORP":{"platform":"surface","fired":5,"hits":0,"misses":0,"pending":5,"actual_hp":0}}}],"min_distance_m":2803,"within_6km_seconds":3.5,"mode":"ffa","winner":0,"reason":"elimination","tick":1463,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u5e73\u5747cv\u73a9\u5bb6","\u98ce\u7b5d"],"mirror":false,"map":"strait","seed":7,"budget":9664,"spend":[9664,4950],"seats":[{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":24.6006,"inflicted":{"gun":0.0,"torpedo":0.0,"air":64.9,"collision":0.0},"storm_taken":27.2994,"collision_taken":0.0,"sunk":null,"launches":{"torpedo":5},"landings":0,"first_contact_tick":883,"visible_seconds":1.15,"weapons":{"torpedo_TORP":{"platform":"air","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":64.9}}},{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{"bomber":5},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}}],"min_distance_m":61667,"within_6km_seconds":0.0,"mode":"ffa","winner":0,"reason":"elimination","tick":1207,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"pair":["\u5e73\u5747cv\u73a9\u5bb6","\u98ce\u7b5d"],"mirror":true,"map":"strait","seed":7,"budget":9664,"spend":[4950,9664],"seats":[{"name":"\u98ce\u7b5d","hp":0,"inflicted":{"gun":0.0,"torpedo":0.0,"air":0.0,"collision":0.0},"storm_taken":0.0,"collision_taken":0.0,"sunk":"weapon","launches":{"bomber":5},"landings":0,"first_contact_tick":null,"visible_seconds":0.0,"weapons":{}},{"name":"\u5e73\u5747cv\u73a9\u5bb6","hp":24.6006,"inflicted":{"gun":0.0,"torpedo":0.0,"air":64.9,"collision":0.0},"storm_taken":27.2994,"collision_taken":0.0,"sunk":null,"launches":{"torpedo":5},"landings":0,"first_contact_tick":883,"visible_seconds":1.15,"weapons":{"torpedo_TORP":{"platform":"air","fired":4,"hits":4,"misses":0,"pending":0,"actual_hp":64.9}}}],"min_distance_m":61667,"within_6km_seconds":0.0,"mode":"ffa","winner":1,"reason":"elimination","tick":1207,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]}
+  ]
+}

@@ -6,6 +6,10 @@
 struct Strong : Bot {
     int assigned = -1;
     int reverse_until = -1;
+    int traffic_rudder = 0, progress_tick = 0;
+    Point progress_position{};
+    bool stalled = false;
+    std::vector<int> previous_stations;
     double reef_margin = 0;
     std::vector<Point> waypoints;
     std::vector<std::vector<std::pair<int,double>>> routes;
@@ -25,7 +29,7 @@ struct Strong : Bot {
     void build_routes(const Ship& self) {
         const auto& fit = game.designs[game.seat];
         double turn_radius = fit.cruise / (fit.turn_rate*pi/180);
-        if (turn_radius < 2800) return;
+        if (game.mode != "team" && turn_radius < 2800) return;
         // These slow-turning hulls need a clear approach before the local helm takes over.
         // All route geometry comes from the public arena map.
         const int corners = 12;
@@ -130,6 +134,36 @@ struct Strong : Bot {
         return tubes > guns;
     }
 
+    // A ship cannot pivot after the referee has reset both hulls' velocities.
+    void clear_traffic(const Obs& o, Action& a, Point goal) {
+        Point me = position(o.self);
+        if (!o.tick || o.tick-progress_tick >= 3*game.hz) {
+            stalled = o.tick > 0 && length(me-progress_position) < cruise*.35;
+            progress_position = me;
+            progress_tick = o.tick;
+        }
+        if (o.tick >= reverse_until && stalled && length(goal-me) > 1200 && a.throttle > 40) {
+            Point forward = direction(o.self.heading);
+            for (const auto& c : o.contacts) {
+                if (!c.alive || !c.visible || c.ship.seat == game.seat) continue;
+                Point offset = position(c.ship)-me;
+                if (length(offset) > c.ship.radius+o.self.radius+350 || dot(unit(offset),forward) < .05)
+                    continue;
+                const auto& fit = game.designs[game.seat];
+                reverse_until = o.tick+delay+int(game.hz*((o.self.throttle+85)/fit.throttle_rate+7));
+                // Reverse rudder has the opposite yaw; turn the bow away from the obstruction.
+                traffic_rudder = (forward.x*offset.y-forward.y*offset.x >= 0) ? 45 : -45;
+                break;
+            }
+        }
+        if (o.tick < reverse_until && traffic_rudder) {
+            a.throttle = -90;
+            a.rudder = traffic_rudder;
+        } else {
+            traffic_rudder = 0;
+        }
+    }
+
     bool attack_run_ready(const Obs& o) const {
         for (const auto& m : o.mounts)
             if (m.kind == "torpedo" && m.remaining < game.hz*5) return true;
@@ -162,6 +196,7 @@ struct Strong : Bot {
         // Fill three scoring circles before dispatching a second ship to any one.
         std::vector<int> load(o.points.size());
         std::vector<bool> used(o.contacts.size());
+        std::vector<int> stations(o.contacts.size(), -1);
         for (std::size_t round = 0; round < o.contacts.size(); ++round) {
             int chosen = -1, point = -1;
             double best = std::numeric_limits<double>::infinity();
@@ -178,6 +213,24 @@ struct Strong : Bot {
                         // Match contested points to allies with the health and guns to stay there.
                         if (p.contested && fit.gun_range)
                             cost -= std::min(9000.0, c.ship.hp*35 + c.ship.armor*450);
+                        if (p.capture_required > 0) {
+                            // Keep an advancing hull on its timer. Secure points score unattended.
+                            if (p.capturing_team == game.teams[seat] && travel <= p.radius)
+                                cost -= 20000.0 * p.capture_ticks / p.capture_required;
+                            if (p.owner == game.teams[seat] && !p.score_blocked) cost += 46000;
+                            if (p.score_blocked && p.owner == game.teams[seat]) cost -= 12000;
+                        } else if (p.owner == game.teams[seat] && travel < p.radius && !load[j]) {
+                            cost -= 20000;
+                        }
+                        if (seat < int(previous_stations.size()) && previous_stations[seat] == j)
+                            cost -= 4500;
+                        // Preserve a flight deck for an open station while gunships contest the busy one.
+                        if (air_only(seat)) {
+                            for (const auto& e : o.contacts)
+                                if (e.visible && e.alive && !game.friendly(e.ship.seat) &&
+                                    std::hypot(p.x-e.ship.x,p.y-e.ship.y) < p.radius+4000)
+                                    cost += 9000;
+                        }
                     }
                     // The reserve goes first to a contested circle or one with a nearby enemy.
                     if (load[j] && p.contested) cost -= 15000;
@@ -191,9 +244,59 @@ struct Strong : Bot {
                 }
             }
             if (chosen < 0) break;
-            if (chosen == game.seat) { assigned = point; return; }
+            stations[chosen] = point;
             used[chosen] = true; ++load[point];
         }
+        assigned = stations[game.seat];
+        previous_stations = stations;
+    }
+
+    Point team_goal(const Obs& o) const {
+        const auto& p = o.points[assigned];
+        Point goal = station(p, game.seat%5);
+        if (!air_only(game.seat)) return goal;
+        // When another hull is already heading to the same pressured circle, move with it.
+        // An open neutral circle still needs a hull to complete the capture timer.
+        bool pressured = p.contested || p.owner == 1-game.teams[game.seat];
+        if (!pressured) return goal;
+        Point center{double(p.x),double(p.y)};
+        double best = length(position(o.self)-center);
+        for (const auto& c : o.contacts) {
+            int seat = c.ship.seat;
+            if (!c.alive || !game.friendly(seat) || air_only(seat) || previous_stations[seat] != assigned) continue;
+            double distance = length(position(c.ship)-center);
+            if (distance >= best) continue;
+            best = distance;
+            Point home{double(game.spawns[game.seat].x),double(game.spawns[game.seat].y)};
+            Point anchor = distance < p.radius ? center : position(c.ship);
+            goal = anchor+unit(home-center)*(p.radius*.75);
+        }
+        return keep_in_zone(goal,o.self.radius);
+    }
+
+    void approach_capture(const Obs& o, Point goal, Action& a) const {
+        const auto& p = o.points[assigned >= 0 ? assigned : lane];
+        if (!p.capture_required || (p.owner == game.teams[game.seat] && !p.score_blocked)) return;
+        Point center{double(p.x), double(p.y)};
+        if (length(goal-center) > p.radius) return;
+
+        const auto& fit = game.designs[game.seat];
+        const double accel = fit.drive / fit.inertia;
+        const double response = double(delay)/game.hz + 60/fit.throttle_rate;
+        const double distance = length(position(o.self)-center);
+        const double run = distance <= p.radius ? 0 : distance - p.radius*.65;
+        // Reserve enough room for the delayed throttle and a comfortable deceleration.
+        // Once inside the scoring circle any position suffices.
+        const double decel = accel*.5;
+        const double lag_speed = decel*response;
+        const double target_speed = std::sqrt(lag_speed*lag_speed + 2*decel*run) - lag_speed;
+        if (target_speed >= cruise) return;
+        const double forward = dot(velocity(o.self), direction(o.self.heading));
+        const double drag = forward*length(velocity(o.self))/(cruise*cruise);
+        const double predicted = forward + accel*(o.self.throttle/100-drag)*response;
+        const double fraction = target_speed/cruise;
+        const double throttle = 100*(fraction*fraction + (target_speed-predicted)/(accel*response));
+        a.throttle = std::clamp(int(std::lround(throttle)), -100, std::max(25, a.throttle));
     }
 
     Action decide(const Obs& observation) {
@@ -203,9 +306,15 @@ struct Strong : Bot {
         focus(o);
         Point goal = destination(o);
         bool torpedo_ship = game.rules_version >= 6 && torpedo_battery(o);
-        if (!o.points.empty()) {
+        // Sail parallel lanes at spawn. Reassign when a point is taken or a capture stalls.
+        if (game.rules_version >= 6 && !o.points.empty() && lane >= 0 && assigned < 0 &&
+            std::all_of(o.points.begin(), o.points.end(), [](const Objective& p) {
+                return p.owner < 0 && !p.contested;
+            })) {
+            goal = lane_station(o);
+        } else if (!o.points.empty()) {
             if (assigned < 0 || o.tick % (game.hz*2) == 0) assign_station(o);
-            if (assigned >= 0) goal = station(o.points[assigned], game.seat % 5);
+            if (assigned >= 0) goal = game.rules_version >= 6 ? team_goal(o) : station(o.points[assigned],game.seat%5);
         } else if (o.visible && torpedo_ship && attack_run_ready(o)) {
             // Bring the slow arena torpedoes close while loaded. Other weapons control
             // the distance while the racks reload.
@@ -225,8 +334,17 @@ struct Strong : Bot {
             goal = {game.size*0.5, game.size*0.5};
         }
         Action a;
-        steer(o, route(o,goal), a);
+        Point hop = route(o,goal);
+        bool capture = game.rules_version >= 6 && !o.points.empty();
+        steer(o, hop, a, capture);
+        // Only the final station is a berth. Braking at an intermediate reef vertex can
+        // trap a slow battleship inside the helm's stopping distance of that same vertex.
+        if (capture && length(hop-goal) > 1 && length(goal-position(o.self)) > 1800 && a.throttle <= 0)
+            a.throttle = 65;
+        if (capture && length(hop-goal) <= 1) approach_capture(o,goal,a);
+        if (o.tick >= reverse_until) traffic_rudder = 0;
         if (game.rules_version >= 6) leave_reef(o, a);
+        if (capture) clear_traffic(o,a,goal);
         fire(o, a, torpedo_ship, game.rules_version >= 6); fly(o, a);
         return a;
     }

@@ -10,6 +10,7 @@ import tempfile
 KIT = Path(__file__).resolve().parent
 BUILD = KIT / "build"
 SUFFIX = ".exe" if os.name == "nt" else ""
+TRAINERS = ("weak", "baseline", "strong", "sparring")
 
 
 def compiler():
@@ -36,7 +37,8 @@ def compile_cpp(source):
     sdk = (KIT / "warship.hpp").read_bytes()
     code = source.read_bytes()
     # The strong trainer extends the published baseline. Include that dependency in the cache key.
-    strategy = (KIT / "baseline.cpp").read_bytes() if b'#include "baseline.cpp"' in code else b""
+    baseline = KIT / "baseline.cpp"
+    strategy = baseline.read_bytes() if b'#include "baseline.cpp"' in code and baseline.is_file() else b""
     flags = ["-std=c++17", "-O2"]
     if os.name == "nt":
         flags.append("-static")

@@ -1,0 +1,609 @@
+{
+  "rules_version": 6,
+  "clock": "seconds at 20 Hz; launch and fire times use the referee's execution tick",
+  "stationary_tests": "Only ship weapon or deck commands forwarded; all projectiles removed after firing; no aircraft retask, recovery, interception, or helm commands.",
+  "deck": {
+    "风筝": {
+      "strong": {
+        "events": [
+          {
+            "time_s": 2.0,
+            "slot": 0,
+            "count": 6
+          },
+          {
+            "time_s": 14.0,
+            "slot": 1,
+            "count": 6
+          },
+          {
+            "time_s": 26.0,
+            "slot": 2,
+            "count": 6
+          },
+          {
+            "time_s": 38.0,
+            "slot": 3,
+            "count": 6
+          },
+          {
+            "time_s": 50.0,
+            "slot": 4,
+            "count": 6
+          }
+        ],
+        "airborne_group_ids_addressed_by_strong": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "prequeued": {
+        "events": [
+          {
+            "time_s": 2.0,
+            "slot": 0,
+            "count": 6
+          },
+          {
+            "time_s": 12.0,
+            "slot": 1,
+            "count": 6
+          },
+          {
+            "time_s": 22.0,
+            "slot": 2,
+            "count": 6
+          },
+          {
+            "time_s": 32.0,
+            "slot": 3,
+            "count": 6
+          },
+          {
+            "time_s": 42.0,
+            "slot": 4,
+            "count": 6
+          }
+        ]
+      }
+    },
+    "平均cv玩家": {
+      "strong": {
+        "events": [
+          {
+            "time_s": 3.4,
+            "slot": 0,
+            "count": 6
+          },
+          {
+            "time_s": 16.8,
+            "slot": 1,
+            "count": 6
+          },
+          {
+            "time_s": 30.2,
+            "slot": 2,
+            "count": 6
+          },
+          {
+            "time_s": 43.6,
+            "slot": 3,
+            "count": 6
+          },
+          {
+            "time_s": 57.0,
+            "slot": 4,
+            "count": 6
+          },
+          {
+            "time_s": 70.4,
+            "slot": 5,
+            "count": 6
+          },
+          {
+            "time_s": 83.8,
+            "slot": 6,
+            "count": 6
+          },
+          {
+            "time_s": 97.2,
+            "slot": 7,
+            "count": 6
+          },
+          {
+            "time_s": 110.6,
+            "slot": 8,
+            "count": 6
+          },
+          {
+            "time_s": 124.0,
+            "slot": 9,
+            "count": 6
+          },
+          {
+            "time_s": 137.4,
+            "slot": 10,
+            "count": 6
+          },
+          {
+            "time_s": 150.8,
+            "slot": 11,
+            "count": 6
+          }
+        ],
+        "airborne_group_ids_addressed_by_strong": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "prequeued": {
+        "events": [
+          {
+            "time_s": 3.4,
+            "slot": 0,
+            "count": 6
+          },
+          {
+            "time_s": 13.4,
+            "slot": 1,
+            "count": 6
+          },
+          {
+            "time_s": 23.4,
+            "slot": 2,
+            "count": 6
+          },
+          {
+            "time_s": 33.4,
+            "slot": 3,
+            "count": 6
+          },
+          {
+            "time_s": 43.4,
+            "slot": 4,
+            "count": 6
+          },
+          {
+            "time_s": 53.4,
+            "slot": 5,
+            "count": 6
+          },
+          {
+            "time_s": 63.4,
+            "slot": 6,
+            "count": 6
+          },
+          {
+            "time_s": 73.4,
+            "slot": 7,
+            "count": 6
+          },
+          {
+            "time_s": 83.4,
+            "slot": 8,
+            "count": 6
+          },
+          {
+            "time_s": 93.4,
+            "slot": 9,
+            "count": 6
+          },
+          {
+            "time_s": 103.4,
+            "slot": 10,
+            "count": 6
+          },
+          {
+            "time_s": 113.4,
+            "slot": 11,
+            "count": 6
+          }
+        ]
+      }
+    }
+  },
+  "surface": {
+    "我顶死你 @ 3000m": {
+      "strong": {
+        "events": [
+          {
+            "time_s": 0.85,
+            "slot": 0,
+            "count": 5
+          },
+          {
+            "time_s": 2.85,
+            "slot": 1,
+            "count": 5
+          },
+          {
+            "time_s": 4.85,
+            "slot": 2,
+            "count": 5
+          },
+          {
+            "time_s": 6.85,
+            "slot": 3,
+            "count": 5
+          },
+          {
+            "time_s": 8.85,
+            "slot": 4,
+            "count": 3
+          },
+          {
+            "time_s": 10.85,
+            "slot": 5,
+            "count": 3
+          }
+        ]
+      },
+      "prequeued": {
+        "events": [
+          {
+            "time_s": 0.85,
+            "slot": 0,
+            "count": 5
+          },
+          {
+            "time_s": 0.9,
+            "slot": 1,
+            "count": 5
+          },
+          {
+            "time_s": 0.95,
+            "slot": 2,
+            "count": 5
+          },
+          {
+            "time_s": 1.0,
+            "slot": 3,
+            "count": 5
+          },
+          {
+            "time_s": 1.05,
+            "slot": 4,
+            "count": 3
+          },
+          {
+            "time_s": 1.1,
+            "slot": 5,
+            "count": 3
+          }
+        ]
+      }
+    },
+    "我顶死你 @ 5000m": {
+      "strong": {
+        "events": []
+      },
+      "prequeued": {
+        "events": [
+          {
+            "time_s": 0.85,
+            "slot": 0,
+            "count": 5
+          },
+          {
+            "time_s": 0.9,
+            "slot": 1,
+            "count": 5
+          },
+          {
+            "time_s": 0.95,
+            "slot": 2,
+            "count": 5
+          },
+          {
+            "time_s": 1.0,
+            "slot": 3,
+            "count": 5
+          },
+          {
+            "time_s": 1.05,
+            "slot": 4,
+            "count": 3
+          },
+          {
+            "time_s": 1.1,
+            "slot": 5,
+            "count": 3
+          }
+        ]
+      }
+    },
+    "叠甲 @ 5000m": {
+      "strong": {
+        "events": [
+          {
+            "time_s": 2.35,
+            "slot": 0,
+            "count": 3
+          },
+          {
+            "time_s": 2.4,
+            "slot": 1,
+            "count": 3
+          },
+          {
+            "time_s": 2.45,
+            "slot": 2,
+            "count": 3
+          },
+          {
+            "time_s": 2.5,
+            "slot": 3,
+            "count": 3
+          },
+          {
+            "time_s": 2.55,
+            "slot": 4,
+            "count": 3
+          },
+          {
+            "time_s": 2.6,
+            "slot": 5,
+            "count": 3
+          }
+        ]
+      }
+    }
+  },
+  "armor": {
+    "叠甲": {
+      "distance_m": 6000,
+      "max_hp": 186.8,
+      "armor": 10.0,
+      "per_hit": {
+        "small": {
+          "AP": 0,
+          "HE": 0
+        },
+        "medium": {
+          "AP": 0,
+          "HE": 0
+        },
+        "heavy": {
+          "AP": 8.0,
+          "HE": 0
+        },
+        "bomb": 2.0,
+        "torpedo": 46.7
+      }
+    },
+    "龟": {
+      "distance_m": 6000,
+      "max_hp": 375.9,
+      "armor": 10.0,
+      "per_hit": {
+        "small": {
+          "AP": 0,
+          "HE": 0
+        },
+        "medium": {
+          "AP": 0,
+          "HE": 0
+        },
+        "heavy": {
+          "AP": 8.0,
+          "HE": 0
+        },
+        "bomb": 2.0,
+        "torpedo": 93.975
+      }
+    }
+  },
+  "armor_thresholds": [
+    {
+      "armor": 5,
+      "near_medium_ap": 2,
+      "near_heavy_he": 3,
+      "heavy_ap_at_1m_9km_18km_27km": [
+        13,
+        12,
+        11,
+        10
+      ]
+    },
+    {
+      "armor": 6,
+      "near_medium_ap": 0,
+      "near_heavy_he": 2,
+      "heavy_ap_at_1m_9km_18km_27km": [
+        12,
+        11,
+        10,
+        9
+      ]
+    },
+    {
+      "armor": 7,
+      "near_medium_ap": 0,
+      "near_heavy_he": 1,
+      "heavy_ap_at_1m_9km_18km_27km": [
+        11,
+        10,
+        9,
+        8
+      ]
+    },
+    {
+      "armor": 8,
+      "near_medium_ap": 0,
+      "near_heavy_he": 0,
+      "heavy_ap_at_1m_9km_18km_27km": [
+        10,
+        9,
+        8,
+        7
+      ]
+    },
+    {
+      "armor": 9,
+      "near_medium_ap": 0,
+      "near_heavy_he": 0,
+      "heavy_ap_at_1m_9km_18km_27km": [
+        9,
+        8,
+        7,
+        6
+      ]
+    },
+    {
+      "armor": 10,
+      "near_medium_ap": 0,
+      "near_heavy_he": 0,
+      "heavy_ap_at_1m_9km_18km_27km": [
+        8,
+        7,
+        6,
+        5
+      ]
+    }
+  ],
+  "changed_armor_quotes": {
+    "叠甲": {
+      "4": {
+        "price": 6335,
+        "hp": 184.0,
+        "cruise_mps": 412
+      },
+      "6": {
+        "price": 6806,
+        "hp": 186.8,
+        "cruise_mps": 402
+      },
+      "8": {
+        "price": 7356,
+        "hp": 186.8,
+        "cruise_mps": 392
+      },
+      "10": {
+        "price": 7987,
+        "hp": 186.8,
+        "cruise_mps": 384
+      }
+    },
+    "龟": {
+      "4": {
+        "price": 6300,
+        "hp": 370.4,
+        "cruise_mps": 179
+      },
+      "6": {
+        "price": 6779,
+        "hp": 372.5,
+        "cruise_mps": 175
+      },
+      "8": {
+        "price": 7340,
+        "hp": 374.4,
+        "cruise_mps": 171
+      },
+      "10": {
+        "price": 7980,
+        "hp": 375.9,
+        "cruise_mps": 167
+      }
+    }
+  },
+  "airframes_at_release_vs_turtle": {
+    "风筝": [
+      {
+        "airframes_at_release": 1,
+        "shots": 1,
+        "hit_damage": [
+          2.0
+        ]
+      },
+      {
+        "airframes_at_release": 6,
+        "shots": 1,
+        "hit_damage": [
+          2.0
+        ]
+      }
+    ],
+    "平均cv玩家": [
+      {
+        "airframes_at_release": 1,
+        "shots": 1,
+        "hit_damage": [
+          93.975
+        ]
+      },
+      {
+        "airframes_at_release": 6,
+        "shots": 1,
+        "hit_damage": [
+          93.975
+        ]
+      }
+    ]
+  },
+  "collision": [
+    {
+      "target": "preset BB",
+      "damage": 19.362835,
+      "max_hp": 220.3,
+      "closing_mps": 878.930317
+    },
+    {
+      "target": "DD",
+      "damage": 2.619212,
+      "max_hp": 29.8,
+      "closing_mps": 878.930317
+    }
+  ],
+  "straight_to_center": {
+    "叠甲": {
+      "first_storm_s": null,
+      "end_s": 156.2,
+      "reached_final_safe_square": true,
+      "end_distance_to_center_m": 2989,
+      "hp_remaining": 186.8,
+      "max_hp": 186.8
+    },
+    "龟": {
+      "first_storm_s": 33.35,
+      "end_s": 83.3,
+      "reached_final_safe_square": false,
+      "end_distance_to_center_m": 45480,
+      "hp_remaining": 0,
+      "max_hp": 375.9
+    }
+  },
+  "pursuit": {
+    "你跑不过我信不信": {
+      "cruise_mps": 966,
+      "turn_deg_per_s": 12.964,
+      "helm_delay_s": 2.15,
+      "search_m": 7750
+    },
+    "BC": {
+      "cruise_mps": 760,
+      "turn_deg_per_s": 14.0,
+      "helm_delay_s": 1.5,
+      "search_m": 10250
+    },
+    "DD": {
+      "cruise_mps": 1000,
+      "turn_deg_per_s": 26.0,
+      "helm_delay_s": 0.5,
+      "search_m": 7500
+    }
+  }
+}

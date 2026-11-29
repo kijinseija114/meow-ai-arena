@@ -14,6 +14,7 @@ CV_LAUNCH_CD = LAUNCH_CD
 AA_BASE = 5
 AIR_DETECTION = 8_000
 FLEET_SHIP_SPOTTING = 4_000
+V6_VISION_DIVISOR = 4
 FIGHTER_AMMO = 30
 SHIP_AA = {"dd": 0.1, "ca": 0.3, "bb": 0.4, "cve": 0.05, "cv": 0.1, "cl": 0.20, "bc": 0.35}
 AIR_SPEED = {"fighter": 5_000, "bomber": 4_000, "torpedo": 4_000}
@@ -170,13 +171,15 @@ def aa_damage(x, y, target, radius, coefficient):
 
 
 class Aviation:
-    def __init__(self, kinds, teams=None, map_size=MAP_SIZE, hangars=None):
+    def __init__(self, kinds, teams=None, map_size=MAP_SIZE, hangars=None, vision_divisor=1):
         self.groups = []
         self.fleet = teams is not None
         self.teams = tuple(range(len(kinds))) if teams is None else tuple(teams)
         if len(self.teams) != len(kinds) or map_size <= 0:
             raise ValueError("Expected one team per seat and a positive map size")
-        self.ship_spotting = FLEET_SHIP_SPOTTING if self.fleet else AIR_DETECTION
+        self.ship_spotting = (FLEET_SHIP_SPOTTING if self.fleet else AIR_DETECTION) // vision_divisor
+        self.ship_air_range = 15_000 // vision_divisor
+        self.plane_air_range = 8_000 // vision_divisor
         self.deck_cooldowns = [CV_LAUNCH_CD if kind == "cv" else LAUNCH_CD for kind in kinds]
         if hangars is None:
             hangars = [AIR_KINDS * {"cve": 1, "cv": 2}.get(hull, 0) for hull in kinds]
@@ -212,16 +215,18 @@ class Aviation:
             g.airborne and (g.x-target.x)**2 + (g.y-target.y)**2 <= self.ship_spotting**2
             for g in self.groups[seat])
 
-    def visible_groups(self, seat, ships, ship_air_range=15_000, plane_air_range=8_000):
+    def visible_groups(self, seat, ships, ship_air_range=None, plane_air_range=None):
         """Friendly aircraft and enemy aircraft detected by this seat's team."""
         team = self.teams[seat]
+        ship_air_range = self.ship_air_range if ship_air_range is None else ship_air_range
+        plane_air_range = self.plane_air_range if plane_air_range is None else plane_air_range
         flying = [g for deck in self.groups for g in deck if g.airborne and ships[g.owner].hp > 0]
         sensors = [(s.x, s.y, ship_air_range**2) for s in ships if s.hp > 0 and self.teams[s.seat] == team]
         sensors.extend((g.x, g.y, plane_air_range**2) for g in flying if self.teams[g.owner] == team)
         return [g for g in flying if self.teams[g.owner] == team or
                 any((g.x-x)**2+(g.y-y)**2 <= r2 for x, y, r2 in sensors)]
 
-    def visible_aircraft(self, seat, ships, ship_air_range=15_000, plane_air_range=8_000):
+    def visible_aircraft(self, seat, ships, ship_air_range=None, plane_air_range=None):
         return [g.snapshot() for g in self.visible_groups(seat, ships, ship_air_range, plane_air_range)]
 
     def remove_sunk(self, ships):

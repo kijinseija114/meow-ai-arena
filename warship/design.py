@@ -5,10 +5,10 @@ from fractions import Fraction
 import math
 
 if __package__:
-    from .simulation import HULLS, HULLS_V6, Hull
+    from .simulation import HULLS, HULLS_V6, V6_VISION_DIVISOR, Hull
     from .weapons import SMALL, MEDIUM, HEAVY, TORPEDO, V6_GUNS, V6_SURFACE_WEAPONS
 else:
-    from simulation import HULLS, HULLS_V6, Hull
+    from simulation import HULLS, HULLS_V6, V6_VISION_DIVISOR, Hull
     from weapons import SMALL, MEDIUM, HEAVY, TORPEDO, V6_GUNS, V6_SURFACE_WEAPONS
 
 
@@ -198,6 +198,7 @@ def _performance(blue, weights, total, version):
     bare_ratio = float(bare/(ref_total-ref["compartments"]-ref["armor"]))
     relative_power = blue["power"]/stock.power
     response = _control_gain(blue["control"])/_control_gain(stock.control) / relative_mass**0.65
+    radar_step = 2500 // V6_VISION_DIVISOR if version == 6 else 2500
     return Hull(
         hp=round((original.hp-stock.compartments)*bare_ratio**0.45 + blue["compartments"], 1),
         armor=blue["armor"], radius=round(original.radius*relative_mass**(1/3)),
@@ -207,7 +208,7 @@ def _performance(blue, weights, total, version):
         mass=original.mass*relative_mass,
         cruise=round(original.cruise*math.sqrt(relative_power)/relative_mass**0.32),
         drive=original.drive*relative_power, turn_rate=round(original.turn_rate/relative_mass**0.42, 3),
-        search=original.search + 2500*(blue["radar"]-stock.radar),
+        search=original.search + radar_step*(blue["radar"]-stock.radar),
         signature=round(original.signature*relative_mass**0.3, 6),
     )
 

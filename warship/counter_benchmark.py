@@ -24,6 +24,7 @@ class DuelEvents:
     def __init__(self):
         self.weapons = [defaultdict(Counter), defaultdict(Counter)]
         self.storm = [0.0, 0.0]
+        self.collision = [0.0, 0.0]
         self.sunk = [None, None]
         self.launch = {}
         self.ap_distance = {}
@@ -42,10 +43,13 @@ class DuelEvents:
         self.close_ticks += distance <= 6000
         hits = [[], []]
         weather = [0.0, 0.0]
+        collisions = [0.0, 0.0]
         for event in game.events:
             kind = event["type"]
             if kind == "storm":
                 weather[event["target"]] += event["damage"]
+            elif kind == "collision":
+                collisions[event["target"]] += event["damage"]
             elif kind == "sink":
                 self.sunk[event["target"]] = event["cause"]
             elif kind in ("fire", "hit", "splash"):
@@ -68,8 +72,8 @@ class DuelEvents:
                     group["hit"] += 1
                     group["nominal_damage"] += event["damage"]
                     group["hit_launch_range_m_sum"] += launch_range
-                    mount = game.arsenal.racks[seat][event["weapon"]][0]
                     if event["ammo"] == "AP":
+                        mount = game.arsenal.racks[seat][event["weapon"]][0]
                         # A shell launched and landed within this single tick cannot reach a falloff step.
                         travelled = self.ap_distance.get(event["id"], 0)
                         falloff = math.floor(travelled * 10 / (3 * mount.range))
@@ -82,20 +86,29 @@ class DuelEvents:
                         else:
                             group["armor_absorbed"] += power - event["damage"]
                     elif event["ammo"] == "HE":
-                        group["armor_absorbed"] += mount.he - event["damage"]
+                        if event["kind"] == "bomb":
+                            # Defer rule imports until --game-dir has selected the referee.
+                            if __package__:
+                                from .weapons import BOMB as gun
+                            else:
+                                from weapons import BOMB as gun
+                        else:
+                            gun = game.arsenal.racks[seat][event["weapon"]][0]
+                        group["armor_absorbed"] += gun.he - event["damage"]
                     else:
                         self.torpedo_hit_ranges[seat].append(round(launch_range))
                     hits[event["target"]].append((group, event["damage"]))
         for target, ship in enumerate(game.ships):
             loss = self.hp[target] - ship.hp
             self.storm[target] += weather[target]
-            weapon_loss = max(0, loss - weather[target])
-            nominal = sum(damage for _, damage in hits[target])
-            if not math.isclose(weapon_loss, min(self.hp[target], nominal), abs_tol=2e-6):
+            combat_loss = max(0, loss - weather[target])
+            nominal = sum(damage for _, damage in hits[target]) + collisions[target]
+            if not math.isclose(combat_loss, min(self.hp[target], nominal), abs_tol=2e-6):
                 raise RuntimeError(f"Unaccounted hull damage at tick {game.tick}: {loss}, {weather}, {nominal}")
             if nominal:
                 for group, damage in hits[target]:
-                    group["hp_removed"] += weapon_loss * damage / nominal
+                    group["hp_removed"] += combat_loss * damage / nominal
+                self.collision[target] += combat_loss * collisions[target] / nominal
             self.hp[target] = ship.hp
         self.ap_distance = {s.id:s.distance for s in game.arsenal.shots if s.ammo == "AP"}
         if game.result is not None:
@@ -127,6 +140,7 @@ def run(case):
     return dict(pair=key, map=chart, seed=seed, mirror=mirror, kinds=kinds, weapons=weapons,
                 torpedo_hit_launch_m=events.torpedo_hit_ranges, min_distance_m=round(events.minimum_distance),
                 ticks_within_6km=events.close_ticks, storm_taken=[round(s,4) for s in events.storm],
+                collision_taken=[round(s,4) for s in events.collision],
                 hp=events.hp, sunk=events.sunk, **result)
 
 
@@ -142,11 +156,13 @@ def summarize(rows):
             wins[winner] += 1
             by_map[game["map"]][winner] += 1
             for seat, hull in enumerate(game["kinds"]):
-                ship = ships.setdefault(hull, dict(weapons=defaultdict(Counter), storm_taken=0.0,
+                ship = ships.setdefault(hull, dict(weapons=defaultdict(Counter), storm_taken=0.0, collision_taken=0.0,
                                                     sunk=Counter(), torpedo_hit_launch_m=[]))
                 for arm, counts in game["weapons"][seat].items():
                     ship["weapons"][arm].update(counts)
                 ship["storm_taken"] += game["storm_taken"][seat]
+                if "collision_taken" in game:
+                    ship["collision_taken"] += game["collision_taken"][seat]
                 ship["sunk"][game["sunk"][seat] or "alive"] += 1
                 ship["torpedo_hit_launch_m"].extend(game["torpedo_hit_launch_m"][seat])
         summary[pair] = dict(games=len(games), wins=wins, by_map=by_map, ships=ships)

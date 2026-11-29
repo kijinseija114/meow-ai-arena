@@ -1,0 +1,17 @@
+{
+  "name": "龟",
+  "hull": "bb",
+  "modules": [
+    "heavy3",
+    "heavy3",
+    "heavy3",
+    "medium3",
+    "light1"
+  ],
+  "power": 1,
+  "integration": 0,
+  "radar": 0,
+  "control": 1,
+  "compartments": 200,
+  "armor": 10
+}

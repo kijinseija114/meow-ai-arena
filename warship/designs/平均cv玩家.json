@@ -1,0 +1,24 @@
+{
+  "name": "平均cv玩家",
+  "hull": "cv",
+  "modules": [
+    "hangar_torpedo",
+    "hangar_torpedo",
+    "hangar_torpedo",
+    "hangar_torpedo",
+    "hangar_torpedo",
+    "hangar_torpedo",
+    "hangar_torpedo",
+    "hangar_torpedo",
+    "hangar_torpedo",
+    "hangar_torpedo",
+    "hangar_torpedo",
+    "hangar_torpedo"
+  ],
+  "power": 1,
+  "integration": 0,
+  "radar": 0,
+  "control": 0,
+  "compartments": 0,
+  "armor": 0
+}

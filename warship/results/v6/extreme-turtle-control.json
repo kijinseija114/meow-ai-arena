@@ -1,0 +1,629 @@
+{
+  "meta": {
+    "seed": 7,
+    "maps": [
+      "strait",
+      "atoll",
+      "narrows"
+    ],
+    "opponents": [
+      "mobile",
+      "armored",
+      "air"
+    ],
+    "controller_sha256": "372e94b676eec88a6438ce32bde901a7df6b0af5944f2e5d7fc25563e2bf76e4",
+    "budget": 29943
+  },
+  "original_flagship": {
+    "name": "\u9f9f",
+    "hull": "bb",
+    "price": 7980,
+    "mass": 689.0625,
+    "weapon_mass": 126,
+    "weapon_share": 0.18285714285714286,
+    "design": {
+      "name": "\u9f9f",
+      "hull": "bb",
+      "modules": [
+        "heavy3",
+        "heavy3",
+        "heavy3",
+        "medium3",
+        "light1"
+      ],
+      "power": 1,
+      "integration": 0,
+      "radar": 0,
+      "control": 1,
+      "compartments": 200.0,
+      "armor": 10.0
+    },
+    "weights": {
+      "frame": 175.0,
+      "weapons": 126.0,
+      "power": 4.45,
+      "radar": 0.0,
+      "control": 0.8,
+      "compartments": 153.125,
+      "armor": 229.6875
+    },
+    "prices": {
+      "frame": 1200,
+      "weapons": 2275,
+      "power": 74,
+      "radar": 0,
+      "control": 69,
+      "compartments": 1983,
+      "armor": 2379
+    },
+    "stats": {
+      "hp": 375.9,
+      "armor": 10.0,
+      "radius": 778,
+      "delay": 63,
+      "throttle_rate": 9.553,
+      "rudder_rate": 6.369,
+      "mass": 9.619406871128644,
+      "cruise": 167,
+      "drive": 16.96969696969697,
+      "turn_rate": 9.625,
+      "search": 8125,
+      "signature": 1.100057
+    },
+    "mounts": [
+      {
+        "id": 0,
+        "kind": "heavy",
+        "barrels": 3,
+        "range": 30000,
+        "reload": 557
+      },
+      {
+        "id": 1,
+        "kind": "heavy",
+        "barrels": 3,
+        "range": 30000,
+        "reload": 557
+      },
+      {
+        "id": 2,
+        "kind": "heavy",
+        "barrels": 3,
+        "range": 30000,
+        "reload": 557
+      },
+      {
+        "id": 3,
+        "kind": "medium",
+        "barrels": 3,
+        "range": 25000,
+        "reload": 279
+      },
+      {
+        "id": 4,
+        "kind": "small",
+        "barrels": 1,
+        "range": 15000,
+        "reload": 75
+      }
+    ],
+    "hangar_roles": [],
+    "fire_rate_factor": 1.078095238095238,
+    "structure_factor": 1.039047619047619
+  },
+  "control_team": [
+    {
+      "name": "\u9f9f",
+      "hull": "bb",
+      "price": 7980,
+      "mass": 708.1365,
+      "weapon_mass": 126,
+      "weapon_share": 0.17793179704760312,
+      "design": {
+        "name": "\u9f9f",
+        "hull": "bb",
+        "modules": [
+          "heavy3",
+          "heavy3",
+          "heavy3",
+          "medium3",
+          "light1"
+        ],
+        "power": 14,
+        "integration": 0,
+        "radar": 0,
+        "control": 1,
+        "compartments": 23.4,
+        "armor": 10.0
+      },
+      "weights": {
+        "frame": 175.0,
+        "weapons": 126.0,
+        "power": 144.2,
+        "radar": 0.0,
+        "control": 0.8,
+        "compartments": 26.091,
+        "armor": 236.0455
+      },
+      "prices": {
+        "frame": 1200,
+        "weapons": 2275,
+        "power": 1764,
+        "radar": 0,
+        "control": 71,
+        "compartments": 253,
+        "armor": 2417
+      },
+      "stats": {
+        "hp": 223.7,
+        "armor": 10.0,
+        "radius": 785,
+        "delay": 64,
+        "throttle_rate": 9.385,
+        "rudder_rate": 6.257,
+        "mass": 9.885682523424205,
+        "cruise": 619,
+        "drive": 237.5757575757576,
+        "turn_rate": 9.515,
+        "search": 8125,
+        "signature": 1.109105
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 555
+        },
+        {
+          "id": 1,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 555
+        },
+        {
+          "id": 2,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 555
+        },
+        {
+          "id": 3,
+          "kind": "medium",
+          "barrels": 3,
+          "range": 25000,
+          "reload": 278
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 1,
+          "range": 15000,
+          "reload": 74
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.0813788019682646,
+      "structure_factor": 1.0406894009841323
+    },
+    {
+      "name": "DD",
+      "hull": "dd",
+      "price": 2785,
+      "mass": 157.720726,
+      "weapon_mass": 48,
+      "weapon_share": 0.30433539794128417,
+      "design": {
+        "name": "DD",
+        "hull": "dd",
+        "modules": [
+          "torpedo5",
+          "torpedo5",
+          "torpedo5",
+          "light1",
+          "light1"
+        ],
+        "power": 7,
+        "integration": 1,
+        "radar": 4,
+        "control": 3,
+        "compartments": 10.0,
+        "armor": 1.0
+      },
+      "weights": {
+        "frame": 47.0,
+        "weapons": 48.0,
+        "power": 43.146552,
+        "radar": 6.0,
+        "control": 2.4,
+        "compartments": 3.663664,
+        "armor": 7.510511
+      },
+      "prices": {
+        "frame": 300,
+        "weapons": 940,
+        "power": 968,
+        "radar": 364,
+        "control": 67,
+        "compartments": 90,
+        "armor": 56
+      },
+      "stats": {
+        "hp": 41.2,
+        "armor": 1.0,
+        "radius": 412,
+        "delay": 10,
+        "throttle_rate": 51.926,
+        "rudder_rate": 46.734,
+        "mass": 1.0915523706785843,
+        "cruise": 1050,
+        "drive": 145.83333333333334,
+        "turn_rate": 25.061,
+        "search": 8750,
+        "signature": 0.71864
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1000
+        },
+        {
+          "id": 1,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1000
+        },
+        {
+          "id": 2,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1000
+        },
+        {
+          "id": 3,
+          "kind": "small",
+          "barrels": 1,
+          "range": 15000,
+          "reload": 80
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 1,
+          "range": 15000,
+          "reload": 80
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.0,
+      "structure_factor": 1.0
+    },
+    {
+      "name": "CL",
+      "hull": "cl",
+      "price": 3970,
+      "mass": 231.60141,
+      "weapon_mass": 58,
+      "weapon_share": 0.2504302539161775,
+      "design": {
+        "name": "CL",
+        "hull": "cl",
+        "modules": [
+          "medium2",
+          "medium2",
+          "medium2",
+          "light2",
+          "light2",
+          "torpedo3"
+        ],
+        "power": 9,
+        "integration": 1,
+        "radar": 5,
+        "control": 4,
+        "compartments": 16.0,
+        "armor": 1.5
+      },
+      "weights": {
+        "frame": 76.0,
+        "weapons": 58.0,
+        "power": 62.456897,
+        "radar": 7.5,
+        "control": 3.2,
+        "compartments": 8.286276,
+        "armor": 16.158238
+      },
+      "prices": {
+        "frame": 475,
+        "weapons": 1231,
+        "power": 1346,
+        "radar": 500,
+        "control": 149,
+        "compartments": 149,
+        "armor": 120
+      },
+      "stats": {
+        "hp": 72.9,
+        "armor": 1.5,
+        "radius": 512,
+        "delay": 15,
+        "throttle_rate": 36.751,
+        "rudder_rate": 32.667,
+        "mass": 2.1432189935962613,
+        "cruise": 934,
+        "drive": 168.75,
+        "turn_rate": 20.399,
+        "search": 9750,
+        "signature": 0.796353
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "medium",
+          "barrels": 2,
+          "range": 25000,
+          "reload": 291
+        },
+        {
+          "id": 1,
+          "kind": "medium",
+          "barrels": 2,
+          "range": 25000,
+          "reload": 291
+        },
+        {
+          "id": 2,
+          "kind": "medium",
+          "barrels": 2,
+          "range": 25000,
+          "reload": 291
+        },
+        {
+          "id": 3,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 78
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 78
+        },
+        {
+          "id": 5,
+          "kind": "torpedo",
+          "barrels": 3,
+          "range": 40000,
+          "reload": 969
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.033046497389215,
+      "structure_factor": 1.0165232486946074
+    },
+    {
+      "name": "CA",
+      "hull": "ca",
+      "price": 5938,
+      "mass": 313.949853,
+      "weapon_mass": 86,
+      "weapon_share": 0.27392909755141787,
+      "design": {
+        "name": "CA",
+        "hull": "ca",
+        "modules": [
+          "medium3",
+          "medium3",
+          "medium3",
+          "medium3",
+          "torpedo5"
+        ],
+        "power": 10,
+        "integration": 2,
+        "radar": 6,
+        "control": 4,
+        "compartments": 21.9,
+        "armor": 2.0
+      },
+      "weights": {
+        "frame": 108.0,
+        "weapons": 86.0,
+        "power": 64.393939,
+        "radar": 9.0,
+        "control": 3.2,
+        "compartments": 14.815018,
+        "armor": 28.540896
+      },
+      "prices": {
+        "frame": 650,
+        "weapons": 1720,
+        "power": 2288,
+        "radar": 654,
+        "control": 201,
+        "compartments": 213,
+        "armor": 212
+      },
+      "stats": {
+        "hp": 102.6,
+        "armor": 2.0,
+        "radius": 559,
+        "delay": 19,
+        "throttle_rate": 25.838,
+        "rudder_rate": 20.67,
+        "mass": 3.1544207837191154,
+        "cruise": 830,
+        "drive": 190.47619047619048,
+        "turn_rate": 16.645,
+        "search": 10500,
+        "signature": 0.862896
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "medium",
+          "barrels": 3,
+          "range": 25000,
+          "reload": 295
+        },
+        {
+          "id": 1,
+          "kind": "medium",
+          "barrels": 3,
+          "range": 25000,
+          "reload": 295
+        },
+        {
+          "id": 2,
+          "kind": "medium",
+          "barrels": 3,
+          "range": 25000,
+          "reload": 295
+        },
+        {
+          "id": 3,
+          "kind": "medium",
+          "barrels": 3,
+          "range": 25000,
+          "reload": 295
+        },
+        {
+          "id": 4,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 983
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.017380601632388,
+      "structure_factor": 1.008690300816194
+    },
+    {
+      "name": "BB",
+      "hull": "bb",
+      "price": 9270,
+      "mass": 568.756357,
+      "weapon_mass": 113,
+      "weapon_share": 0.1986790980801705,
+      "design": {
+        "name": "BB",
+        "hull": "bb",
+        "modules": [
+          "heavy3",
+          "heavy3",
+          "heavy3",
+          "light2",
+          "light1"
+        ],
+        "power": 13,
+        "integration": 2,
+        "radar": 7,
+        "control": 4,
+        "compartments": 75.5,
+        "armor": 4.0
+      },
+      "weights": {
+        "frame": 175.0,
+        "weapons": 113.0,
+        "power": 97.007576,
+        "radar": 10.5,
+        "control": 3.2,
+        "compartments": 75.256055,
+        "armor": 94.792726
+      },
+      "prices": {
+        "frame": 1200,
+        "weapons": 2058,
+        "power": 3299,
+        "radar": 826,
+        "control": 365,
+        "compartments": 793,
+        "armor": 729
+      },
+      "stats": {
+        "hp": 266.4,
+        "armor": 4.0,
+        "radius": 730,
+        "delay": 41,
+        "throttle_rate": 14.758,
+        "rudder_rate": 9.838,
+        "mass": 7.939916635682415,
+        "cruise": 640,
+        "drive": 220.60606060606057,
+        "turn_rate": 10.433,
+        "search": 12500,
+        "signature": 1.038521
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 563
+        },
+        {
+          "id": 1,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 563
+        },
+        {
+          "id": 2,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 563
+        },
+        {
+          "id": 3,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 75
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 1,
+          "range": 15000,
+          "reload": 75
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.067547267946553,
+      "structure_factor": 1.0337736339732766
+    }
+  ],
+  "games": [
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"mobile","map":"strait","seed":7,"mirror":false,"winner":0,"reason":"capture","tick":2780,"points":[1000,730],"teams":[{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":0,"points":1000,"captures":2,"held_seconds":99.4,"scoring_seconds":99.4,"blocked_seconds":0.0,"guns":{"small":{"fired":29,"hits":21,"misses":8,"pending":0,"damage":34.5},"medium":{"fired":39,"hits":25,"misses":14,"pending":0,"damage":98.5},"heavy":{"fired":36,"hits":15,"misses":21,"pending":0,"damage":199.8}},"gun_damage":332.8,"torpedo_damage":44.7,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"mobile","team":1,"points":730,"captures":2,"held_seconds":107.6,"scoring_seconds":71.8,"blocked_seconds":35.8,"guns":{"small":{"fired":16,"hits":11,"misses":5,"pending":0,"damage":13.0},"medium":{"fired":58,"hits":36,"misses":22,"pending":0,"damage":120.2},"heavy":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0}},"gun_damage":133.2,"torpedo_damage":289.3,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":0,"team":0,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":218.6,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":6,"hits":5,"misses":1,"pending":0,"damage":7.0},"medium":{"fired":9,"hits":7,"misses":2,"pending":0,"damage":24.0},"heavy":{"fired":18,"hits":13,"misses":5,"pending":0,"damage":187.6}},"hp":0,"alive":false,"death_tick":2106,"kills":2,"survival_ticks":2106,"gun_damage":218.6,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":15.85,"first_entry_s":89.45,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{"torpedo":223.7},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"mobile","map":"strait","seed":7,"mirror":true,"winner":1,"reason":"capture","tick":2780,"points":[730,1000],"teams":[{"side":"mobile","team":0,"points":730,"captures":2,"held_seconds":107.6,"scoring_seconds":71.8,"blocked_seconds":35.8,"guns":{"small":{"fired":16,"hits":12,"misses":4,"pending":0,"damage":14.0},"medium":{"fired":60,"hits":38,"misses":22,"pending":0,"damage":131.2},"heavy":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0}},"gun_damage":145.2,"torpedo_damage":285.3,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":1,"points":1000,"captures":2,"held_seconds":99.4,"scoring_seconds":99.4,"blocked_seconds":0.0,"guns":{"small":{"fired":28,"hits":20,"misses":8,"pending":0,"damage":33.5},"medium":{"fired":39,"hits":25,"misses":14,"pending":0,"damage":99.5},"heavy":{"fired":36,"hits":19,"misses":17,"pending":0,"damage":199.8}},"gun_damage":332.8,"torpedo_damage":44.7,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":5,"team":1,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":214.6,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":5,"hits":4,"misses":1,"pending":0,"damage":6.0},"medium":{"fired":9,"hits":5,"misses":4,"pending":0,"damage":21.0},"heavy":{"fired":18,"hits":14,"misses":4,"pending":0,"damage":187.6}},"hp":0,"alive":false,"death_tick":2106,"kills":1,"survival_ticks":2106,"gun_damage":214.6,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":15.85,"first_entry_s":89.45,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{"torpedo":223.7},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"mobile","map":"atoll","seed":7,"mirror":false,"winner":0,"reason":"elimination","tick":1462,"points":[0,150],"teams":[{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":0,"points":0,"captures":0,"held_seconds":0.0,"scoring_seconds":0.0,"blocked_seconds":0.0,"guns":{"small":{"fired":33,"hits":23,"misses":7,"pending":3,"damage":49.0},"medium":{"fired":27,"hits":14,"misses":13,"pending":0,"damage":49.0},"heavy":{"fired":36,"hits":6,"misses":18,"pending":12,"damage":68.4}},"gun_damage":166.4,"torpedo_damage":300.2,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"mobile","team":1,"points":150,"captures":1,"held_seconds":14.3,"scoring_seconds":14.3,"blocked_seconds":0.0,"guns":{"small":{"fired":26,"hits":21,"misses":5,"pending":0,"damage":36.0},"medium":{"fired":87,"hits":15,"misses":72,"pending":0,"damage":57.0},"heavy":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0}},"gun_damage":93.0,"torpedo_damage":159.7,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":0,"team":0,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":0.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":1,"hits":0,"misses":1,"pending":0,"damage":0},"medium":{"fired":6,"hits":0,"misses":6,"pending":0,"damage":0},"heavy":{"fired":18,"hits":0,"misses":9,"pending":9,"damage":0}},"hp":223.7,"alive":true,"death_tick":null,"kills":0,"survival_ticks":1462,"gun_damage":0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"mobile","map":"atoll","seed":7,"mirror":true,"winner":1,"reason":"elimination","tick":1475,"points":[150,0],"teams":[{"side":"mobile","team":0,"points":150,"captures":1,"held_seconds":14.95,"scoring_seconds":14.95,"blocked_seconds":0.0,"guns":{"small":{"fired":26,"hits":22,"misses":4,"pending":0,"damage":37.0},"medium":{"fired":87,"hits":6,"misses":72,"pending":9,"damage":21.0},"heavy":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0}},"gun_damage":58.0,"torpedo_damage":158.7,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":1,"points":0,"captures":0,"held_seconds":0.0,"scoring_seconds":0.0,"blocked_seconds":0.0,"guns":{"small":{"fired":33,"hits":23,"misses":7,"pending":3,"damage":49.0},"medium":{"fired":27,"hits":13,"misses":14,"pending":0,"damage":45.5},"heavy":{"fired":36,"hits":9,"misses":17,"pending":10,"damage":69.725}},"gun_damage":164.225,"torpedo_damage":302.375,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":5,"team":1,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":0.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":1,"hits":0,"misses":1,"pending":0,"damage":0},"medium":{"fired":6,"hits":0,"misses":6,"pending":0,"damage":0},"heavy":{"fired":18,"hits":0,"misses":9,"pending":9,"damage":0}},"hp":223.7,"alive":true,"death_tick":null,"kills":0,"survival_ticks":1475,"gun_damage":0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"mobile","map":"narrows","seed":7,"mirror":false,"winner":0,"reason":"elimination","tick":4290,"points":[730,370],"teams":[{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":0,"points":730,"captures":1,"held_seconds":73.35,"scoring_seconds":73.35,"blocked_seconds":0.0,"guns":{"small":{"fired":29,"hits":16,"misses":12,"pending":1,"damage":28.64918},"medium":{"fired":36,"hits":24,"misses":9,"pending":3,"damage":86.009434},"heavy":{"fired":45,"hits":15,"misses":21,"pending":9,"damage":203.35082}},"gun_damage":318.009434,"torpedo_damage":148.590566,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"mobile","team":1,"points":370,"captures":1,"held_seconds":56.55,"scoring_seconds":36.6,"blocked_seconds":19.95,"guns":{"small":{"fired":26,"hits":19,"misses":7,"pending":0,"damage":33.0},"medium":{"fired":93,"hits":58,"misses":35,"pending":0,"damage":202.1},"heavy":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0}},"gun_damage":235.1,"torpedo_damage":53.6,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":0,"team":0,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":0.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"medium":{"fired":6,"hits":0,"misses":3,"pending":3,"damage":0},"heavy":{"fired":18,"hits":0,"misses":9,"pending":9,"damage":0}},"hp":223.7,"alive":true,"death_tick":null,"kills":0,"survival_ticks":4290,"gun_damage":0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"mobile","map":"narrows","seed":7,"mirror":true,"winner":1,"reason":"elimination","tick":4290,"points":[370,730],"teams":[{"side":"mobile","team":0,"points":370,"captures":1,"held_seconds":56.6,"scoring_seconds":36.65,"blocked_seconds":19.95,"guns":{"small":{"fired":26,"hits":21,"misses":5,"pending":0,"damage":35.0},"medium":{"fired":93,"hits":61,"misses":32,"pending":0,"damage":220.1},"heavy":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0}},"gun_damage":255.1,"torpedo_damage":33.6,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":1,"points":730,"captures":1,"held_seconds":73.35,"scoring_seconds":73.35,"blocked_seconds":0.0,"guns":{"small":{"fired":29,"hits":15,"misses":12,"pending":2,"damage":28.341935},"medium":{"fired":36,"hits":25,"misses":8,"pending":3,"damage":88.801887},"heavy":{"fired":45,"hits":15,"misses":21,"pending":9,"damage":204.658065}},"gun_damage":321.801887,"torpedo_damage":144.798113,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":5,"team":1,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":0.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"medium":{"fired":6,"hits":0,"misses":3,"pending":3,"damage":0},"heavy":{"fired":18,"hits":0,"misses":9,"pending":9,"damage":0}},"hp":223.7,"alive":true,"death_tick":null,"kills":0,"survival_ticks":4290,"gun_damage":0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"armored","map":"strait","seed":7,"mirror":false,"winner":0,"reason":"capture","tick":2600,"points":[1000,320],"teams":[{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":0,"points":1000,"captures":3,"held_seconds":118.95,"scoring_seconds":99.0,"blocked_seconds":19.95,"guns":{"small":{"fired":9,"hits":0,"misses":9,"pending":0,"damage":0},"medium":{"fired":48,"hits":35,"misses":13,"pending":0,"damage":138.5},"heavy":{"fired":36,"hits":18,"misses":18,"pending":0,"damage":201.95}},"gun_damage":340.45,"torpedo_damage":168.35,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"armored","team":1,"points":320,"captures":1,"held_seconds":31.05,"scoring_seconds":31.05,"blocked_seconds":0.0,"guns":{"small":{"fired":46,"hits":26,"misses":20,"pending":0,"damage":59.2},"medium":{"fired":12,"hits":11,"misses":1,"pending":0,"damage":33.0},"heavy":{"fired":51,"hits":31,"misses":20,"pending":0,"damage":266.0}},"gun_damage":358.2,"torpedo_damage":39.6,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":0,"team":0,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":193.95,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"medium":{"fired":12,"hits":9,"misses":3,"pending":0,"damage":36.0},"heavy":{"fired":18,"hits":14,"misses":4,"pending":0,"damage":157.95}},"hp":16.7,"alive":true,"death_tick":null,"kills":1,"survival_ticks":2600,"gun_damage":193.95,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{"heavy":207.0},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"armored","map":"strait","seed":7,"mirror":true,"winner":1,"reason":"capture","tick":2600,"points":[320,1000],"teams":[{"side":"armored","team":0,"points":320,"captures":1,"held_seconds":31.05,"scoring_seconds":31.05,"blocked_seconds":0.0,"guns":{"small":{"fired":46,"hits":26,"misses":20,"pending":0,"damage":57.2},"medium":{"fired":12,"hits":12,"misses":0,"pending":0,"damage":36.0},"heavy":{"fired":51,"hits":31,"misses":20,"pending":0,"damage":263.0}},"gun_damage":356.2,"torpedo_damage":8.6,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":1,"points":1000,"captures":3,"held_seconds":118.95,"scoring_seconds":99.0,"blocked_seconds":19.95,"guns":{"small":{"fired":9,"hits":0,"misses":9,"pending":0,"damage":0},"medium":{"fired":54,"hits":42,"misses":12,"pending":0,"damage":159.0},"heavy":{"fired":45,"hits":21,"misses":24,"pending":0,"damage":234.95}},"gun_damage":393.95,"torpedo_damage":260.85,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":5,"team":1,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":192.95,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"medium":{"fired":12,"hits":9,"misses":3,"pending":0,"damage":35.0},"heavy":{"fired":18,"hits":14,"misses":4,"pending":0,"damage":157.95}},"hp":16.7,"alive":true,"death_tick":null,"kills":1,"survival_ticks":2600,"gun_damage":192.95,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{"heavy":207.0},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"armored","map":"atoll","seed":7,"mirror":false,"winner":0,"reason":"elimination","tick":2563,"points":[940,0],"teams":[{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":0,"points":940,"captures":2,"held_seconds":93.6,"scoring_seconds":93.6,"blocked_seconds":0.0,"guns":{"small":{"fired":3,"hits":0,"misses":3,"pending":0,"damage":0},"medium":{"fired":27,"hits":13,"misses":14,"pending":0,"damage":49.0},"heavy":{"fired":36,"hits":9,"misses":26,"pending":1,"damage":101.925}},"gun_damage":150.925,"torpedo_damage":542.714537,"bomb_damage":0,"enemy_collision_damage":17.260463,"friendly_collision_damage":0.0},{"side":"armored","team":1,"points":0,"captures":0,"held_seconds":0.0,"scoring_seconds":0.0,"blocked_seconds":0.0,"guns":{"small":{"fired":44,"hits":24,"misses":20,"pending":0,"damage":52.0},"medium":{"fired":12,"hits":11,"misses":1,"pending":0,"damage":33.0},"heavy":{"fired":36,"hits":12,"misses":24,"pending":0,"damage":128.474916}},"gun_damage":213.474916,"torpedo_damage":0,"bomb_damage":0,"enemy_collision_damage":3.225084,"friendly_collision_damage":0.0}],"focus":{"seat":0,"team":0,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":22.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"medium":{"fired":9,"hits":3,"misses":6,"pending":0,"damage":9.0},"heavy":{"fired":18,"hits":1,"misses":17,"pending":0,"damage":13.0}},"hp":223.7,"alive":true,"death_tick":null,"kills":0,"survival_ticks":2563,"gun_damage":22.0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":9.05,"first_entry_s":83.65,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"armored","map":"atoll","seed":7,"mirror":true,"winner":1,"reason":"elimination","tick":2563,"points":[0,940],"teams":[{"side":"armored","team":0,"points":0,"captures":0,"held_seconds":0.0,"scoring_seconds":0.0,"blocked_seconds":0.0,"guns":{"small":{"fired":44,"hits":25,"misses":19,"pending":0,"damage":54.0},"medium":{"fired":12,"hits":12,"misses":0,"pending":0,"damage":36.0},"heavy":{"fired":36,"hits":10,"misses":26,"pending":0,"damage":123.474916}},"gun_damage":213.474916,"torpedo_damage":0,"bomb_damage":0,"enemy_collision_damage":3.225084,"friendly_collision_damage":0.0},{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":1,"points":940,"captures":2,"held_seconds":93.6,"scoring_seconds":93.6,"blocked_seconds":0.0,"guns":{"small":{"fired":3,"hits":0,"misses":3,"pending":0,"damage":0},"medium":{"fired":27,"hits":15,"misses":12,"pending":0,"damage":54.0},"heavy":{"fired":36,"hits":8,"misses":27,"pending":1,"damage":93.925}},"gun_damage":147.925,"torpedo_damage":545.714537,"bomb_damage":0,"enemy_collision_damage":17.260463,"friendly_collision_damage":0.0}],"focus":{"seat":5,"team":1,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":14.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"medium":{"fired":9,"hits":4,"misses":5,"pending":0,"damage":14.0},"heavy":{"fired":18,"hits":0,"misses":18,"pending":0,"damage":0}},"hp":223.7,"alive":true,"death_tick":null,"kills":0,"survival_ticks":2563,"gun_damage":14.0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":9.05,"first_entry_s":83.65,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"armored","map":"narrows","seed":7,"mirror":false,"winner":1,"reason":"capture","tick":2880,"points":[650,1010],"teams":[{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":0,"points":650,"captures":2,"held_seconds":84.95,"scoring_seconds":65.0,"blocked_seconds":19.95,"guns":{"small":{"fired":18,"hits":10,"misses":8,"pending":0,"damage":10.0},"medium":{"fired":36,"hits":24,"misses":12,"pending":0,"damage":80.0},"heavy":{"fired":36,"hits":14,"misses":22,"pending":0,"damage":162.4}},"gun_damage":252.4,"torpedo_damage":316.025,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"armored","team":1,"points":1010,"captures":2,"held_seconds":100.2,"scoring_seconds":100.2,"blocked_seconds":0.0,"guns":{"small":{"fired":35,"hits":26,"misses":9,"pending":0,"damage":59.2},"medium":{"fired":24,"hits":14,"misses":10,"pending":0,"damage":58.6},"heavy":{"fired":39,"hits":11,"misses":28,"pending":0,"damage":146.9}},"gun_damage":264.7,"torpedo_damage":199.8,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":0,"team":0,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":112.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"medium":{"fired":6,"hits":2,"misses":4,"pending":0,"damage":4.0},"heavy":{"fired":18,"hits":9,"misses":9,"pending":0,"damage":108.0}},"hp":223.7,"alive":true,"death_tick":null,"kills":0,"survival_ticks":2880,"gun_damage":112.0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"armored","map":"narrows","seed":7,"mirror":true,"winner":0,"reason":"capture","tick":2880,"points":[1010,220],"teams":[{"side":"armored","team":0,"points":1010,"captures":2,"held_seconds":100.2,"scoring_seconds":100.2,"blocked_seconds":0.0,"guns":{"small":{"fired":39,"hits":25,"misses":14,"pending":0,"damage":58.0},"medium":{"fired":24,"hits":22,"misses":2,"pending":0,"damage":96.0},"heavy":{"fired":39,"hits":12,"misses":27,"pending":0,"damage":98.7}},"gun_damage":252.7,"torpedo_damage":230.4,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":1,"points":220,"captures":1,"held_seconds":42.5,"scoring_seconds":22.55,"blocked_seconds":19.95,"guns":{"small":{"fired":12,"hits":6,"misses":6,"pending":0,"damage":6.0},"medium":{"fired":24,"hits":14,"misses":10,"pending":0,"damage":46.0},"heavy":{"fired":36,"hits":16,"misses":20,"pending":0,"damage":190.4}},"gun_damage":242.4,"torpedo_damage":316.025,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":5,"team":1,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":102.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"medium":{"fired":6,"hits":3,"misses":3,"pending":0,"damage":6.0},"heavy":{"fired":18,"hits":8,"misses":10,"pending":0,"damage":96.0}},"hp":223.7,"alive":true,"death_tick":null,"kills":0,"survival_ticks":2880,"gun_damage":102.0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"air","map":"strait","seed":7,"mirror":false,"winner":0,"reason":"domination","tick":2034,"points":[490,100],"teams":[{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":0,"points":490,"captures":3,"held_seconds":64.1,"scoring_seconds":50.25,"blocked_seconds":13.85,"guns":{"small":{"fired":24,"hits":13,"misses":11,"pending":0,"damage":20.0},"medium":{"fired":45,"hits":22,"misses":17,"pending":6,"damage":81.6},"heavy":{"fired":36,"hits":24,"misses":12,"pending":0,"damage":276.45}},"gun_damage":378.05,"torpedo_damage":20.65,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"air","team":1,"points":100,"captures":1,"held_seconds":29.7,"scoring_seconds":9.75,"blocked_seconds":19.95,"guns":{"small":{"fired":23,"hits":11,"misses":12,"pending":0,"damage":14.0},"medium":{"fired":36,"hits":12,"misses":24,"pending":0,"damage":36.0},"heavy":{"fired":18,"hits":9,"misses":9,"pending":0,"damage":72.0}},"gun_damage":122.0,"torpedo_damage":56.6,"bomb_damage":20.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":0,"team":0,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":266.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":10.529406,"point_share":0.0,"guns":{"small":{"fired":2,"hits":0,"misses":2,"pending":0,"damage":0},"medium":{"fired":9,"hits":7,"misses":2,"pending":0,"damage":25.0},"heavy":{"fired":18,"hits":18,"misses":0,"pending":0,"damage":241.0}},"hp":151.7,"alive":true,"death_tick":null,"kills":1,"survival_ticks":2034,"gun_damage":266.0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":10.529406,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{"heavy":72.0},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"air","map":"strait","seed":7,"mirror":true,"winner":1,"reason":"domination","tick":2034,"points":[100,490],"teams":[{"side":"air","team":0,"points":100,"captures":1,"held_seconds":29.7,"scoring_seconds":9.75,"blocked_seconds":19.95,"guns":{"small":{"fired":20,"hits":10,"misses":10,"pending":0,"damage":10.0},"medium":{"fired":36,"hits":12,"misses":24,"pending":0,"damage":36.0},"heavy":{"fired":18,"hits":9,"misses":9,"pending":0,"damage":72.0}},"gun_damage":118.0,"torpedo_damage":54.6,"bomb_damage":20.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":1,"points":490,"captures":3,"held_seconds":64.1,"scoring_seconds":50.3,"blocked_seconds":13.8,"guns":{"small":{"fired":24,"hits":14,"misses":10,"pending":0,"damage":22.0},"medium":{"fired":45,"hits":23,"misses":16,"pending":6,"damage":86.1},"heavy":{"fired":36,"hits":25,"misses":11,"pending":0,"damage":269.95}},"gun_damage":378.05,"torpedo_damage":20.65,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":5,"team":1,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":266.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":11.234867,"point_share":0.0,"guns":{"small":{"fired":2,"hits":0,"misses":2,"pending":0,"damage":0},"medium":{"fired":9,"hits":9,"misses":0,"pending":0,"damage":33.0},"heavy":{"fired":18,"hits":18,"misses":0,"pending":0,"damage":233.0}},"hp":151.7,"alive":true,"death_tick":null,"kills":1,"survival_ticks":2034,"gun_damage":266.0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":11.234867,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{"heavy":72.0},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"air","map":"atoll","seed":7,"mirror":false,"winner":0,"reason":"elimination","tick":1626,"points":[190,210],"teams":[{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":0,"points":190,"captures":1,"held_seconds":19.25,"scoring_seconds":19.25,"blocked_seconds":0.0,"guns":{"small":{"fired":35,"hits":24,"misses":11,"pending":0,"damage":38.0},"medium":{"fired":24,"hits":18,"misses":6,"pending":0,"damage":75.379384},"heavy":{"fired":36,"hits":4,"misses":32,"pending":0,"damage":61.6}},"gun_damage":174.979384,"torpedo_damage":417.920616,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"air","team":1,"points":210,"captures":1,"held_seconds":20.5,"scoring_seconds":20.45,"blocked_seconds":0.05,"guns":{"small":{"fired":27,"hits":17,"misses":10,"pending":0,"damage":29.0},"medium":{"fired":24,"hits":18,"misses":6,"pending":0,"damage":60.0},"heavy":{"fired":18,"hits":6,"misses":12,"pending":0,"damage":24.2}},"gun_damage":113.2,"torpedo_damage":100.5,"bomb_damage":21.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":0,"team":0,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":10.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":8.639069,"point_share":0.0,"guns":{"small":{"fired":3,"hits":1,"misses":2,"pending":0,"damage":1.0},"medium":{"fired":6,"hits":3,"misses":3,"pending":0,"damage":9.0},"heavy":{"fired":18,"hits":0,"misses":18,"pending":0,"damage":0}},"hp":223.7,"alive":true,"death_tick":null,"kills":0,"survival_ticks":1626,"gun_damage":10.0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":8.639069,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"air","map":"atoll","seed":7,"mirror":true,"winner":1,"reason":"elimination","tick":1626,"points":[210,190],"teams":[{"side":"air","team":0,"points":210,"captures":1,"held_seconds":20.5,"scoring_seconds":20.5,"blocked_seconds":0.0,"guns":{"small":{"fired":23,"hits":16,"misses":7,"pending":0,"damage":25.0},"medium":{"fired":24,"hits":11,"misses":13,"pending":0,"damage":33.45},"heavy":{"fired":18,"hits":6,"misses":12,"pending":0,"damage":30.2}},"gun_damage":88.65,"torpedo_damage":125.05,"bomb_damage":21.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":1,"points":190,"captures":1,"held_seconds":19.25,"scoring_seconds":19.25,"blocked_seconds":0.0,"guns":{"small":{"fired":31,"hits":21,"misses":10,"pending":0,"damage":36.0},"medium":{"fired":24,"hits":11,"misses":13,"pending":0,"damage":42.0},"heavy":{"fired":36,"hits":5,"misses":31,"pending":0,"damage":61.6}},"gun_damage":139.6,"torpedo_damage":453.3,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":5,"team":1,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":7.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":9.357542,"point_share":0.0,"guns":{"small":{"fired":3,"hits":1,"misses":2,"pending":0,"damage":1.0},"medium":{"fired":6,"hits":2,"misses":4,"pending":0,"damage":6.0},"heavy":{"fired":18,"hits":0,"misses":18,"pending":0,"damage":0}},"hp":223.7,"alive":true,"death_tick":null,"kills":0,"survival_ticks":1626,"gun_damage":7.0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":9.357542,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"air","map":"narrows","seed":7,"mirror":false,"winner":0,"reason":"capture","tick":2680,"points":[1000,190],"teams":[{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":0,"points":1000,"captures":2,"held_seconds":101.55,"scoring_seconds":100.1,"blocked_seconds":1.45,"guns":{"small":{"fired":32,"hits":23,"misses":9,"pending":0,"damage":34.0},"medium":{"fired":21,"hits":15,"misses":6,"pending":0,"damage":72.0},"heavy":{"fired":36,"hits":10,"misses":26,"pending":0,"damage":112.6}},"gun_damage":218.6,"torpedo_damage":201.8,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"air","team":1,"points":190,"captures":1,"held_seconds":38.5,"scoring_seconds":18.55,"blocked_seconds":19.95,"guns":{"small":{"fired":23,"hits":15,"misses":8,"pending":0,"damage":27.0},"medium":{"fired":24,"hits":18,"misses":6,"pending":0,"damage":60.0},"heavy":{"fired":18,"hits":5,"misses":13,"pending":0,"damage":26.2}},"gun_damage":113.2,"torpedo_damage":100.5,"bomb_damage":21.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":0,"team":0,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":48.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"medium":{"fired":3,"hits":0,"misses":3,"pending":0,"damage":0},"heavy":{"fired":18,"hits":4,"misses":14,"pending":0,"damage":48.0}},"hp":223.7,"alive":true,"death_tick":null,"kills":0,"survival_ticks":2680,"gun_damage":48.0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{},"ship_torps_fired":0,"ship_torps_hit":0}},
+    {"design":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","opponent":"air","map":"narrows","seed":7,"mirror":true,"winner":1,"reason":"capture","tick":2680,"points":[190,1000],"teams":[{"side":"air","team":0,"points":190,"captures":1,"held_seconds":38.5,"scoring_seconds":18.55,"blocked_seconds":19.95,"guns":{"small":{"fired":27,"hits":15,"misses":12,"pending":0,"damage":25.0},"medium":{"fired":24,"hits":11,"misses":13,"pending":0,"damage":33.45},"heavy":{"fired":18,"hits":7,"misses":11,"pending":0,"damage":29.2}},"gun_damage":87.65,"torpedo_damage":126.05,"bomb_damage":21.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0},{"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","team":1,"points":1000,"captures":2,"held_seconds":101.55,"scoring_seconds":100.1,"blocked_seconds":1.45,"guns":{"small":{"fired":28,"hits":19,"misses":9,"pending":0,"damage":30.0},"medium":{"fired":21,"hits":13,"misses":8,"pending":0,"damage":59.208993},"heavy":{"fired":36,"hits":10,"misses":26,"pending":0,"damage":88.6}},"gun_damage":177.808993,"torpedo_damage":218.591007,"bomb_damage":0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0}],"focus":{"seat":5,"team":1,"side":"\u9f9f\u00b7\u52a8\u529b\u5bf9\u7167","slot":0,"hull":"bb","price":7980,"max_hp":223.7,"surface_damage":24.0,"enemy_collision_damage":0.0,"friendly_collision_damage":0.0,"aa_damage":0.0,"point_share":0.0,"guns":{"small":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"medium":{"fired":3,"hits":0,"misses":3,"pending":0,"damage":0},"heavy":{"fired":18,"hits":2,"misses":16,"pending":0,"damage":24.0}},"hp":223.7,"alive":true,"death_tick":null,"kills":0,"survival_ticks":2680,"gun_damage":24.0,"torpedo_damage":0,"bomb_damage":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"in_circle_s":0.0,"first_entry_s":null,"peak_airborne":0,"unique_squadrons_launched":0,"incoming_hp":{},"ship_torps_fired":0,"ship_torps_hit":0}}
+  ]
+}

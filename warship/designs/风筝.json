@@ -1,0 +1,17 @@
+{
+  "name": "风筝",
+  "hull": "cve",
+  "modules": [
+    "hangar_bomber",
+    "hangar_bomber",
+    "hangar_bomber",
+    "hangar_bomber",
+    "hangar_bomber"
+  ],
+  "power": 10,
+  "integration": 0,
+  "radar": 0,
+  "control": 0,
+  "compartments": 0,
+  "armor": 0
+}

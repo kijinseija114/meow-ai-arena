@@ -46,7 +46,9 @@
       [s.vx,s.vy,s.heading,s.hp,s.max_hp].every(finite) && s.max_hp>0;
     const group=g=>xy(g) && seat(g.owner) && Number.isInteger(g.id) && Object.hasOwn(airName,g.kind) &&
       [g.z,g.vx,g.vy,g.heading,g.hp].every(finite) && Number.isInteger(g.count) && g.count>=0 && g.count<=6;
-    const validEvent=e=>e && typeof e.type==="string" && (e.type!=="plane_down" ||
+    const validEvent=e=>e && typeof e.type==="string" && (e.type!=="collision" ||
+      xy(e) && seat(e.owner) && seat(e.target) && e.owner!==e.target &&
+      finite(e.closing_speed) && e.closing_speed>=0 && finite(e.damage) && e.damage>=0) && (e.type!=="plane_down" ||
       xy(e) && finite(e.z) && seat(e.owner) && Number.isInteger(e.id) && Object.hasOwn(airName,e.kind) &&
       Number.isInteger(e.count) && e.count>0 && e.count<=6);
     const designsOK=r.rules_version<5 || !r.rules_version || (seats(r.designs) && r.designs.every((q,i)=>
@@ -84,14 +86,18 @@
   function visibleEvent(event, frame, view) {
     if (view<0) return true;
     if (replay.rules_version>=4) {
-      // A destroyed group leaves plane_visibility on the damage tick. A friendly
-      // hit confirms its target. Other spectators need their own sensors at the impact.
+      // Destroyed groups leave the post-damage roster. Test the impact against
+      // the same sensors as the referee, including on their final tick.
+      const airSight=replay.air_sight;
       const observedWing=(owner,id,x,y)=>wingSeen(frame,view,owner,id) ||
-        frame.events.some(e=>(e.type==="aa_tracer" || e.type==="aa_flak") &&
+        !airSight && frame.events.some(e=>(e.type==="aa_tracer" || e.type==="aa_flak") &&
           friendly(view,e.owner) && e.target===owner && e.target_group===id) ||
-        frame.ships.some(s=>friendly(view,s.seat) && s.hp>0 && Math.hypot(x-s.x,y-s.y)<=15000) ||
-        frame.aircraft.some(g=>friendly(view,g.owner) && Math.hypot(x-g.x,y-g.y)<=8000);
-      if (event.type==="score" || event.type==="sink") return true;
+        frame.ships.some(s=>friendly(view,s.seat) && s.hp>0 && Math.hypot(x-s.x,y-s.y)<=(airSight?.from_ship ?? 15000)) ||
+        frame.aircraft.some(g=>friendly(view,g.owner) && Math.hypot(x-g.x,y-g.y)<=(airSight?.from_plane ?? 8000));
+      if (event.type==="score" || event.type==="capture" || event.type==="sink") return true;
+      if (event.type==="collision") return seen(frame,view,event.target);
+      if (airSight && (event.type==="launch" || event.type==="land"))
+        return seen(frame,view,event.owner) && observedWing(event.owner,event.id,event.x,event.y);
       if (event.type==="aa_tracer" || event.type==="aa_flak") {
         const source=event.group>=0?wingSeen(frame,view,event.owner,event.group):seen(frame,view,event.owner);
         return source && observedWing(event.target,event.target_group,event.target_x,event.target_y);
@@ -152,7 +158,7 @@
     }
     return trail;
   }
-  function describe(e) {
+  function describe(e,frame,view=-1) {
     const owner=seatName(e.owner),target=seatName(e.target);
     const group=owner+" 席"+(airName[e.kind] || "机组");
     switch (e.type) {
@@ -164,8 +170,19 @@
       case "fire": return e.group!==undefined?owner+" 席机组投下"+(e.ammo==="TORP"?"鱼雷":"炸弹"):
         owner+" 席发射"+(ammoName[e.ammo] || "弹药");
       case "hit": return target+" 席被"+(ammoName[e.ammo] || "弹药")+"命中 · −"+e.damage;
-      case "sink": return e.owner>=0?owner+" 击沉 "+target:target+" 席沉没";
+      case "collision": {
+        const sourceVisible=seen(frame,view,e.owner);
+        const impact=sourceVisible?"与"+owner+"席相撞 · 接近速度 "+Math.round(e.closing_speed)+" m/s":"发生碰撞";
+        return target+"席"+impact+" · 撞伤 "+Number(e.damage.toFixed(2))+" HP（标称）";
+      }
+      case "sink":
+        if (e.cause==="collision") {
+          if (!seen(frame,view,e.target)) return target+" 席沉没";
+          return e.owner>=0 && seen(frame,view,e.owner)?owner+" 席碰撞击沉 "+target:target+" 席因碰撞沉没";
+        }
+        return e.owner>=0?owner+" 击沉 "+target:target+" 席沉没";
       case "score": return teamName(e.team)+" · "+pointName(e.point)+" 点 +"+e.points;
+      case "capture": return teamName(e.team)+"夺取 "+pointName(e.point)+" 点";
       case "storm": return target+" 席在安全海域外受损";
       default:return "";
     }
@@ -216,7 +233,16 @@
       });
       for (const p of frame.points) {
         const el=document.createElement("span");
-        el.textContent=pointName(p.id)+" 点 · "+(p.contested?"争夺中":p.owner<0?"中立":teamName(p.owner)); spans.push(el);
+        let status=p.owner<0?"中立":teamName(p.owner)+"持有";
+        if (p.capture_required) {
+          if (p.capturing_team>=0) {
+            const seconds=Math.floor(p.capture_ticks*10/replay.hz)/10;
+            status+=" · "+teamName(p.capturing_team)+"夺点 "+seconds+"/"+(p.capture_required/replay.hz)+" 秒";
+          }
+          if (p.contested) status+=" · 争夺中";
+          if (p.score_blocked) status+=" · 停止得分";
+        } else if (p.contested) status="争夺中";
+        el.textContent=pointName(p.id)+" 点 · "+status; spans.push(el);
       }
       box.replaceChildren(...spans);
     } else {
@@ -270,7 +296,7 @@
       const {event,index}=reports[i], at=replay.frames[index];
       if (at.tick>f.tick || !visibleEvent(event,at,view)) continue;
       const li=document.createElement("li"), t=document.createElement("time"); t.textContent=stamp(at.tick);
-      li.append(t,document.createTextNode(describe(event))); list.append(li);
+      li.append(t,document.createTextNode(describe(event,at,view))); list.append(li);
     }
     if (!list.children.length) {
       const li=document.createElement("li"); li.textContent="等待首次交战"; list.append(li);
@@ -352,19 +378,22 @@
     $("prev").disabled=index===0 && time===0;
     $("next").disabled=index===replay.frames.length-1;
     const range=view>=0 && Number.isFinite(replay.detection?.[view])?replay.detection[view]:0;
+    const trackedEnemy=focus?.seat!==undefined && !friendly(view,focus.seat);
+    const sightLabel=trackedEnemy?"对"+seatName(focus.seat)+"席的水面探测范围":"对在场敌舰的最大水面探测范围";
     $("scene-label").textContent=$("perspective").selectedOptions[0].textContent+
-      (replay.mode==="team" && view>=0?" · 共享侦察":range?" · 探测 "+Number((range/1000).toFixed(2))+" km":"");
+      (view>=0 && replay.air_sight?" · "+sightLabel:
+       replay.mode==="team" && view>=0?" · 共享侦察":range?" · 探测 "+Number((range/1000).toFixed(2))+" km":"");
     $("origin-key").hidden=!replay.mode;
     $("origin-key").textContent=view<0?"弹芯随阵营着色":"弹芯 · 青友 / 橙敌";
   }
-  function load(r, camera=-1) {
+  function load(r, camera=-1, view=null) {
     if (!validReplay(r)) throw new Error("文件格式不匹配。请选择 match.py 生成的 Warship JSON 回放。");
     setPlay(false); replay=r; time=0; lastPanel=""; scene.key="";
     reports=[]; const storm=replay.kinds.map(()=>-Infinity);
     r.frames.forEach((f,index)=>{
       const seen=new Set();
       for (const event of f.events) {
-        if (!describe(event)) continue;
+        if (!describe(event,f)) continue;
         if (event.type==="storm") {
           if (f.tick-storm[event.target]<r.hz*3) continue;
           storm[event.target]=f.tick;
@@ -386,7 +415,9 @@
         :" · 每舰预算 "+budget;
     }
     $("feedback").hidden=true; makeFleet(); controls();
-    $("perspective").value="-1"; $("camera").value=String(camera); $("zoom").value="2.4";
+    const defaultView=r.air_sight?0:-1;
+    $("perspective").value=String(Number.isInteger(view) && view>=-1 && view<r.kinds.length?view:defaultView);
+    $("camera").value=String(camera); $("zoom").value="2.4";
     render(); setPlay(false);
   }
   function message(s) { $("feedback").textContent=s; $("feedback").hidden=false; }
@@ -416,13 +447,13 @@
     const current=findFrame(time), index=dir>0?current+1:time>replay.frames[current].tick?current:current-1;
     time=replay.frames[Math.max(0,Math.min(index,replay.frames.length-1))].tick; setPlay(false); render();
   }
-  async function example(name="fleet", start=0) {
+  async function example(name="fleet", start=0, view=null) {
     const request=++loadId;
     if (!window.WARSHIP_EXAMPLES) { message("请打开 match.py 生成的 JSON 回放。"); return; }
     try {
       const sample=await window.WARSHIP_EXAMPLES(name);
       if (request!==loadId) return;
-      load(sample,sample.rules_version>=2 && !sample.mode?0:-1);
+      load(sample,sample.rules_version>=2 && !sample.mode?0:-1,view);
       if (start>0) {
         time=Math.min(start,sample.frames.at(-1).tick);
         render();
@@ -453,7 +484,8 @@
   document.addEventListener("visibilitychange",()=>{ if (document.hidden) setPlay(false); });
   function openLinkedExample() {
     const initial=new URLSearchParams(location.hash.slice(1));
-    example(initial.has("domination")?"domination":"fleet",Number(initial.get("tick")));
+    example(initial.has("domination")?"domination":"fleet",Number(initial.get("tick")),
+      initial.has("view")?Number(initial.get("view")):null);
   }
   window.addEventListener("hashchange",openLinkedExample);
   controls(); openLinkedExample();

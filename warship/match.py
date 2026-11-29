@@ -7,26 +7,35 @@ import os
 from pathlib import Path
 import queue
 import secrets
+import stat
 import subprocess
 import tempfile
 import threading
 import time
 
 if __package__:
-    from .build import KIT, compile_cpp
-    from .protocol import air_observation, fleet_intro, fleet_observation, intro, observation, read_action
+    from .build import KIT, SUFFIX, TRAINERS, compile_cpp
+    from .protocol import air_observation, fleet_intro, fleet_observation, intro, observation, point_observation, read_action
     from .simulation import Game, HULLS, HULLS_V6, MAPS
 else:
-    from build import KIT, compile_cpp
-    from protocol import air_observation, fleet_intro, fleet_observation, intro, observation, read_action
+    from build import KIT, SUFFIX, TRAINERS, compile_cpp
+    from protocol import air_observation, fleet_intro, fleet_observation, intro, observation, point_observation, read_action
     from simulation import Game, HULLS, HULLS_V6, MAPS
-BUILTINS = {name: KIT / f"{name}.cpp" for name in ("template", "sparring", "baseline", "weak", "strong")}
 ORDINARY_INPUT_BYTES = 128 * 1024
 LARGE_INPUT_BYTES_PER_SECOND = 256 * 1024
 
 
 def resolve_player(spec):
-    path = BUILTINS.get(spec, Path(spec)).resolve()
+    trainer_dir = KIT / "bots"
+    if spec in TRAINERS and trainer_dir.is_dir():
+        path = trainer_dir / f"{spec}{SUFFIX}"
+        if not path.is_file():
+            raise ValueError(f"Packaged trainer not found for this platform: {path}")
+        # Standard-library ZIP extraction may discard POSIX execute permissions.
+        if os.name == "posix" and not os.access(path, os.X_OK):
+            path.chmod(path.stat().st_mode | stat.S_IXUSR)
+        return spec, path
+    path = KIT / f"{spec}.cpp" if spec in ("template", *TRAINERS) else Path(spec).resolve()
     if not path.is_file():
         raise ValueError(f"Player not found: {spec}")
     binary = compile_cpp(path) if path.suffix.lower() in (".cc", ".cpp", ".cxx") else path
@@ -36,12 +45,18 @@ def resolve_player(spec):
 class Player:
     """Each seat uses an independent pipe worker, including writes in the turn budget."""
 
-    def __init__(self, exe, cwd):
+    def __init__(self, exe, cwd, offer_points=False):
+        env = os.environ.copy()
+        if offer_points:
+            env["WARSHIP_POINT_PROGRESS"] = "1"
+        else:
+            env.pop("WARSHIP_POINT_PROGRESS", None)
         self.process = subprocess.Popen([str(exe)], cwd=cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                        stderr=subprocess.DEVNULL)
+                                        stderr=subprocess.DEVNULL, env=env)
         self.requests = queue.Queue(maxsize=1)
         self.responses = queue.Queue(maxsize=1)
-        self.uses_air = False
+        self.extension_marker = b"POINTS/1" if offer_points else b"AIR/3"
+        self.uses_extension = False
         self.closed = False
         self.worker = threading.Thread(target=self.exchange, daemon=True)
         self.worker.start()
@@ -53,15 +68,14 @@ class Player:
             if packet is None:
                 return
             try:
-                surface, air = packet
-                self.process.stdin.write(surface + air if self.uses_air else surface)
+                surface, extension = packet
+                self.process.stdin.write(surface + extension if self.uses_extension else surface)
                 self.process.stdin.flush()
                 line = self.process.stdout.readline(513)
-                # A pre-v3 executable answers the surface packet directly.
-                # Negotiate at startup so both SDKs see exactly their own fields.
-                if first and line.rstrip(b"\r\n") == b"AIR/3":
-                    self.uses_air = True
-                    self.process.stdin.write(air)
+                # Older executables answer the base packet directly.
+                if first and extension and line.rstrip(b"\r\n") == self.extension_marker:
+                    self.uses_extension = True
+                    self.process.stdin.write(extension)
                     self.process.stdin.flush()
                     line = self.process.stdout.readline(513)
                 first = False
@@ -159,6 +173,7 @@ def run_game(game, specs, replay, step_ms, speed, on_tick, replay_every):
     players = [resolve_player(spec) for spec in specs]
     meta = game.metadata()
     fleet = meta["rules_version"] >= 4
+    offer_points = meta.get("capture_required", 0) > 0
     header = dict(version=1, players=[name for name, _ in players], **meta)
     faults = {}
     with ExitStack() as stack:
@@ -167,7 +182,7 @@ def run_game(game, specs, replay, step_ms, speed, on_tick, replay_every):
         for seat, (_, exe) in enumerate(players):
             cwd = stack.enter_context(tempfile.TemporaryDirectory(prefix="warship-"))
             try:
-                bot = Player(exe, cwd)
+                bot = Player(exe, cwd, offer_points=offer_points)
             except OSError as exc:
                 faults[seat] = str(exc)
                 continue
@@ -187,12 +202,13 @@ def run_game(game, specs, replay, step_ms, speed, on_tick, replay_every):
                     packet = fleet_observation(obs)
                     if game.tick == 0:
                         packet = fleet_intro(meta, i, HULLS) + packet
-                    packets[i] = (packet, b"")
+                    points = point_observation(obs) if offer_points and (game.tick == 0 or bot.uses_extension) else b""
+                    packets[i] = (packet, points)
                 else:
                     surface = observation(obs)
                     if game.tick == 0:
                         surface = intro(meta, i) + surface
-                    air = air_observation(obs) if game.tick == 0 or bot.uses_air else b""
+                    air = air_observation(obs) if game.tick == 0 or bot.uses_extension else b""
                     packets[i] = (surface, air)
             allowance = max(3.0 if game.tick == 0 else 0.0, step_ms / 1000)
             deadline = time.monotonic() + allowance
@@ -200,12 +216,11 @@ def run_game(game, specs, replay, step_ms, speed, on_tick, replay_every):
                 bots[i].requests.put(packet)
             actions = [{} for _ in players]
             failed = {}
-            for i, (surface, _) in packets.items():
+            for i, (surface, extension) in packets.items():
                 seat_deadline = deadline
                 if meta["rules_version"] >= 5:
-                    # V5 fleet packets contain one line for this tick, plus the intro at startup.
-                    # Its clock includes delivery through the pipe and parsing by the C++ SDK.
-                    seat_deadline += max(0, len(surface) - ORDINARY_INPUT_BYTES) / LARGE_INPUT_BYTES_PER_SECOND
+                    size = len(surface) + (len(extension) if bots[i].uses_extension else 0)
+                    seat_deadline += max(0, size - ORDINARY_INPUT_BYTES) / LARGE_INPUT_BYTES_PER_SECOND
                 try:
                     actions[i] = bots[i].action(game.tick, seat_deadline)
                 except ValueError as exc:
@@ -288,6 +303,38 @@ def read_blueprints(path, hulls=HULLS_V6):
     return designs, budget
 
 
+def check_player(args):
+    kinds = list(HULLS_V6 if args.rules == 6 else HULLS)
+    teams = [list(HULLS)]
+    if args.rules == 6:
+        teams.append(["cl", "bc", "dd", "ca", "cve"])
+    fixtures = [("team", "strait", roster * 2, list(range(5))) for roster in teams]
+    fixtures.append(("ffa", "atoll", [h for h in kinds for _ in range(2)],
+                     list(range(0, 2 * len(kinds), 2))))
+    report = dict(player=args.player, opponent=args.opponent, rules_version=args.rules,
+                  step_ms=args.step_ms, games=[], ok=True)
+    for mode, chart, hulls, player_seats in fixtures:
+        specs = [args.player if seat in player_seats else args.opponent for seat in range(len(hulls))]
+        try:
+            header, result = fleet_match(mode, specs, hulls, chart, step_ms=args.step_ms, seed=args.seed,
+                                        rules_version=args.rules)
+        except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
+            if not args.json:
+                raise
+            report.update(ok=False, error=str(exc))
+            break
+        faults = result.get("faults", {})
+        report["games"].append(dict(result, map=chart, seed=header["seed"], kinds=hulls,
+                                    player_seats=player_seats, faults=faults))
+        if faults:
+            report["ok"] = False
+        if not args.json:
+            summary(header, result)
+    if args.json:
+        print(json.dumps(report, allow_nan=False))
+    return int(not report["ok"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="command", required=True)
@@ -312,6 +359,7 @@ def main():
     check = subs.add_parser("check", help="test a controller on every preset in capture and deathmatch")
     check.add_argument("player", nargs="?", default="baseline")
     check.add_argument("--opponent", default="weak")
+    check.add_argument("--json", action="store_true", help="print one JSON report with results and faults by seat")
     for command in (ffa, team, check):
         command.add_argument("--rules", type=int, choices=(4, 5, 6), default=6, help="fleet rules edition (default: 6)")
     for command in (ffa, team):
@@ -382,19 +430,7 @@ def main():
             if path:
                 print(f"Replay: {path.resolve()}")
             return int(bool(result.get("faults")))
-        failed = False
-        kinds = list(HULLS_V6 if args.rules == 6 else HULLS)
-        teams = [list(HULLS)]
-        if args.rules == 6:
-            teams.append(["cl","bc","dd","ca","cve"])
-        fixtures = [("team", "strait", [args.player]*5 + [args.opponent]*5, roster*2) for roster in teams]
-        fixtures.append(("ffa", "atoll", [args.player, args.opponent]*len(kinds), [h for h in kinds for _ in range(2)]))
-        for mode, chart, specs, hulls in fixtures:
-            header, result = fleet_match(mode, specs, hulls, chart, step_ms=args.step_ms, seed=args.seed,
-                                        designs=[None]*len(hulls) if args.rules >= 5 else None, rules_version=args.rules)
-            summary(header, result)
-            failed |= bool(result.get("faults"))
-        return int(failed)
+        return check_player(args)
     except (ValueError, OSError, subprocess.TimeoutExpired) as exc:
         parser.exit(1, f"{exc}\n")
 

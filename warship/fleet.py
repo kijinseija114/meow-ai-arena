@@ -1,17 +1,17 @@
 """Team capture and free-for-all referees for editions four through six."""
-from collections import defaultdict, deque
+from collections import Counter, defaultdict, deque
 from dataclasses import asdict
 from itertools import combinations
 import math
 from random import Random
 
 if __package__:
-    from .aviation import Aviation
+    from .aviation import V6_VISION_DIVISOR, Aviation
     from .design import default_budgets, preset_design, quote
     from .simulation import HULLS, HULLS_V6, HZ, MAPS, Island, Ship, Spawn, segment_hits_circle
     from .weapons import Arsenal
 else:
-    from aviation import Aviation
+    from aviation import V6_VISION_DIVISOR, Aviation
     from design import default_budgets, preset_design, quote
     from simulation import HULLS, HULLS_V6, HZ, MAPS, Island, Ship, Spawn, segment_hits_circle
     from weapons import Arsenal
@@ -19,18 +19,37 @@ else:
 
 TARGET_SCORE = 1000
 POINT_AWARD = 10
+CAPTURE_TICKS = 20*HZ
 STALEMATE_TICKS = 300*HZ
 MAX_BUDGET = (1 << 63) - 1  # Player protocol reads credits as a signed 64-bit integer.
 # Each team can score at most 99 ten-point awards before reaching the goal.
 TEAM_MAX_TICKS = (2*((TARGET_SCORE-1)//POINT_AWARD) + 1) * STALEMATE_TICKS
 TEAM_SIZE = 5
 V6_HIT_SCALE = 1.0
+COLLISION_MAX_FRACTION = 0.20
+COLLISION_SPEED_AT_MAX = 2000  # arena metres per second along the contact normal
+COLLISION_RELEASE_GAP = 2  # ignore jitter on the integer-metre grid
 DEPLOYMENT = (
     dict(team=0, x0=2_000, y0=2_000, x1=14_000, y1=14_000),
     dict(team=1, x0=46_000, y0=46_000, x1=58_000, y1=58_000),
 )
 OBJECTIVES = tuple(dict(id=i, x=x, y=60_000-x, radius=3_000)
                    for i, x in enumerate((15_000, 30_000, 45_000)))
+
+
+def closing_speed(a, b, x, y, dx, dy):
+    """Project the pre-stop velocities onto the hull normal at first swept contact."""
+    radius = a.radius + b.radius
+    outside = x*x + y*y - radius*radius
+    travel2 = dx*dx + dy*dy
+    if outside > 0 and travel2:
+        toward = -(x*dx + y*dy)
+        # Smaller root of |(x,y) + t*(dx,dy)|² = radius².
+        t = (toward - math.sqrt(max(0, toward*toward - travel2*outside))) / travel2
+        x += t*dx
+        y += t*dy
+    distance = math.hypot(x, y)
+    return max(0.0, -((a.vx-b.vx)*x + (a.vy-b.vy)*y) / distance) if distance else 0.0
 
 
 def team_islands(chart):
@@ -198,7 +217,8 @@ class FleetGame:
         self.ships = [Ship(i, k, self.spawns[i], hulls[i]) for i, k in enumerate(self.kinds)]
         self.arsenal = Arsenal(self.kinds, seed=seed, teams=self.teams, map_size=self.size, loadouts=loadouts,
                                hit_scale=self.hit_scale)
-        self.aviation = Aviation(self.kinds, teams=self.teams, map_size=self.size, hangars=hangars)
+        self.aviation = Aviation(self.kinds, teams=self.teams, map_size=self.size, hangars=hangars,
+                                 vision_divisor=V6_VISION_DIVISOR if rules_version == 6 else 1)
         self.orders = [deque([{}]*s.hull.delay) for s in self.ships]
         self.helm_targets = [[0, 0] for _ in self.ships]
         self.detection = [[round(a.hull.search*b.hull.signature) for b in self.ships] for a in self.ships]
@@ -206,11 +226,15 @@ class FleetGame:
         self.last_seen = [[-1]*self.n for _ in self.ships]
         self.visible = [[False]*self.n for _ in self.ships]
         self.points = [dict(p, owner=-1, contested=False) for p in OBJECTIVES] if mode == "team" else []
+        if rules_version == 6:
+            for p in self.points:
+                p.update(capturing_team=-1, capture_ticks=0, capture_required=CAPTURE_TICKS, score_blocked=False)
         self.domination_points = len(self.points) if self.quotes is not None else 0
         self.team_scores = [0, 0]
         self.last_score_tick = 0
         self.kills = [0]*self.n
         self.died_at = [None]*self.n
+        self.active_collisions = set()
         self.forfeited = set()
         rng = Random(seed)
         # A seeded seat permutation breaks exactly equal kill contributions / individual standings.
@@ -245,10 +269,21 @@ class FleetGame:
                 metadata["budget_decimal"] = str(self.budget)
         if self.rules_version == 6:
             metadata["hit_scale"] = self.hit_scale
+            metadata["capture_required"] = CAPTURE_TICKS if self.mode == "team" else 0
+            metadata["air_sight"] = dict(from_ship=self.aviation.ship_air_range, from_plane=self.aviation.plane_air_range)
+            metadata["collision_damage"] = dict(max_hp_fraction=COLLISION_MAX_FRACTION,
+                                                speed_at_max=COLLISION_SPEED_AT_MAX,
+                                                release_gap=COLLISION_RELEASE_GAP)
         return metadata
 
+    def ship_snapshot(self, seat):
+        snapshot = dict(self.ships[seat].snapshot(), team=self.teams[seat])
+        if self.rules_version == 6:
+            snapshot["displacement"] = self.quotes[seat].mass
+        return snapshot
+
     def snapshots(self):
-        return [dict(ship.snapshot(), team=self.teams[i]) for i, ship in enumerate(self.ships)]
+        return [self.ship_snapshot(i) for i in range(self.n)]
 
     def update_contacts(self):
         snapshots = self.snapshots()
@@ -298,7 +333,7 @@ class FleetGame:
     def observe(self, seat):
         if not 0 <= seat < self.n:
             raise ValueError("invalid seat")
-        return dict(self.public_state(), self=dict(self.ships[seat].snapshot(), team=self.teams[seat]),
+        return dict(self.public_state(), self=self.ship_snapshot(seat),
                     helm_target=self.helm_targets[seat].copy(),
                     contacts=[c.copy() if c else None for c in self.contacts[seat]],
                     visible=self.visible[seat].copy(), last_seen=self.last_seen[seat].copy(),
@@ -319,6 +354,31 @@ class FleetGame:
                     hangars=[self.aviation.hangar(i) for i in range(self.n)],
                     launch_cd=[self.aviation.launch_cd(i, self.tick) for i in range(self.n)])
 
+    def hulls_block(self, a, b):
+        x, y = a.prev_x-b.prev_x, a.prev_y-b.prev_y
+        end_x, end_y = a.x-b.x, a.y-b.y
+        if not segment_hits_circle(x, y, end_x, end_y, 0, 0, a.radius+b.radius):
+            return False
+        if self.rules_version < 6:
+            return True
+        dx, dy = end_x-x, end_y-y
+        # A sweep that starts on a hull intersects at t=0 even when the two
+        # ships are co-moving or separating. Only inward motion is blocked.
+        if x*dx+y*dy >= 0:
+            return False
+        pair = (a.seat, b.seat)
+        if pair not in self.active_collisions:
+            speed = closing_speed(a, b, x, y, dx, dy)
+            if speed > 0:
+                self.active_collisions.add(pair)
+                fraction = COLLISION_MAX_FRACTION * min(1, speed/COLLISION_SPEED_AT_MAX)
+                for source, victim in ((a, b), (b, a)):
+                    self.events.append(dict(type="collision", owner=source.seat, target=victim.seat,
+                                            closing_speed=round(speed, 6),
+                                            damage=round(victim.max_hp*fraction, 6),
+                                            x=victim.prev_x, y=victim.prev_y))
+        return True
+
     def move_ships(self, applied, live):
         for i in live:
             cmd = applied[i]
@@ -331,9 +391,7 @@ class FleetGame:
         while True:
             blocked = set()
             for i, j in combinations(live, 2):
-                a, b = self.ships[i], self.ships[j]
-                if segment_hits_circle(a.prev_x-b.prev_x, a.prev_y-b.prev_y, a.x-b.x, a.y-b.y,
-                                       0, 0, a.radius+b.radius):
+                if self.hulls_block(self.ships[i], self.ships[j]):
                     blocked.update((i, j))
             blocked -= stopped
             if not blocked:
@@ -341,14 +399,44 @@ class FleetGame:
             for i in blocked:
                 self.ships[i].stop_at_previous_position()
             stopped.update(blocked)
+        # Rollback often leaves a visible gap for a whole tick. Only accepted
+        # outward motion can release the latch; pushing into the same hull cannot.
+        for i, j in tuple(self.active_collisions):
+            a, b = self.ships[i], self.ships[j]
+            gap2 = (a.x-b.x)**2 + (a.y-b.y)**2
+            if (a.hp <= 0 or b.hp <= 0 or
+                    gap2 > (a.radius+b.radius+COLLISION_RELEASE_GAP)**2 and
+                    gap2 > (a.prev_x-b.prev_x)**2 + (a.prev_y-b.prev_y)**2):
+                self.active_collisions.remove((i, j))
+
+    def advance_capture(self, p, sole_team, advance):
+        if p["contested"]:
+            return
+        if sole_team < 0 or sole_team == p["owner"]:
+            p.update(capturing_team=-1, capture_ticks=0)
+            return
+        if p["capturing_team"] != sole_team:
+            p.update(capturing_team=sole_team, capture_ticks=0)
+        # Forfeits refresh occupancy without advancing simulation time.
+        if advance:
+            p["capture_ticks"] += 1
+            if p["capture_ticks"] == p["capture_required"]:
+                p.update(owner=sole_team, capturing_team=-1, capture_ticks=0)
+                self.events.append(dict(type="capture", team=sole_team, point=p["id"], x=p["x"], y=p["y"]))
 
     def score_points(self, award=True):
         for p in self.points:
             occupants = {self.teams[i] for i, s in enumerate(self.ships)
                          if s.hp > 0 and (s.x-p["x"])**2 + (s.y-p["y"])**2 <= p["radius"]**2}
-            owner = next(iter(occupants)) if len(occupants) == 1 else -1
-            p.update(owner=owner, contested=len(occupants) > 1)
-            if award and self.tick % HZ == 0 and owner >= 0:
+            p["contested"] = len(occupants) > 1
+            sole_team = next(iter(occupants)) if len(occupants) == 1 else -1
+            if self.rules_version == 6:
+                self.advance_capture(p, sole_team, award)
+                p["score_blocked"] = p["owner"] >= 0 and any(t != p["owner"] for t in occupants)
+            else:
+                p["owner"] = sole_team
+            owner = p["owner"]
+            if award and self.tick % HZ == 0 and owner >= 0 and not p.get("score_blocked", False):
                 self.team_scores[owner] += POINT_AWARD
                 self.last_score_tick = self.tick
                 self.events.append(dict(type="score", team=owner, point=p["id"], points=POINT_AWARD,
@@ -374,12 +462,19 @@ class FleetGame:
         self.tick += 1
         self.events.extend(self.aviation.advance(self.tick, self.ships))
         self.events.extend(self.arsenal.advance(self.tick, self.ships, self.islands))
-        damage = defaultdict(lambda: defaultdict(float))
+        damage = defaultdict(lambda: defaultdict(Counter))
         for event in self.events:
-            if event["type"] == "hit" and event["damage"] > 0:
-                damage[event["target"]][event["owner"]] += event["damage"]
+            kind = event["type"]
+            if kind in ("hit", "collision") and event["damage"] > 0:
+                damage[event["target"]][event["owner"]][kind] += event["damage"]
         for i in live:
             ship = self.ships[i]
+            sources = damage.get(i, {})
+            # All projectiles on this tick saw the same live hulls, including
+            # those taking lethal collision damage. Clamp their combined loss.
+            collision_loss = sum(hits["collision"] for hits in sources.values())
+            if collision_loss:
+                ship.hp = max(0, round(ship.hp-collision_loss, 6))
             hit_sank = ship.hp <= 0
             lo, hi = self.zone, self.size-self.zone
             if ship.hp > 0 and not (lo <= ship.x <= hi and lo <= ship.y <= hi):
@@ -388,9 +483,13 @@ class FleetGame:
                 self.events.append(dict(type="storm", target=i, damage=round(loss, 6), x=ship.x, y=ship.y))
             ship.hp = max(0, round(ship.hp, 6))
             if not ship.hp:
-                sources = damage[i]
-                killer = max(sources, key=lambda k: (round(sources[k], 6), self.lots[k])) if sources and hit_sank else -1
-                self.sink(i, killer, "weapon" if hit_sank else "storm")
+                killer, cause = -1, "storm"
+                if hit_sank and sources:
+                    source = max(sources, key=lambda k: (round(sum(sources[k].values()), 6), self.lots[k]))
+                    cause = "collision" if sources[source]["collision"] > sources[source]["hit"] else "weapon"
+                    if self.teams[source] != self.teams[i]:
+                        killer = source
+                self.sink(i, killer, cause)
         self.events.extend(self.aviation.remove_sunk(self.ships))
         self.score_points()
         self.update_contacts()
@@ -433,7 +532,7 @@ class FleetGame:
             reason = "team_forfeit"
         elif self.mode == "team" and len(teams_left) == 1:
             reason = "elimination"
-        elif point_owner >= 0 and all(p["owner"] == point_owner and not p["contested"] for p in self.points):
+        elif point_owner >= 0 and all(p["owner"] == point_owner for p in self.points):
             reason = "domination"
         elif self.mode == "team" and max(self.team_scores) >= TARGET_SCORE:
             reason = "capture"

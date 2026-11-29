@@ -22,6 +22,23 @@ else:
 
 
 class FleetProtocolTests(unittest.TestCase):
+    def test_v6_rejects_legacy_air_handshake_as_first_action(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp, "legacy_marker.cpp")
+            source.write_text(r'''
+#include <iostream>
+#include <string>
+int main() {
+    std::string line;
+    std::getline(std::cin, line);  // match intro
+    std::getline(std::cin, line);  // tick zero
+    std::cout << "AIR/3\n0 0 0 -1 HE 0 0\n" << std::flush;
+}
+''', encoding="utf-8")
+            _, result = fleet_match("ffa", [source, "template"], ["dd", "ca"], rules_version=6, seed=7)
+        self.assertEqual(result["faults"], {0: "invalid action at tick 0"})
+        self.assertEqual((result["tick"], result["winner"]), (0, 1))
+
     def test_input_grace_is_v5_only_and_measured_for_each_seat(self):
         # Padding is valid whitespace to the real SDK. Vary just the packet size
         # between seats, leaving them with identical decoding and decision logic.

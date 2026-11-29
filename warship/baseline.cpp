@@ -31,8 +31,8 @@ bool carrier(const std::string& kind) { return kind == "cve" || kind == "cv"; }
 
 double gun_range(const std::string& kind) {
     if (kind == "dd") return 15000;
-    if (kind == "ca") return 25000;
-    if (kind == "bb") return 30000;
+    if (kind == "cl" || kind == "ca") return 25000;
+    if (kind == "bc" || kind == "bb") return 30000;
     return 0;
 }
 
@@ -49,12 +49,31 @@ struct Bot {
     double cruise = 0, previous_heading = 0;
     std::vector<int> pending_until;
 
+    bool flight_deck(int seat) const {
+        return game.designs.empty() ? carrier(game.kinds[seat]) : game.designs[seat].hangars > 0;
+    }
+
+    double surface_reach(int seat) const {
+        if (game.designs.empty()) return gun_range(game.kinds[seat]);
+        const auto& d = game.designs[seat];
+        // A torpedo-only design must get closer to land hits on a moving ship.
+        return d.gun_range ? d.gun_range : std::min(6000, d.torpedo_range);
+    }
+
+    bool air_only(int seat) const {
+        return flight_deck(seat) && surface_reach(seat) == 0;
+    }
+
     void init(const GameInfo& info) {
         game = info;
         const std::string& kind = game.kinds[game.seat];
         bool medium = kind == "ca" || kind == "cve";
         delay = kind == "dd" ? info.hz/2 : (medium ? info.hz : info.hz*2);
         cruise = kind == "dd" ? 1000 : (medium ? 800 : 640);
+        if (!info.designs.empty()) {
+            delay = info.delay[info.seat];
+            cruise = info.designs[info.seat].cruise;
+        }
         previous_heading = game.spawns[game.seat].heading;
     }
 
@@ -65,15 +84,21 @@ struct Bot {
     Point contest(const Obs& o, double margin) const {
         Point me = position(o.self), enemy = position(o.enemy);
         Point away = unit(me-enemy);
-        double threat = gun_range(o.enemy.kind);
-        double reach = gun_range(o.self.kind);
+        double threat = surface_reach(o.enemy.seat);
+        double reach = surface_reach(o.self.seat);
         double distance = length(me-enemy);
-        bool deck = carrier(o.self.kind);
+        bool deck = air_only(o.self.seat);
         // The scoreboard rewards preserving a late lead; a trailing ship must
         // stay within scoring distance. A carrier can maintain contact by air.
         double lead = o.self.hp/o.self.max_hp - o.enemy.hp/o.enemy.max_hp;
         double urgency = double(o.tick)/game.max_ticks;
         double preferred = deck ? std::max(21000.0, threat+2200) : reach*0.66;
+        if (game.rules_version >= 6 && !deck) {
+            const auto& fit = game.designs[game.seat];
+            // Faster, lightly armored ships have room to maintain a wider gap.
+            double room = std::clamp((fit.cruise-700)/1600 + (2-fit.armor)/16, -.15, .15);
+            preferred = reach*(fit.gun_range ? .66+room : .45);
+        }
         if (!deck && reach > threat) preferred = std::max(preferred, threat+2300);
         preferred += 3800*lead*urgency;
         if (!deck) preferred = std::min(preferred, game.detection[game.seat]*0.82);
@@ -123,7 +148,7 @@ struct Bot {
         double margin = std::min(o.zone + cruise*3.5, game.size*0.5 - 600);
         if (o.visible) {
             return contest(o, margin);
-        } else if (!carrier(o.self.kind) && o.last_seen >= 0 && o.tick-o.last_seen < game.hz*6) {
+        } else if (!air_only(o.self.seat) && o.last_seen >= 0 && o.tick-o.last_seen < game.hz*6) {
             goal = position(o.enemy); // the SDK freezes this position when sight is lost
         } else if (length(me-center) < 3500) {
             // Keep searching if an island divides the two seats' sightlines.
@@ -219,11 +244,13 @@ struct Bot {
             } else {
                 int level = m.kind == "small" ? 0 : (m.kind == "medium" ? 1 : 2);
                 const int he_base[] = {3,5,8}, ap_base[] = {6,12,18};
-                int he = std::max(0, he_base[level]-o.enemy.armor);
+                double he = std::max(0.0, he_base[level]-o.enemy.armor);
                 int power = ap_base[level] - int(range/(0.30*m.range));
-                int ap = power > o.enemy.armor*5 ? level+1 : std::max(0, power-o.enemy.armor);
+                double ap = power > o.enemy.armor*5 ? level+1 : std::max(0.0, power-o.enemy.armor);
                 ammo = ap > he ? "AP" : "HE";
                 value = m.barrels*std::max(he, ap);
+                if (game.rules_version >= 6)
+                    value *= 1.0 + std::min(1.0, 3.0*game.hz/std::max(1,m.reload));
             }
             if (value <= best) continue;
             best = value;
@@ -267,7 +294,7 @@ struct Bot {
             if (group.kind == "fighter") {
                 bool enemy_deck = false;
                 for (int i = 0; i < int(game.kinds.size()); ++i)
-                    if (!game.friendly(i) && carrier(game.kinds[i])) enemy_deck = true;
+                    if (!game.friendly(i) && flight_deck(i)) enemy_deck = true;
                 if (!fighter_up && (deck_threat || enemy_deck)) score += 25;
             } else {
                 bool favor_torpedo = o.visible && o.enemy.max_hp >= 100;

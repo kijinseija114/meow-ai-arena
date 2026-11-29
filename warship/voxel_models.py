@@ -75,8 +75,9 @@ def build(kind, seat):
     navy, ivory, gold = "#2E4559", "#F5EBD7", "#E8B85F"
     steel, light, dark = "#698493", "#ABC2C4", "#354B58"
     hair, shine = {
-        "dd": ("#875941", "#BB8660"), "ca": ("#829CA6", "#C3D5D5"),
-        "bb": ("#544657", "#877282"), "cve": ("#AC7259", "#DDA787"), "cv": ("#515778", "#8C98B3"),
+        "dd": ("#875941", "#BB8660"), "cl": ("#9C7949", "#E1C38A"), "ca": ("#829CA6", "#C3D5D5"),
+        "bc": ("#78435C", "#B78097"), "bb": ("#544657", "#877282"),
+        "cve": ("#AC7259", "#DDA787"), "cv": ("#515778", "#8C98B3"),
     }[kind]
     legs(m, navy, ivory, h=4, shoe_h=2, sole="#795C51")
     body = m.part("body")
@@ -114,13 +115,20 @@ def build(kind, seat):
     if kind != "dd":
         rig.box(-1, 0, 6, 7, 12, 17 if kind == "bb" else 15, light)
         rig.box(-3, 3, 6, 7, 13, 14, dark)
+    if kind == "cl":
+        # Compact boat-shaped pods and a striped short stack.
+        rig.box(-2, 2, 7, 10, 7, 11, accent).box(-2, 2, 7, 10, 10, 11, ivory)
+    if kind == "bc":
+        # Tall paired funnels distinguish the longer rig at fleet-map scale.
+        for x in (-4, 2):
+            rig.box(x, x+2, 6, 9, 7, 14, accent).box(x, x+2, 6, 9, 13, 15, dark)
     for sx in (-1, 1):
         def pod(x0, x1, y0, y1, z0, z1, color):
             lo, hi = (x0, x1) if sx == 1 else (-x1, -x0)
             rig.box(lo, hi, y0, y1, z0, z1, color)
 
-        width = {"dd": 3, "ca": 4, "bb": 5}[kind]
-        bow = {"dd": -4, "ca": -6, "bb": -8}[kind]
+        width = {"dd": 3, "cl": 3, "ca": 4, "bc": 4, "bb": 5}[kind]
+        bow = {"dd": -4, "cl": -5, "ca": -6, "bc": -9, "bb": -8}[kind]
         pod(5, 5 + width, bow + 2, 8, 3, 6, steel)
         pod(6, 5 + width, bow, bow + 2, 4, 6, steel)
         pod(6, 5 + width, bow + 2, 7, 2, 3, accent)
@@ -183,7 +191,7 @@ def browser_mesh(model):
 
 
 if __name__ == "__main__":
-    meshes = {k: [browser_mesh(build(k, s)) for s in (0, 1)] for k in ("dd", "ca", "bb", "cve", "cv")}
+    meshes = {k: [browser_mesh(build(k, s)) for s in (0, 1)] for k in ("dd", "cl", "ca", "bc", "bb", "cve", "cv")}
     for kind in ("fighter", "bomber", "torpedo"):
         meshes["air-" + kind] = [browser_mesh(aircraft(kind, s)) for s in (0, 1)]
     output = json.dumps(meshes, ensure_ascii=False, separators=(",", ":"))

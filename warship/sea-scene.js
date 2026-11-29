@@ -265,21 +265,48 @@
       }
       ctx.restore();
     }
-    ship(ctx,s,ghost,seconds) {
-      const [x,y]=this.point(s.x,s.y);
+    shipUnit() {
       const proportion=this.wingFocus ? .004 : this.overview ? .0031 : this.multiplayer ? .0044 : .0058;
-      const unit=this.scale*Math.min(100000,this.map.size)*proportion;
+      return this.scale*Math.min(100000,this.map.size)*proportion;
+    }
+    statusTop(x, top, width, height) {
+      // Nearby formations can project onto the same pixels. Keep every visible
+      // reading intact and anchored over its own model.
+      const left=x-width/2, right=x+width/2;
+      let y=top;
+      for (const r of this.statusRects) {
+        if (left<r.right+2 && right>r.left-2 && y<r.bottom+2 && y+height>r.top-2)
+          y=r.top-height-2;
+      }
+      this.statusRects.push({left,right,top:y,bottom:y+height});
+      this.statusRects.sort((a,b)=>b.top-a.top);
+      return y;
+    }
+    ship(ctx,s,ghost,seconds) {
+      const [x,y]=this.point(s.x,s.y), unit=this.shipUnit();
       this.ring(ctx,s.x,s.y,unit/this.scale*8,ghost?"#DDEAE685":"#236D752A",0);
       ctx.save();
       if (ghost) ctx.globalAlpha=.43;
       const bob = ghost ? 0 : Math.sin(seconds*1.25+s.seat)*unit*.3;
       model(ctx,s.kind,this.teamOf(s.seat),x,y+bob,unit,s.heading);
       ctx.restore();
-      const label=this.names[s.seat]+(this.overview?"":" · "+s.kind.toUpperCase())+(ghost?" 虚影":"");
+    }
+    shipStatus(ctx,s,ghost) {
+      const [x,y]=this.point(s.x,s.y);
+      const unit=this.shipUnit();
+      const ratio=Math.max(0,Math.min(1,s.hp/s.max_hp));
+      const label=this.names[s.seat]+(this.overview?"":" · "+s.kind.toUpperCase())+
+        (ghost?" 虚影":"  "+Math.round(ratio*100)+"%");
       ctx.save(); ctx.font="600 11px Consolas, sans-serif";
-      const ww=ctx.measureText(label).width+10, top=y-unit*17-17;
+      const ww=ctx.measureText(label).width+10, top=this.statusTop(x,y-unit*17-17,ww,ghost?16:21);
       ctx.fillStyle=ghost?"#5E7375":team[this.teamOf(s.seat)%team.length]; ctx.fillRect(x-ww/2,top,ww,16);
-      ctx.fillStyle="#FFFFFF"; ctx.textAlign="center"; ctx.fillText(label,x,top+12); ctx.restore();
+      ctx.fillStyle="#FFFFFF"; ctx.textAlign="center"; ctx.fillText(label,x,top+12);
+      if (!ghost) {
+        ctx.fillStyle="#253D49"; ctx.fillRect(x-ww/2,top+16,ww,5);
+        ctx.fillStyle=ratio>.5?"#64E5BC":ratio>.25?"#FFCE75":"#FF8374";
+        ctx.fillRect(x-ww/2+1,top+17,(ww-2)*ratio,3);
+      }
+      ctx.restore();
     }
     projectile(ctx,p,seconds) {
       const dir=Math.atan2(p.vy,p.vx), torp=p.ammo==="TORP";
@@ -337,6 +364,21 @@
           this.ring(ctx,pos.x,pos.y,this.planeUnit()*3.5,"#254F603B",0);
           objects.push({...pos,draw:()=>this.plane(ctx,group.kind,group.owner,pos,group.heading,diving ? .63 : 0)});
         }
+      }
+    }
+    wingStatus(ctx,g) {
+      if (!g.count) return;
+      const [x]=this.point(g.x,g.y,g.z*2);
+      let top=Infinity;
+      for (let i=0;i<g.count;i++) {
+        const p=this.planePosition(g,i);
+        top=Math.min(top,this.point(p.x,p.y,p.z)[1]);
+      }
+      const y=Math.round(this.statusTop(x,top-this.planeUnit()*this.scale*8-9,45,8)), left=Math.round(x-22);
+      ctx.fillStyle="#243D48"; ctx.fillRect(left,y,45,8);
+      for (let i=0;i<6;i++) {
+        ctx.fillStyle=i<g.count?"#A6F1CE":"#58727C";
+        ctx.fillRect(left+2+i*7,y+2,6,4);
       }
     }
     airEffect(ctx,{event:e,age,elapsed,heading,remaining},objects) {
@@ -501,6 +543,9 @@
         this.ring(ctx,event.x,event.y,350+age*2100,event.type==="hit"?"#FFDA8E":"#ECFBF5",2);
         ctx.restore();
       }
+      this.statusRects=[];
+      for (const s of contacts) if (s && s.hp>0) this.shipStatus(ctx,s,ghosts[s.seat]);
+      for (const g of aircraft) this.wingStatus(ctx,g);
       this.scaleBar(ctx);
     }
   }

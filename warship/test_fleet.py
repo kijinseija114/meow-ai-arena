@@ -151,6 +151,58 @@ class FleetTests(unittest.TestCase):
         step(game)
         self.assertEqual((game.result["scores"], game.result["winner"]), ([1010, 1000], 0))
 
+    def test_control_requires_all_three_uncontested_points_on_one_tick(self):
+        for team in (0, 1):
+            game = FleetGame("team", ["dd"]*10, designs=[None]*10)
+            self.assertEqual(game.metadata()["domination_points"], 3)
+            for i, point in enumerate(game.points[:2]):
+                ship = game.ships[team*5+i]
+                ship.x, ship.y = point["x"], point["y"]
+            step(game)
+            self.assertIsNone(game.result)
+            self.assertEqual(game.points[2]["owner"], -1)
+            p = game.points[2]
+            ally, opponent = game.ships[team*5+2], game.ships[(1-team)*5]
+            ally.x, ally.y = p["x"], p["y"]
+            opponent.x, opponent.y = p["x"]+p["radius"], p["y"]
+            step(game)
+            self.assertTrue(p["contested"])
+            self.assertIsNone(game.result)
+            opponent.x += 1
+            step(game)
+            self.assertEqual([p["owner"] for p in game.frame()["points"]], [team]*3)
+            self.assertEqual((game.result["reason"], game.result["winner"], game.result["tick"],
+                              game.result["scores"]), ("domination", team, 3, [0, 0]))
+
+    def test_v4_occupying_all_points_only_adds_score(self):
+        game = FleetGame("team", ["dd"]*10)
+        self.assertEqual(game.metadata()["domination_points"], 0)
+        for ship, point in zip(game.ships, game.points):
+            ship.x, ship.y = point["x"], point["y"]
+        step(game, HZ)
+        self.assertIsNone(game.result)
+        self.assertEqual(game.team_scores, [30,0])
+
+    def test_domination_and_threshold_on_same_tick_obey_elimination_priority(self):
+        for wipe in (False, True):
+            game = FleetGame("team", ["dd"]*10, designs=[None]*10)
+            game.team_scores[0] = 970
+            game.tick = HZ - 5
+            for ship, point in zip(game.ships, game.points):
+                ship.x, ship.y = point["x"], point["y"]
+            defender, p = game.ships[5], game.points[2]
+            defender.x, defender.y = p["x"]+1000, p["y"]
+            for seat in (range(5,10) if wipe else (5,)):
+                game.ships[seat].hp = 1
+                bomb(game, 0, seat)
+            step(game, 4)
+            self.assertIsNone(game.result)
+            self.assertTrue(p["contested"])
+            step(game)
+            self.assertEqual([p["owner"] for p in game.points], [0,0,0])
+            self.assertEqual((game.result["reason"], game.result["winner"], game.result["scores"]),
+                             ("elimination" if wipe else "domination", 0, [1000,0]))
+
     def test_wiping_out_opponents_wins_even_when_trailing_in_points(self):
         game = FleetGame("team", ["dd"]*10)
         game.team_scores = [0, 990]

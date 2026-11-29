@@ -11,13 +11,13 @@ struct Strong : Bot {
             if (!c.visible || !c.alive || c.ship.seat < 0 || game.friendly(c.ship.seat)) continue;
             Point target = position(c.ship);
             double distance = length(target-position(o.self));
-            double reach = carrier(o.self.kind) ? 40000 : gun_range(o.self.kind);
+            double reach = air_only(o.self.seat) ? 40000 : surface_reach(o.self.seat);
             double score = -distance*0.25 - std::max(0.0, distance-reach)*2;
             score += 12000*(1-c.ship.hp/c.ship.max_hp);
             // Other allied guns already in range can help finish this contact.
             for (const auto& mate : o.contacts) {
                 if (!mate.alive || mate.ship.seat < 0 || !game.friendly(mate.ship.seat)) continue;
-                if (length(target-position(mate.ship)) < gun_range(mate.ship.kind)) score += 1800;
+                if (length(target-position(mate.ship)) < surface_reach(mate.ship.seat)) score += 1800;
             }
             if (score > best) {
                 best = score;
@@ -39,7 +39,15 @@ struct Strong : Bot {
                 if (seat < 0 || used[seat] || !c.alive || !game.friendly(seat)) continue;
                 for (int j = 0; j < int(o.points.size()); ++j) {
                     const auto& p = o.points[j];
-                    double cost = std::hypot(p.x-c.ship.x, p.y-c.ship.y) + load[j]*42000;
+                    double travel = std::hypot(p.x-c.ship.x, p.y-c.ship.y);
+                    double cost = travel + load[j]*42000;
+                    if (game.rules_version >= 6) {
+                        const auto& fit = game.designs[seat];
+                        cost = travel*800/std::max(1.0,fit.cruise) + load[j]*42000;
+                        // Match contested points to allies with the health and guns to stay there.
+                        if (p.contested && fit.gun_range)
+                            cost -= std::min(9000.0, c.ship.hp*35 + c.ship.armor*450);
+                    }
                     // The reserve goes first to a contested circle or one with a nearby enemy.
                     if (load[j] && p.contested) cost -= 15000;
                     if (load[j]) {

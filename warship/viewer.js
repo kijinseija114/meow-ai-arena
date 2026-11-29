@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
-  const kindName = {dd:"驱逐舰",ca:"巡洋舰",bb:"战列舰",cve:"护航航母",cv:"航空母舰"};
+  const kindName = {dd:"驱逐舰",cl:"轻巡洋舰",ca:"巡洋舰",bc:"战列巡洋舰",bb:"战列舰",cve:"护航航母",cv:"航空母舰"};
   const airName = {fighter:"战斗机",bomber:"轰炸机",torpedo:"鱼雷机"};
   const airState = {move:"巡航",attack:"进场",dive:"俯冲",return:"返航",hold:"待命",pilot:"手动驾驶"};
   const airKey = g => "air-"+g.owner+"-"+g.id;
@@ -9,7 +9,7 @@
   const reasons = {
     sunk:"击沉", time_hp:"限时耐久比", time_center:"限时距中心", time_draw_lots:"限时同分抽签",
     mutual_sink_center:"同时沉没，按距中心裁定", mutual_sink_draw_lots:"同时沉没，同分抽签", forfeit:"程序弃权",
-    capture:"据点积分达到 1000", elimination:"死斗结算", time:"限时结算", all_sunk:"全舰沉没",
+    capture:"据点积分达到 1000", domination:"同时占领全部三个据点", elimination:"死斗结算", time:"限时结算", all_sunk:"全舰沉没",
     all_forfeit:"全体程序弃权",team_forfeit:"整队弃权",
     stalemate:"连续 300 秒无据点得分",
   };
@@ -49,7 +49,10 @@
     const validEvent=e=>e && typeof e.type==="string" && (e.type!=="plane_down" ||
       xy(e) && finite(e.z) && seat(e.owner) && Number.isInteger(e.id) && Object.hasOwn(airName,e.kind) &&
       Number.isInteger(e.count) && e.count>0 && e.count<=6);
-    return r.version===1 && finite(r.hz) && r.hz>0 && r.map && finite(r.map.size) && r.map.size>0 &&
+    const designsOK=r.rules_version<5 || !r.rules_version || (seats(r.designs) && r.designs.every((q,i)=>
+      q && typeof q.name==="string" && q.hull===r.kinds[i] && finite(q.mass) && Number.isInteger(q.price)) &&
+      Number.isInteger(r.budget) && Array.isArray(r.spend) && r.spend.every(Number.isInteger));
+    return designsOK && r.version===1 && finite(r.hz) && r.hz>0 && r.map && finite(r.map.size) && r.map.size>0 &&
       Array.isArray(r.map.islands) && r.map.islands.every(i=>xy(i) && finite(i.radius) && i.radius>0) &&
       Array.isArray(r.players) && (r.players.length===n || r.mode==="team" && r.players.length===2) &&
       r.players.every(name=>typeof name==="string") &&
@@ -191,8 +194,14 @@
       // The template is static. Replay-provided names are assigned using textContent.
       card.innerHTML='<div class="seat-title"><canvas class="portrait" aria-hidden="true"></canvas><div class="identity"><small></small><strong></strong><span class="bot"></span></div></div><div class="seat-health"><span>耐久</span><span class="health"></span></div><div class="hp-track"><div class="hp"></div></div><p class="contact"></p>';
       card.querySelector("small").textContent=seatName(s.seat)+" 席 / "+s.kind.toUpperCase();
-      card.querySelector("strong").textContent=kindName[s.kind];
+      const design=replay.designs?.[s.seat];
+      card.querySelector("strong").textContent=design?design.name:kindName[s.kind];
       card.querySelector(".bot").textContent=captain(s.seat); fleet.append(card);
+      if (design) {
+        const cost=document.createElement("p"); cost.className="contact";
+        cost.textContent=design.price.toLocaleString("zh-CN")+" 金币 · 排水量 "+Number(design.mass.toFixed(1));
+        card.append(cost);
+      }
       const info=document.createElement("p"); info.className="air-status"; info.hidden=true; card.append(info);
       WarshipScene.portrait(card.querySelector("canvas"),s.kind,teamOf(s.seat));
     }
@@ -368,6 +377,14 @@
     $("timeline").max=duration; $("end").textContent=stamp(duration);
     const mode=r.mode==="team"?"5v5 占点 · ":r.mode==="ffa"?"多人死斗 · ":"";
     $("map-title").textContent=mode+r.map.title+" · "+r.map.size/1000+" × "+r.map.size/1000+" km · "+r.hz+" Hz";
+    if (r.rules_version>=5) {
+      const budgetValue=typeof r.budget_decimal==="string" && /^\d{1,19}$/.test(r.budget_decimal)
+        ?BigInt(r.budget_decimal):r.budget;
+      const budget=budgetValue.toLocaleString("zh-CN")+" 金币";
+      $("map-title").textContent+=r.mode==="team"
+        ?" · 每队预算 "+budget+" · 双方实花 "+r.spend.map(n=>n.toLocaleString("zh-CN")).join(" / ")
+        :" · 每舰预算 "+budget;
+    }
     $("feedback").hidden=true; makeFleet(); controls();
     $("perspective").value="-1"; $("camera").value=String(camera); $("zoom").value="2.4";
     render(); setPlay(false);
@@ -399,16 +416,21 @@
     const current=findFrame(time), index=dir>0?current+1:time>replay.frames[current].tick?current:current-1;
     time=replay.frames[Math.max(0,Math.min(index,replay.frames.length-1))].tick; setPlay(false); render();
   }
-  async function example() {
+  async function example(name="fleet", start=0) {
     const request=++loadId;
-    if (!window.WARSHIP_SAMPLE) { message("请打开 match.py 生成的 JSON 回放。"); return; }
+    if (!window.WARSHIP_EXAMPLES) { message("请打开 match.py 生成的 JSON 回放。"); return; }
     try {
-      const sample=await window.WARSHIP_SAMPLE;
-      window.WARSHIP_SAMPLE=sample;
-      if (request===loadId) load(sample,sample.rules_version>=2 && !sample.mode?0:-1);
+      const sample=await window.WARSHIP_EXAMPLES(name);
+      if (request!==loadId) return;
+      load(sample,sample.rules_version>=2 && !sample.mode?0:-1);
+      if (start>0) {
+        time=Math.min(start,sample.frames.at(-1).tick);
+        render();
+      }
     } catch (e) { if (request===loadId) message(e.message); }
   }
-  $("demo").onclick=example; $("open").onclick=()=>$("file").click();
+  $("demo").onclick=()=>example(); $("domination-demo").onclick=()=>example("domination");
+  $("open").onclick=()=>$("file").click();
   $("file").onchange=e=>{ openFile(e.target.files[0]); e.target.value=""; };
   $("timeline").oninput=e=>{ time=Number(e.target.value); setPlay(false); render(); };
   for (const id of ["perspective","camera","zoom"]) $(id).onchange=render;
@@ -429,5 +451,10 @@
     render();
   }).observe($("sea"));
   document.addEventListener("visibilitychange",()=>{ if (document.hidden) setPlay(false); });
-  controls(); example();
+  function openLinkedExample() {
+    const initial=new URLSearchParams(location.hash.slice(1));
+    example(initial.has("domination")?"domination":"fleet",Number(initial.get("tick")));
+  }
+  window.addEventListener("hashchange",openLinkedExample);
+  controls(); openLinkedExample();
 })();

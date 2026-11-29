@@ -1,0 +1,1545 @@
+{
+  "rules_version": 5,
+  "bot": "baseline",
+  "binary_sha256": "5c3aa3bb6f29024ecf4a7cf47de668995d6a76f3d69b4bc7dff8f4072979a145",
+  "source_sha256": {
+    "design.py": "2d02cba5170d6c295262be04196acfe3eb4b1860dac5e2020751999b4900d100",
+    "fleet.py": "80f549f2deeab3f715d51d5b53a2668cd46da5c8c7d7ac8b4f6888304b93676e",
+    "aviation.py": "5b740d5fe43d59c118fe8071bd2bbb50d86fb9087893f9e77188ecef75d4113f",
+    "simulation.py": "120980477cc037d35afe231bfaed10708f46520b229d6aa23d827f989a01946c",
+    "weapons.py": "1590407c7fe7f6782cf6c238e531230b9668a6b119ca3b674bdf0d64809c4fed",
+    "match.py": "6f02304cb6ff1cb079deac0964b7abb0e68bf36bcb7fd393742ced1d654f220d",
+    "protocol.py": "b9dbeea2acd226fd4cc9863a24d0a4a69877fb20ee0da2c22cfac01129f2824e",
+    "warship.hpp": "513da9805c7a6fafd06739088110ccb588744c3144ae33be42cf9d0fcfcd546f",
+    "baseline.cpp": "cce7ba9c4366d807e33a4b74e90550bf2c25ce1a59b77a21558c39da7424d83d"
+  },
+  "maps": [
+    "strait",
+    "atoll"
+  ],
+  "seeds": [
+    7,
+    31
+  ],
+  "reference": {
+    "dd": {
+      "legacy_hull": {
+        "hp": 40,
+        "armor": 1,
+        "radius": 400,
+        "delay": 10,
+        "throttle_rate": 50,
+        "rudder_rate": 45,
+        "mass": 1,
+        "cruise": 1000,
+        "drive": 125,
+        "turn_rate": 26,
+        "search": 30000,
+        "signature": 0.7
+      },
+      "design_hull": {
+        "hp": 40.0,
+        "armor": 1.0,
+        "radius": 400,
+        "delay": 10,
+        "throttle_rate": 50.0,
+        "rudder_rate": 45.0,
+        "mass": 1.0,
+        "cruise": 1000,
+        "drive": 125.0,
+        "turn_rate": 26.0,
+        "search": 30000,
+        "signature": 0.7
+      },
+      "legacy_barrels": {
+        "torpedo": 15,
+        "small": 2
+      },
+      "design_barrels": {
+        "torpedo": 15,
+        "small": 2
+      },
+      "legacy_racks": 5,
+      "design_racks": 5,
+      "legacy_hangars": {},
+      "design_hangars": {},
+      "price": 2358,
+      "mass": 144.492129,
+      "weapon_mass": 48.0
+    },
+    "ca": {
+      "legacy_hull": {
+        "hp": 100,
+        "armor": 2,
+        "radius": 550,
+        "delay": 20,
+        "throttle_rate": 25,
+        "rudder_rate": 20,
+        "mass": 3,
+        "cruise": 800,
+        "drive": 171.42857142857142,
+        "turn_rate": 17,
+        "search": 37000,
+        "signature": 0.85
+      },
+      "design_hull": {
+        "hp": 100.0,
+        "armor": 2.0,
+        "radius": 550,
+        "delay": 20,
+        "throttle_rate": 25.0,
+        "rudder_rate": 20.0,
+        "mass": 3.0,
+        "cruise": 800,
+        "drive": 171.42857142857142,
+        "turn_rate": 17.0,
+        "search": 37000,
+        "signature": 0.85
+      },
+      "legacy_barrels": {
+        "medium": 12,
+        "torpedo": 5
+      },
+      "design_barrels": {
+        "medium": 12,
+        "torpedo": 5
+      },
+      "legacy_racks": 5,
+      "design_racks": 5,
+      "legacy_hangars": {},
+      "design_hangars": {},
+      "price": 5260,
+      "mass": 298.580825,
+      "weapon_mass": 86.0
+    },
+    "bb": {
+      "legacy_hull": {
+        "hp": 170,
+        "armor": 4,
+        "radius": 700,
+        "delay": 40,
+        "throttle_rate": 15,
+        "rudder_rate": 10,
+        "mass": 7,
+        "cruise": 640,
+        "drive": 203.63636363636363,
+        "turn_rate": 11,
+        "search": 45000,
+        "signature": 1.0
+      },
+      "design_hull": {
+        "hp": 170.0,
+        "armor": 4.0,
+        "radius": 700,
+        "delay": 40,
+        "throttle_rate": 15.0,
+        "rudder_rate": 10.0,
+        "mass": 7.0,
+        "cruise": 640,
+        "drive": 203.63636363636363,
+        "turn_rate": 11.0,
+        "search": 45000,
+        "signature": 1.0
+      },
+      "legacy_barrels": {
+        "heavy": 9,
+        "small": 3
+      },
+      "design_barrels": {
+        "heavy": 9,
+        "small": 3
+      },
+      "legacy_racks": 4,
+      "design_racks": 5,
+      "legacy_hangars": {},
+      "design_hangars": {},
+      "price": 7952,
+      "mass": 501.427745,
+      "weapon_mass": 113.0
+    },
+    "cve": {
+      "legacy_hull": {
+        "hp": 70,
+        "armor": 1,
+        "radius": 550,
+        "delay": 20,
+        "throttle_rate": 25,
+        "rudder_rate": 20,
+        "mass": 3,
+        "cruise": 800,
+        "drive": 171.42857142857142,
+        "turn_rate": 17,
+        "search": 37000,
+        "signature": 0.85
+      },
+      "design_hull": {
+        "hp": 70.0,
+        "armor": 1.0,
+        "radius": 550,
+        "delay": 20,
+        "throttle_rate": 25.0,
+        "rudder_rate": 20.0,
+        "mass": 3.0,
+        "cruise": 800,
+        "drive": 171.42857142857142,
+        "turn_rate": 17.0,
+        "search": 37000,
+        "signature": 0.85
+      },
+      "legacy_barrels": {},
+      "design_barrels": {},
+      "legacy_racks": 0,
+      "design_racks": 0,
+      "legacy_hangars": {
+        "fighter": 1,
+        "bomber": 1,
+        "torpedo": 1
+      },
+      "design_hangars": {
+        "fighter": 1,
+        "bomber": 1,
+        "torpedo": 1
+      },
+      "price": 4800,
+      "mass": 223.284314,
+      "weapon_mass": 64.0
+    },
+    "cv": {
+      "legacy_hull": {
+        "hp": 120,
+        "armor": 2,
+        "radius": 700,
+        "delay": 40,
+        "throttle_rate": 15,
+        "rudder_rate": 10,
+        "mass": 7,
+        "cruise": 640,
+        "drive": 203.63636363636363,
+        "turn_rate": 11,
+        "search": 45000,
+        "signature": 1.0
+      },
+      "design_hull": {
+        "hp": 120.0,
+        "armor": 2.0,
+        "radius": 700,
+        "delay": 40,
+        "throttle_rate": 15.0,
+        "rudder_rate": 10.0,
+        "mass": 7.0,
+        "cruise": 640,
+        "drive": 203.63636363636363,
+        "turn_rate": 11.0,
+        "search": 45000,
+        "signature": 1.0
+      },
+      "legacy_barrels": {},
+      "design_barrels": {},
+      "legacy_racks": 0,
+      "design_racks": 0,
+      "legacy_hangars": {
+        "fighter": 2,
+        "bomber": 2,
+        "torpedo": 2
+      },
+      "design_hangars": {
+        "fighter": 2,
+        "bomber": 2,
+        "torpedo": 2
+      },
+      "price": 9573,
+      "mass": 396.930035,
+      "weapon_mass": 128.0
+    }
+  },
+  "modules": {
+    "light1": {
+      "price": 80,
+      "mass": 3.0,
+      "price_per_unit": 80.0,
+      "mass_per_unit": 3.0,
+      "price_index": 1.0,
+      "mass_index": 1.0,
+      "barrels": 1,
+      "range": 15000,
+      "reload_seconds": 4.0,
+      "perfect_damage_per_minute": 45.0,
+      "perfect_dpm_per_100_coins": 56.25,
+      "perfect_dpm_per_10_mass": 150.0
+    },
+    "light2": {
+      "price": 148,
+      "mass": 5.0,
+      "price_per_unit": 74.0,
+      "mass_per_unit": 2.5,
+      "price_index": 1.85,
+      "mass_index": 1.667,
+      "barrels": 2,
+      "range": 15000,
+      "reload_seconds": 4.0,
+      "perfect_damage_per_minute": 90.0,
+      "perfect_dpm_per_100_coins": 60.811,
+      "perfect_dpm_per_10_mass": 180.0
+    },
+    "medium2": {
+      "price": 255,
+      "mass": 13.0,
+      "price_per_unit": 127.5,
+      "mass_per_unit": 6.5,
+      "price_index": 3.188,
+      "mass_index": 4.333,
+      "barrels": 2,
+      "range": 25000,
+      "reload_seconds": 15.0,
+      "perfect_damage_per_minute": 24.0,
+      "perfect_dpm_per_100_coins": 9.412,
+      "perfect_dpm_per_10_mass": 18.462
+    },
+    "medium3": {
+      "price": 365,
+      "mass": 18.0,
+      "price_per_unit": 121.667,
+      "mass_per_unit": 6.0,
+      "price_index": 4.562,
+      "mass_index": 6.0,
+      "barrels": 3,
+      "range": 25000,
+      "reload_seconds": 15.0,
+      "perfect_damage_per_minute": 36.0,
+      "perfect_dpm_per_100_coins": 9.863,
+      "perfect_dpm_per_10_mass": 20.0
+    },
+    "heavy2": {
+      "price": 425,
+      "mass": 25.0,
+      "price_per_unit": 212.5,
+      "mass_per_unit": 12.5,
+      "price_index": 5.312,
+      "mass_index": 8.333,
+      "barrels": 2,
+      "range": 30000,
+      "reload_seconds": 30.0,
+      "perfect_damage_per_minute": 24.0,
+      "perfect_dpm_per_100_coins": 5.647,
+      "perfect_dpm_per_10_mass": 9.6
+    },
+    "heavy3": {
+      "price": 610,
+      "mass": 35.0,
+      "price_per_unit": 203.333,
+      "mass_per_unit": 11.667,
+      "price_index": 7.625,
+      "mass_index": 11.667,
+      "barrels": 3,
+      "range": 30000,
+      "reload_seconds": 30.0,
+      "perfect_damage_per_minute": 36.0,
+      "perfect_dpm_per_100_coins": 5.902,
+      "perfect_dpm_per_10_mass": 10.286
+    },
+    "torpedo3": {
+      "price": 170,
+      "mass": 9.0,
+      "price_per_unit": 56.667,
+      "mass_per_unit": 3.0,
+      "price_index": 2.125,
+      "mass_index": 3.0,
+      "barrels": 3,
+      "range": 40000,
+      "reload_seconds": 50.0,
+      "perfect_damage_per_minute": 90.0,
+      "perfect_dpm_per_100_coins": 52.941,
+      "perfect_dpm_per_10_mass": 100.0
+    },
+    "torpedo5": {
+      "price": 260,
+      "mass": 14.0,
+      "price_per_unit": 52.0,
+      "mass_per_unit": 2.8,
+      "price_index": 3.25,
+      "mass_index": 4.667,
+      "barrels": 5,
+      "range": 40000,
+      "reload_seconds": 50.0,
+      "perfect_damage_per_minute": 150.0,
+      "perfect_dpm_per_100_coins": 57.692,
+      "perfect_dpm_per_10_mass": 107.143
+    },
+    "hangar_fighter": {
+      "price": 430,
+      "mass": 18.0,
+      "price_per_unit": 430.0,
+      "mass_per_unit": 18.0,
+      "price_index": 5.375,
+      "mass_index": 6.0,
+      "airframes": 6
+    },
+    "hangar_bomber": {
+      "price": 690,
+      "mass": 24.0,
+      "price_per_unit": 690.0,
+      "mass_per_unit": 24.0,
+      "price_index": 8.625,
+      "mass_index": 8.0,
+      "airframes": 6
+    },
+    "hangar_torpedo": {
+      "price": 720,
+      "mass": 22.0,
+      "price_per_unit": 720.0,
+      "mass_per_unit": 22.0,
+      "price_index": 9.0,
+      "mass_index": 7.333,
+      "airframes": 6
+    }
+  },
+  "fits": {
+    "ca_guns": {
+      "blueprint": {
+        "name": "CA",
+        "hull": "ca",
+        "modules": [
+          "medium2",
+          "medium2",
+          "medium2"
+        ],
+        "power": 9,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 22,
+        "armor": 2
+      },
+      "quotes": {
+        "official": {
+          "price": 4246,
+          "mass": 244.037325,
+          "weapon_mass": 39,
+          "hp": 93.2,
+          "cruise": 853,
+          "delay": 18
+        },
+        "initial": {
+          "price": 4246,
+          "mass": 244.037325,
+          "weapon_mass": 39,
+          "hp": 93.2,
+          "cruise": 853,
+          "delay": 18
+        },
+        "cheap_tubes": {
+          "price": 4246,
+          "mass": 244.037325,
+          "weapon_mass": 39,
+          "hp": 93.2,
+          "cruise": 853,
+          "delay": 18
+        },
+        "heavy_tubes": {
+          "price": 4246,
+          "mass": 244.037325,
+          "weapon_mass": 39,
+          "hp": 93.2,
+          "cruise": 853,
+          "delay": 18
+        },
+        "discount_air": {
+          "price": 4246,
+          "mass": 244.037325,
+          "weapon_mass": 39,
+          "hp": 93.2,
+          "cruise": 853,
+          "delay": 18
+        },
+        "premium_air": {
+          "price": 4246,
+          "mass": 244.037325,
+          "weapon_mass": 39,
+          "hp": 93.2,
+          "cruise": 853,
+          "delay": 18
+        }
+      }
+    },
+    "ca_torpedoes": {
+      "blueprint": {
+        "name": "CA",
+        "hull": "ca",
+        "modules": [
+          "torpedo5",
+          "torpedo5",
+          "torpedo5"
+        ],
+        "power": 9,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 22,
+        "armor": 2
+      },
+      "quotes": {
+        "official": {
+          "price": 4265,
+          "mass": 247.518825,
+          "weapon_mass": 42,
+          "hp": 93.7,
+          "cruise": 849,
+          "delay": 18
+        },
+        "initial": {
+          "price": 4265,
+          "mass": 247.518825,
+          "weapon_mass": 42,
+          "hp": 93.7,
+          "cruise": 849,
+          "delay": 18
+        },
+        "cheap_tubes": {
+          "price": 4070,
+          "mass": 247.518825,
+          "weapon_mass": 42,
+          "hp": 93.7,
+          "cruise": 849,
+          "delay": 18
+        },
+        "heavy_tubes": {
+          "price": 4292,
+          "mass": 271.889325,
+          "weapon_mass": 63,
+          "hp": 96.8,
+          "cruise": 824,
+          "delay": 19
+        },
+        "discount_air": {
+          "price": 4265,
+          "mass": 247.518825,
+          "weapon_mass": 42,
+          "hp": 93.7,
+          "cruise": 849,
+          "delay": 18
+        },
+        "premium_air": {
+          "price": 4265,
+          "mass": 247.518825,
+          "weapon_mass": 42,
+          "hp": 93.7,
+          "cruise": 849,
+          "delay": 18
+        }
+      }
+    },
+    "ca_four_torpedoes": {
+      "blueprint": {
+        "name": "CA",
+        "hull": "ca",
+        "modules": [
+          "torpedo5",
+          "torpedo5",
+          "torpedo5",
+          "torpedo5"
+        ],
+        "power": 9,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 22,
+        "armor": 2
+      },
+      "quotes": {
+        "official": {
+          "price": 4542,
+          "mass": 263.765825,
+          "weapon_mass": 56,
+          "hp": 95.8,
+          "cruise": 832,
+          "delay": 18
+        },
+        "initial": {
+          "price": 4542,
+          "mass": 263.765825,
+          "weapon_mass": 56,
+          "hp": 95.8,
+          "cruise": 832,
+          "delay": 18
+        },
+        "cheap_tubes": {
+          "price": 4282,
+          "mass": 263.765825,
+          "weapon_mass": 56,
+          "hp": 95.8,
+          "cruise": 832,
+          "delay": 18
+        },
+        "heavy_tubes": {
+          "price": 4578,
+          "mass": 296.259825,
+          "weapon_mass": 84,
+          "hp": 99.7,
+          "cruise": 802,
+          "delay": 20
+        },
+        "discount_air": {
+          "price": 4542,
+          "mass": 263.765825,
+          "weapon_mass": 56,
+          "hp": 95.8,
+          "cruise": 832,
+          "delay": 18
+        },
+        "premium_air": {
+          "price": 4542,
+          "mass": 263.765825,
+          "weapon_mass": 56,
+          "hp": 95.8,
+          "cruise": 832,
+          "delay": 18
+        }
+      }
+    },
+    "ca_light_heavy": {
+      "blueprint": {
+        "name": "CA",
+        "hull": "ca",
+        "modules": [
+          "light1",
+          "light1",
+          "light1",
+          "light1",
+          "light1",
+          "heavy2",
+          "heavy2"
+        ],
+        "power": 9,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 22,
+        "armor": 2
+      },
+      "quotes": {
+        "official": {
+          "price": 4764,
+          "mass": 274.210325,
+          "weapon_mass": 65,
+          "hp": 97.1,
+          "cruise": 822,
+          "delay": 19
+        },
+        "initial": {
+          "price": 4764,
+          "mass": 274.210325,
+          "weapon_mass": 65,
+          "hp": 97.1,
+          "cruise": 822,
+          "delay": 19
+        },
+        "cheap_tubes": {
+          "price": 4764,
+          "mass": 274.210325,
+          "weapon_mass": 65,
+          "hp": 97.1,
+          "cruise": 822,
+          "delay": 19
+        },
+        "heavy_tubes": {
+          "price": 4764,
+          "mass": 274.210325,
+          "weapon_mass": 65,
+          "hp": 97.1,
+          "cruise": 822,
+          "delay": 19
+        },
+        "discount_air": {
+          "price": 4764,
+          "mass": 274.210325,
+          "weapon_mass": 65,
+          "hp": 97.1,
+          "cruise": 822,
+          "delay": 19
+        },
+        "premium_air": {
+          "price": 4764,
+          "mass": 274.210325,
+          "weapon_mass": 65,
+          "hp": 97.1,
+          "cruise": 822,
+          "delay": 19
+        }
+      }
+    },
+    "ca_medium_torpedoes": {
+      "blueprint": {
+        "name": "CA",
+        "hull": "ca",
+        "modules": [
+          "medium3",
+          "medium3",
+          "torpedo3",
+          "torpedo3",
+          "torpedo3"
+        ],
+        "power": 9,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 22,
+        "armor": 2
+      },
+      "quotes": {
+        "official": {
+          "price": 4752,
+          "mass": 271.889325,
+          "weapon_mass": 63,
+          "hp": 96.8,
+          "cruise": 824,
+          "delay": 19
+        },
+        "initial": {
+          "price": 4752,
+          "mass": 271.889325,
+          "weapon_mass": 63,
+          "hp": 96.8,
+          "cruise": 824,
+          "delay": 19
+        },
+        "cheap_tubes": {
+          "price": 4752,
+          "mass": 271.889325,
+          "weapon_mass": 63,
+          "hp": 96.8,
+          "cruise": 824,
+          "delay": 19
+        },
+        "heavy_tubes": {
+          "price": 4752,
+          "mass": 271.889325,
+          "weapon_mass": 63,
+          "hp": 96.8,
+          "cruise": 824,
+          "delay": 19
+        },
+        "discount_air": {
+          "price": 4752,
+          "mass": 271.889325,
+          "weapon_mass": 63,
+          "hp": 96.8,
+          "cruise": 824,
+          "delay": 19
+        },
+        "premium_air": {
+          "price": 4752,
+          "mass": 271.889325,
+          "weapon_mass": 63,
+          "hp": 96.8,
+          "cruise": 824,
+          "delay": 19
+        }
+      }
+    },
+    "cve_guns": {
+      "blueprint": {
+        "name": "CVE",
+        "hull": "cve",
+        "modules": [
+          "heavy3",
+          "heavy3",
+          "light2"
+        ],
+        "power": 8,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 14,
+        "armor": 1
+      },
+      "quotes": {
+        "official": {
+          "price": 4338,
+          "mass": 235.238564,
+          "weapon_mass": 75,
+          "hp": 71.3,
+          "cruise": 787,
+          "delay": 21
+        },
+        "initial": {
+          "price": 4338,
+          "mass": 235.238564,
+          "weapon_mass": 75,
+          "hp": 71.3,
+          "cruise": 787,
+          "delay": 21
+        },
+        "cheap_tubes": {
+          "price": 4338,
+          "mass": 235.238564,
+          "weapon_mass": 75,
+          "hp": 71.3,
+          "cruise": 787,
+          "delay": 21
+        },
+        "heavy_tubes": {
+          "price": 4338,
+          "mass": 235.238564,
+          "weapon_mass": 75,
+          "hp": 71.3,
+          "cruise": 787,
+          "delay": 21
+        },
+        "discount_air": {
+          "price": 4338,
+          "mass": 235.238564,
+          "weapon_mass": 75,
+          "hp": 71.3,
+          "cruise": 787,
+          "delay": 21
+        },
+        "premium_air": {
+          "price": 4338,
+          "mass": 235.238564,
+          "weapon_mass": 75,
+          "hp": 71.3,
+          "cruise": 787,
+          "delay": 21
+        }
+      }
+    },
+    "cve_air3": {
+      "blueprint": {
+        "name": "CVE",
+        "hull": "cve",
+        "modules": [
+          "hangar_fighter",
+          "hangar_bomber",
+          "hangar_torpedo"
+        ],
+        "power": 8,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 14,
+        "armor": 1
+      },
+      "quotes": {
+        "official": {
+          "price": 4800,
+          "mass": 223.284314,
+          "weapon_mass": 64,
+          "hp": 70.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "initial": {
+          "price": 4330,
+          "mass": 223.284314,
+          "weapon_mass": 64,
+          "hp": 70.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "cheap_tubes": {
+          "price": 4330,
+          "mass": 223.284314,
+          "weapon_mass": 64,
+          "hp": 70.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "heavy_tubes": {
+          "price": 4330,
+          "mass": 223.284314,
+          "weapon_mass": 64,
+          "hp": 70.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "discount_air": {
+          "price": 3988,
+          "mass": 223.284314,
+          "weapon_mass": 64,
+          "hp": 70.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "premium_air": {
+          "price": 5015,
+          "mass": 223.284314,
+          "weapon_mass": 64,
+          "hp": 70.0,
+          "cruise": 800,
+          "delay": 20
+        }
+      }
+    },
+    "cve_air4": {
+      "blueprint": {
+        "name": "CVE",
+        "hull": "cve",
+        "modules": [
+          "hangar_fighter",
+          "hangar_bomber",
+          "hangar_torpedo",
+          "hangar_bomber"
+        ],
+        "power": 8,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 14,
+        "armor": 1
+      },
+      "quotes": {
+        "official": {
+          "price": 5512,
+          "mass": 249.366314,
+          "weapon_mass": 88,
+          "hp": 72.9,
+          "cruise": 772,
+          "delay": 21
+        },
+        "initial": {
+          "price": 4812,
+          "mass": 249.366314,
+          "weapon_mass": 88,
+          "hp": 72.9,
+          "cruise": 772,
+          "delay": 21
+        },
+        "cheap_tubes": {
+          "price": 4812,
+          "mass": 249.366314,
+          "weapon_mass": 88,
+          "hp": 72.9,
+          "cruise": 772,
+          "delay": 21
+        },
+        "heavy_tubes": {
+          "price": 4812,
+          "mass": 249.366314,
+          "weapon_mass": 88,
+          "hp": 72.9,
+          "cruise": 772,
+          "delay": 21
+        },
+        "discount_air": {
+          "price": 4355,
+          "mass": 249.366314,
+          "weapon_mass": 88,
+          "hp": 72.9,
+          "cruise": 772,
+          "delay": 21
+        },
+        "premium_air": {
+          "price": 5727,
+          "mass": 249.366314,
+          "weapon_mass": 88,
+          "hp": 72.9,
+          "cruise": 772,
+          "delay": 21
+        }
+      }
+    },
+    "cve_air2": {
+      "blueprint": {
+        "name": "CVE",
+        "hull": "cve",
+        "modules": [
+          "hangar_bomber",
+          "hangar_torpedo"
+        ],
+        "power": 8,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 14,
+        "armor": 1
+      },
+      "quotes": {
+        "official": {
+          "price": 4356,
+          "mass": 203.722814,
+          "weapon_mass": 46,
+          "hp": 67.7,
+          "cruise": 824,
+          "delay": 19
+        },
+        "initial": {
+          "price": 3886,
+          "mass": 203.722814,
+          "weapon_mass": 46,
+          "hp": 67.7,
+          "cruise": 824,
+          "delay": 19
+        },
+        "cheap_tubes": {
+          "price": 3886,
+          "mass": 203.722814,
+          "weapon_mass": 46,
+          "hp": 67.7,
+          "cruise": 824,
+          "delay": 19
+        },
+        "heavy_tubes": {
+          "price": 3886,
+          "mass": 203.722814,
+          "weapon_mass": 46,
+          "hp": 67.7,
+          "cruise": 824,
+          "delay": 19
+        },
+        "discount_air": {
+          "price": 3651,
+          "mass": 203.722814,
+          "weapon_mass": 46,
+          "hp": 67.7,
+          "cruise": 824,
+          "delay": 19
+        },
+        "premium_air": {
+          "price": 4356,
+          "mass": 203.722814,
+          "weapon_mass": 46,
+          "hp": 67.7,
+          "cruise": 824,
+          "delay": 19
+        }
+      }
+    },
+    "cve_support": {
+      "blueprint": {
+        "name": "CVE",
+        "hull": "cve",
+        "modules": [
+          "hangar_fighter",
+          "hangar_bomber"
+        ],
+        "power": 8,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 44.9,
+        "armor": 1
+      },
+      "quotes": {
+        "official": {
+          "price": 4355,
+          "mass": 214.256762,
+          "weapon_mass": 42,
+          "hp": 98.1,
+          "cruise": 811,
+          "delay": 19
+        },
+        "initial": {
+          "price": 4125,
+          "mass": 214.256762,
+          "weapon_mass": 42,
+          "hp": 98.1,
+          "cruise": 811,
+          "delay": 19
+        },
+        "cheap_tubes": {
+          "price": 4125,
+          "mass": 214.256762,
+          "weapon_mass": 42,
+          "hp": 98.1,
+          "cruise": 811,
+          "delay": 19
+        },
+        "heavy_tubes": {
+          "price": 4125,
+          "mass": 214.256762,
+          "weapon_mass": 42,
+          "hp": 98.1,
+          "cruise": 811,
+          "delay": 19
+        },
+        "discount_air": {
+          "price": 3903,
+          "mass": 214.256762,
+          "weapon_mass": 42,
+          "hp": 98.1,
+          "cruise": 811,
+          "delay": 19
+        },
+        "premium_air": {
+          "price": 4570,
+          "mass": 214.256762,
+          "weapon_mass": 42,
+          "hp": 98.1,
+          "cruise": 811,
+          "delay": 19
+        }
+      }
+    },
+    "cv_escort": {
+      "blueprint": {
+        "name": "CV",
+        "hull": "cv",
+        "modules": [
+          "hangar_bomber"
+        ],
+        "power": 11,
+        "integration": 3,
+        "radar": 5,
+        "control": 3,
+        "compartments": 24,
+        "armor": 2
+      },
+      "quotes": {
+        "official": {
+          "price": 6450,
+          "mass": 275.666035,
+          "weapon_mass": 24,
+          "hp": 105.5,
+          "cruise": 719,
+          "delay": 32
+        },
+        "initial": {
+          "price": 6220,
+          "mass": 275.666035,
+          "weapon_mass": 24,
+          "hp": 105.5,
+          "cruise": 719,
+          "delay": 32
+        },
+        "cheap_tubes": {
+          "price": 6220,
+          "mass": 275.666035,
+          "weapon_mass": 24,
+          "hp": 105.5,
+          "cruise": 719,
+          "delay": 32
+        },
+        "heavy_tubes": {
+          "price": 6220,
+          "mass": 275.666035,
+          "weapon_mass": 24,
+          "hp": 105.5,
+          "cruise": 719,
+          "delay": 32
+        },
+        "discount_air": {
+          "price": 6105,
+          "mass": 275.666035,
+          "weapon_mass": 24,
+          "hp": 105.5,
+          "cruise": 719,
+          "delay": 32
+        },
+        "premium_air": {
+          "price": 6450,
+          "mass": 275.666035,
+          "weapon_mass": 24,
+          "hp": 105.5,
+          "cruise": 719,
+          "delay": 32
+        }
+      }
+    },
+    "preset_dd": {
+      "blueprint": {
+        "name": "DD",
+        "hull": "dd",
+        "modules": [
+          "torpedo5",
+          "torpedo5",
+          "torpedo5",
+          "light1",
+          "light1"
+        ],
+        "power": 6,
+        "integration": 1,
+        "radar": 2,
+        "control": 2,
+        "compartments": 10,
+        "armor": 1
+      },
+      "quotes": {
+        "official": {
+          "price": 2358,
+          "mass": 144.492129,
+          "weapon_mass": 48,
+          "hp": 40.0,
+          "cruise": 1000,
+          "delay": 10
+        },
+        "initial": {
+          "price": 2358,
+          "mass": 144.492129,
+          "weapon_mass": 48,
+          "hp": 40.0,
+          "cruise": 1000,
+          "delay": 10
+        },
+        "cheap_tubes": {
+          "price": 2163,
+          "mass": 144.492129,
+          "weapon_mass": 48,
+          "hp": 40.0,
+          "cruise": 1000,
+          "delay": 10
+        },
+        "heavy_tubes": {
+          "error": "weapons and hangars exceed 40% of displacement (41.29%)"
+        },
+        "discount_air": {
+          "price": 2358,
+          "mass": 144.492129,
+          "weapon_mass": 48,
+          "hp": 40.0,
+          "cruise": 1000,
+          "delay": 10
+        },
+        "premium_air": {
+          "price": 2358,
+          "mass": 144.492129,
+          "weapon_mass": 48,
+          "hp": 40.0,
+          "cruise": 1000,
+          "delay": 10
+        }
+      }
+    },
+    "preset_ca": {
+      "blueprint": {
+        "name": "CA",
+        "hull": "ca",
+        "modules": [
+          "medium3",
+          "medium3",
+          "medium3",
+          "medium3",
+          "torpedo5"
+        ],
+        "power": 9,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 22,
+        "armor": 2
+      },
+      "quotes": {
+        "official": {
+          "price": 5260,
+          "mass": 298.580825,
+          "weapon_mass": 86,
+          "hp": 100.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "initial": {
+          "price": 5260,
+          "mass": 298.580825,
+          "weapon_mass": 86,
+          "hp": 100.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "cheap_tubes": {
+          "price": 5195,
+          "mass": 298.580825,
+          "weapon_mass": 86,
+          "hp": 100.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "heavy_tubes": {
+          "price": 5269,
+          "mass": 306.704325,
+          "weapon_mass": 93,
+          "hp": 100.9,
+          "cruise": 793,
+          "delay": 20
+        },
+        "discount_air": {
+          "price": 5260,
+          "mass": 298.580825,
+          "weapon_mass": 86,
+          "hp": 100.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "premium_air": {
+          "price": 5260,
+          "mass": 298.580825,
+          "weapon_mass": 86,
+          "hp": 100.0,
+          "cruise": 800,
+          "delay": 20
+        }
+      }
+    },
+    "preset_bb": {
+      "blueprint": {
+        "name": "BB",
+        "hull": "bb",
+        "modules": [
+          "heavy3",
+          "heavy3",
+          "heavy3",
+          "light2",
+          "light1"
+        ],
+        "power": 12,
+        "integration": 2,
+        "radar": 5,
+        "control": 3,
+        "compartments": 36,
+        "armor": 4
+      },
+      "quotes": {
+        "official": {
+          "price": 7952,
+          "mass": 501.427745,
+          "weapon_mass": 113,
+          "hp": 170.0,
+          "cruise": 640,
+          "delay": 40
+        },
+        "initial": {
+          "price": 7952,
+          "mass": 501.427745,
+          "weapon_mass": 113,
+          "hp": 170.0,
+          "cruise": 640,
+          "delay": 40
+        },
+        "cheap_tubes": {
+          "price": 7952,
+          "mass": 501.427745,
+          "weapon_mass": 113,
+          "hp": 170.0,
+          "cruise": 640,
+          "delay": 40
+        },
+        "heavy_tubes": {
+          "price": 7952,
+          "mass": 501.427745,
+          "weapon_mass": 113,
+          "hp": 170.0,
+          "cruise": 640,
+          "delay": 40
+        },
+        "discount_air": {
+          "price": 7952,
+          "mass": 501.427745,
+          "weapon_mass": 113,
+          "hp": 170.0,
+          "cruise": 640,
+          "delay": 40
+        },
+        "premium_air": {
+          "price": 7952,
+          "mass": 501.427745,
+          "weapon_mass": 113,
+          "hp": 170.0,
+          "cruise": 640,
+          "delay": 40
+        }
+      }
+    },
+    "preset_cve": {
+      "blueprint": {
+        "name": "CVE",
+        "hull": "cve",
+        "modules": [
+          "hangar_fighter",
+          "hangar_bomber",
+          "hangar_torpedo"
+        ],
+        "power": 8,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 14,
+        "armor": 1
+      },
+      "quotes": {
+        "official": {
+          "price": 4800,
+          "mass": 223.284314,
+          "weapon_mass": 64,
+          "hp": 70.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "initial": {
+          "price": 4330,
+          "mass": 223.284314,
+          "weapon_mass": 64,
+          "hp": 70.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "cheap_tubes": {
+          "price": 4330,
+          "mass": 223.284314,
+          "weapon_mass": 64,
+          "hp": 70.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "heavy_tubes": {
+          "price": 4330,
+          "mass": 223.284314,
+          "weapon_mass": 64,
+          "hp": 70.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "discount_air": {
+          "price": 3988,
+          "mass": 223.284314,
+          "weapon_mass": 64,
+          "hp": 70.0,
+          "cruise": 800,
+          "delay": 20
+        },
+        "premium_air": {
+          "price": 5015,
+          "mass": 223.284314,
+          "weapon_mass": 64,
+          "hp": 70.0,
+          "cruise": 800,
+          "delay": 20
+        }
+      }
+    }
+  },
+  "budgets": {
+    "guns_torpedoes": 4292,
+    "heavy_tubes": 4292,
+    "cheap_tubes": 4292,
+    "mixed_racks": 4764,
+    "guns_air": 4356,
+    "discount_air": 4356,
+    "premium_air": 4356,
+    "team_air": 26376,
+    "team_premium_air": 26376,
+    "team_tubes": 25584,
+    "team_cheap_tubes": 25584,
+    "team_final_air": 26376,
+    "team_final_support": 26376
+  },
+  "initial_tested_modules": {
+    "torpedo5": {
+      "mass": 14,
+      "price": 260
+    },
+    "hangar_fighter": {
+      "mass": 18,
+      "price": 430
+    },
+    "hangar_bomber": {
+      "mass": 24,
+      "price": 460
+    },
+    "hangar_torpedo": {
+      "mass": 22,
+      "price": 480
+    }
+  },
+  "variants": {
+    "heavy_tubes": {
+      "torpedo5_mass": 21
+    },
+    "cheap_tubes": {
+      "torpedo5_price": 195
+    },
+    "discount_air": {
+      "hangar_prices": [
+        323,
+        345,
+        360
+      ]
+    },
+    "premium_air": {
+      "hangar_prices": [
+        645,
+        690,
+        720
+      ]
+    }
+  },
+  "games": [
+    {"scenario":"guns_torpedoes","price_set":"initial","mode":"ffa","map":"strait","seed":7,"mirror":false,"budget":4292,"labels":["ca_guns","ca_torpedoes"],"spent":[4246,4265],"metrics":[{"gun_damage":57.0,"gun_hits":19,"gun_rounds":42,"medium_damage":57.0,"medium_hits":19,"medium_rounds":42,"storm":62.444},{"storm":39.822,"torpedo_rounds":30}],"final_hp":[30.756,0],"winner":0,"reason":"elimination","tick":2895,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"guns_torpedoes","price_set":"initial","mode":"ffa","map":"strait","seed":7,"mirror":true,"budget":4292,"labels":["ca_torpedoes","ca_guns"],"spent":[4265,4246],"metrics":[{"storm":40.197,"torpedo_rounds":30},{"gun_damage":57.0,"gun_hits":19,"gun_rounds":42,"medium_damage":57.0,"medium_hits":19,"medium_rounds":42,"storm":62.258}],"final_hp":[0,30.942],"winner":1,"reason":"elimination","tick":2895,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"guns_torpedoes","price_set":"initial","mode":"ffa","map":"strait","seed":31,"mirror":false,"budget":4292,"labels":["ca_guns","ca_torpedoes"],"spent":[4246,4265],"metrics":[{"gun_damage":57.0,"gun_hits":19,"gun_rounds":42,"medium_damage":57.0,"medium_hits":19,"medium_rounds":42,"storm":62.258},{"storm":40.104,"torpedo_rounds":30}],"final_hp":[30.942,0],"winner":0,"reason":"elimination","tick":2895,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"guns_torpedoes","price_set":"initial","mode":"ffa","map":"strait","seed":31,"mirror":true,"budget":4292,"labels":["ca_torpedoes","ca_guns"],"spent":[4265,4246],"metrics":[{"storm":39.822,"torpedo_rounds":30},{"gun_damage":57.0,"gun_hits":19,"gun_rounds":42,"medium_damage":57.0,"medium_hits":19,"medium_rounds":42,"storm":62.444}],"final_hp":[0,30.756],"winner":1,"reason":"elimination","tick":2895,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"guns_torpedoes","price_set":"initial","mode":"ffa","map":"atoll","seed":7,"mirror":false,"budget":4292,"labels":["ca_guns","ca_torpedoes"],"spent":[4246,4265],"metrics":[{"gun_damage":106.0,"gun_hits":17,"gun_rounds":30,"medium_damage":106.0,"medium_hits":17,"medium_rounds":30},{"torpedo_rounds":30}],"final_hp":[93.2,0],"winner":0,"reason":"elimination","tick":2719,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"guns_torpedoes","price_set":"initial","mode":"ffa","map":"atoll","seed":7,"mirror":true,"budget":4292,"labels":["ca_torpedoes","ca_guns"],"spent":[4265,4246],"metrics":[{"torpedo_rounds":30},{"gun_damage":101.0,"gun_hits":17,"gun_rounds":30,"medium_damage":101.0,"medium_hits":17,"medium_rounds":30}],"final_hp":[0,93.2],"winner":1,"reason":"elimination","tick":2721,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"guns_torpedoes","price_set":"initial","mode":"ffa","map":"atoll","seed":31,"mirror":false,"budget":4292,"labels":["ca_guns","ca_torpedoes"],"spent":[4246,4265],"metrics":[{"gun_damage":98.0,"gun_hits":16,"gun_rounds":30,"medium_damage":98.0,"medium_hits":16,"medium_rounds":30},{"torpedo_rounds":30}],"final_hp":[93.2,0],"winner":0,"reason":"elimination","tick":2717,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"guns_torpedoes","price_set":"initial","mode":"ffa","map":"atoll","seed":31,"mirror":true,"budget":4292,"labels":["ca_torpedoes","ca_guns"],"spent":[4265,4246],"metrics":[{"storm":0.7,"torpedo_rounds":30},{"gun_damage":93.0,"gun_hits":16,"gun_rounds":30,"medium_damage":93.0,"medium_hits":16,"medium_rounds":30}],"final_hp":[0,93.2],"winner":1,"reason":"elimination","tick":2859,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"heavy_tubes","price_set":"heavy_tubes","mode":"ffa","map":"strait","seed":7,"mirror":false,"budget":4292,"labels":["ca_guns","ca_torpedoes"],"spent":[4246,4292],"metrics":[{"gun_damage":54.0,"gun_hits":18,"gun_rounds":42,"medium_damage":54.0,"medium_hits":18,"medium_rounds":42,"storm":64.401},{"storm":43.56,"torpedo_rounds":30}],"final_hp":[28.799,0],"winner":0,"reason":"elimination","tick":2910,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"heavy_tubes","price_set":"heavy_tubes","mode":"ffa","map":"strait","seed":7,"mirror":true,"budget":4292,"labels":["ca_torpedoes","ca_guns"],"spent":[4292,4246],"metrics":[{"storm":43.947,"torpedo_rounds":30},{"gun_damage":60.0,"gun_hits":20,"gun_rounds":42,"medium_damage":60.0,"medium_hits":20,"medium_rounds":42,"storm":64.494}],"final_hp":[0,28.706],"winner":1,"reason":"elimination","tick":2909,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"heavy_tubes","price_set":"heavy_tubes","mode":"ffa","map":"strait","seed":31,"mirror":false,"budget":4292,"labels":["ca_guns","ca_torpedoes"],"spent":[4246,4292],"metrics":[{"gun_damage":54.0,"gun_hits":18,"gun_rounds":42,"medium_damage":54.0,"medium_hits":18,"medium_rounds":42,"storm":64.308},{"storm":44.238,"torpedo_rounds":30}],"final_hp":[28.892,0],"winner":0,"reason":"elimination","tick":2910,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"heavy_tubes","price_set":"heavy_tubes","mode":"ffa","map":"strait","seed":31,"mirror":true,"budget":4292,"labels":["ca_torpedoes","ca_guns"],"spent":[4292,4246],"metrics":[{"storm":43.947,"torpedo_rounds":30},{"gun_damage":54.0,"gun_hits":18,"gun_rounds":42,"medium_damage":54.0,"medium_hits":18,"medium_rounds":42,"storm":64.681}],"final_hp":[0,28.519],"winner":1,"reason":"elimination","tick":2908,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"heavy_tubes","price_set":"heavy_tubes","mode":"ffa","map":"atoll","seed":7,"mirror":false,"budget":4292,"labels":["ca_guns","ca_torpedoes"],"spent":[4246,4292],"metrics":[{"gun_damage":103.0,"gun_hits":21,"gun_rounds":36,"medium_damage":103.0,"medium_hits":21,"medium_rounds":36,"storm":28.053},{"torpedo_rounds":30}],"final_hp":[65.147,0],"winner":0,"reason":"elimination","tick":2867,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"heavy_tubes","price_set":"heavy_tubes","mode":"ffa","map":"atoll","seed":7,"mirror":true,"budget":4292,"labels":["ca_torpedoes","ca_guns"],"spent":[4292,4246],"metrics":[{"torpedo_rounds":30},{"gun_damage":109.0,"gun_hits":23,"gun_rounds":36,"medium_damage":109.0,"medium_hits":23,"medium_rounds":36}],"final_hp":[0,93.2],"winner":1,"reason":"elimination","tick":2864,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"heavy_tubes","price_set":"heavy_tubes","mode":"ffa","map":"atoll","seed":31,"mirror":false,"budget":4292,"labels":["ca_guns","ca_torpedoes"],"spent":[4246,4292],"metrics":[{"gun_damage":100.0,"gun_hits":20,"gun_rounds":36,"medium_damage":100.0,"medium_hits":20,"medium_rounds":36,"storm":27.68},{"torpedo_rounds":30}],"final_hp":[65.52,0],"winner":0,"reason":"elimination","tick":2867,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"heavy_tubes","price_set":"heavy_tubes","mode":"ffa","map":"atoll","seed":31,"mirror":true,"budget":4292,"labels":["ca_torpedoes","ca_guns"],"spent":[4292,4246],"metrics":[{"torpedo_rounds":30},{"gun_damage":103.0,"gun_hits":21,"gun_rounds":36,"medium_damage":103.0,"medium_hits":21,"medium_rounds":36}],"final_hp":[0,93.2],"winner":1,"reason":"elimination","tick":2864,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"cheap_tubes","price_set":"cheap_tubes","mode":"ffa","map":"strait","seed":7,"mirror":false,"budget":4292,"labels":["ca_guns","ca_four_torpedoes"],"spent":[4246,4282],"metrics":[{"gun_damage":57.0,"gun_hits":19,"gun_rounds":42,"medium_damage":57.0,"medium_hits":19,"medium_rounds":42,"storm":64.028},{"storm":43.302,"torpedo_rounds":40}],"final_hp":[29.172,0],"winner":0,"reason":"elimination","tick":2907,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"cheap_tubes","price_set":"cheap_tubes","mode":"ffa","map":"strait","seed":7,"mirror":true,"budget":4292,"labels":["ca_four_torpedoes","ca_guns"],"spent":[4282,4246],"metrics":[{"storm":44.8,"torpedo_rounds":40},{"gun_damage":51.0,"gun_hits":17,"gun_rounds":42,"medium_damage":51.0,"medium_hits":17,"medium_rounds":42,"storm":63.376}],"final_hp":[0,29.824],"winner":1,"reason":"elimination","tick":2907,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"cheap_tubes","price_set":"cheap_tubes","mode":"ffa","map":"strait","seed":31,"mirror":false,"budget":4292,"labels":["ca_guns","ca_four_torpedoes"],"spent":[4246,4282],"metrics":[{"gun_damage":54.0,"gun_hits":18,"gun_rounds":42,"medium_damage":54.0,"medium_hits":18,"medium_rounds":42,"storm":64.122},{"storm":44.834,"torpedo_rounds":40}],"final_hp":[29.078,0],"winner":0,"reason":"elimination","tick":2908,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"cheap_tubes","price_set":"cheap_tubes","mode":"ffa","map":"strait","seed":31,"mirror":true,"budget":4292,"labels":["ca_four_torpedoes","ca_guns"],"spent":[4282,4246],"metrics":[{"storm":43.397,"torpedo_rounds":40},{"gun_damage":54.0,"gun_hits":18,"gun_rounds":42,"medium_damage":54.0,"medium_hits":18,"medium_rounds":42,"storm":63.19}],"final_hp":[0,30.01],"winner":1,"reason":"elimination","tick":2905,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"cheap_tubes","price_set":"cheap_tubes","mode":"ffa","map":"atoll","seed":7,"mirror":false,"budget":4292,"labels":["ca_guns","ca_four_torpedoes"],"spent":[4246,4282],"metrics":[{"gun_damage":101.0,"gun_hits":17,"gun_rounds":30,"medium_damage":101.0,"medium_hits":17,"medium_rounds":30},{"torpedo_rounds":40}],"final_hp":[93.2,0],"winner":0,"reason":"elimination","tick":2800,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"cheap_tubes","price_set":"cheap_tubes","mode":"ffa","map":"atoll","seed":7,"mirror":true,"budget":4292,"labels":["ca_four_torpedoes","ca_guns"],"spent":[4282,4246],"metrics":[{"torpedo_rounds":40},{"gun_damage":101.0,"gun_hits":17,"gun_rounds":30,"medium_damage":101.0,"medium_hits":17,"medium_rounds":30}],"final_hp":[0,93.2],"winner":1,"reason":"elimination","tick":2800,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"cheap_tubes","price_set":"cheap_tubes","mode":"ffa","map":"atoll","seed":31,"mirror":false,"budget":4292,"labels":["ca_guns","ca_four_torpedoes"],"spent":[4246,4282],"metrics":[{"gun_damage":98.0,"gun_hits":16,"gun_rounds":30,"medium_damage":98.0,"medium_hits":16,"medium_rounds":30},{"torpedo_rounds":40}],"final_hp":[93.2,0],"winner":0,"reason":"elimination","tick":2808,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"cheap_tubes","price_set":"cheap_tubes","mode":"ffa","map":"atoll","seed":31,"mirror":true,"budget":4292,"labels":["ca_four_torpedoes","ca_guns"],"spent":[4282,4246],"metrics":[{"storm":2.8,"torpedo_rounds":40},{"gun_damage":93.0,"gun_hits":16,"gun_rounds":30,"medium_damage":93.0,"medium_hits":16,"medium_rounds":30}],"final_hp":[0,93.2],"winner":1,"reason":"elimination","tick":2873,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"mixed_racks","price_set":"initial","mode":"ffa","map":"strait","seed":7,"mirror":false,"budget":4764,"labels":["ca_light_heavy","ca_medium_torpedoes"],"spent":[4764,4752],"metrics":[{"gun_damage":53.0,"gun_hits":14,"gun_rounds":52,"heavy_damage":24.0,"heavy_hits":4,"heavy_rounds":12,"small_damage":29.0,"small_hits":10,"small_rounds":40,"storm":44.1},{"gun_damage":53.0,"gun_hits":11,"gun_rounds":36,"medium_damage":53.0,"medium_hits":11,"medium_rounds":36,"storm":13.068,"torpedo_rounds":18}],"final_hp":[0,30.732],"winner":1,"reason":"elimination","tick":3333,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"mixed_racks","price_set":"initial","mode":"ffa","map":"strait","seed":7,"mirror":true,"budget":4764,"labels":["ca_medium_torpedoes","ca_light_heavy"],"spent":[4752,4764],"metrics":[{"gun_damage":9.0,"gun_hits":3,"gun_rounds":30,"medium_damage":9.0,"medium_hits":3,"medium_rounds":30,"storm":33.8,"torpedo_rounds":18},{"gun_damage":63.0,"gun_hits":18,"gun_rounds":56,"heavy_damage":24.0,"heavy_hits":4,"heavy_rounds":16,"small_damage":39.0,"small_hits":14,"small_rounds":40,"storm":55.444}],"final_hp":[0,32.656],"winner":1,"reason":"elimination","tick":3451,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"mixed_racks","price_set":"initial","mode":"ffa","map":"strait","seed":31,"mirror":false,"budget":4764,"labels":["ca_light_heavy","ca_medium_torpedoes"],"spent":[4764,4752],"metrics":[{"gun_damage":54.0,"gun_hits":15,"gun_rounds":56,"heavy_damage":24.0,"heavy_hits":4,"heavy_rounds":16,"small_damage":30.0,"small_hits":11,"small_rounds":40,"storm":66.902},{"gun_damage":12.0,"gun_hits":4,"gun_rounds":30,"medium_damage":12.0,"medium_hits":4,"medium_rounds":30,"storm":42.8,"torpedo_rounds":18}],"final_hp":[18.198,0],"winner":0,"reason":"elimination","tick":3567,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"mixed_racks","price_set":"initial","mode":"ffa","map":"strait","seed":31,"mirror":true,"budget":4764,"labels":["ca_medium_torpedoes","ca_light_heavy"],"spent":[4752,4764],"metrics":[{"gun_damage":6.0,"gun_hits":2,"gun_rounds":30,"medium_damage":6.0,"medium_hits":2,"medium_rounds":30,"storm":30.8,"torpedo_rounds":18},{"gun_damage":66.0,"gun_hits":19,"gun_rounds":56,"heavy_damage":24.0,"heavy_hits":4,"heavy_rounds":16,"small_damage":42.0,"small_hits":15,"small_rounds":40,"storm":52.531}],"final_hp":[0,38.569],"winner":1,"reason":"elimination","tick":3422,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"mixed_racks","price_set":"initial","mode":"ffa","map":"atoll","seed":7,"mirror":false,"budget":4764,"labels":["ca_light_heavy","ca_medium_torpedoes"],"spent":[4764,4752],"metrics":[{"gun_damage":4.0,"gun_hits":4,"gun_rounds":33,"heavy_rounds":8,"small_damage":4.0,"small_hits":4,"small_rounds":25,"storm":17.1},{"gun_damage":80.0,"gun_hits":10,"gun_rounds":24,"medium_damage":80.0,"medium_hits":10,"medium_rounds":24,"torpedo_rounds":18}],"final_hp":[0,92.8],"winner":1,"reason":"elimination","tick":2741,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"mixed_racks","price_set":"initial","mode":"ffa","map":"atoll","seed":7,"mirror":true,"budget":4764,"labels":["ca_medium_torpedoes","ca_light_heavy"],"spent":[4752,4764],"metrics":[{"gun_damage":36.0,"gun_hits":6,"gun_rounds":18,"medium_damage":36.0,"medium_hits":6,"medium_rounds":18,"storm":95.8,"torpedo_rounds":9},{"gun_damage":1.0,"gun_hits":1,"gun_rounds":23,"heavy_rounds":8,"small_damage":1.0,"small_hits":1,"small_rounds":15,"storm":45.151}],"final_hp":[0,15.948],"winner":1,"reason":"elimination","tick":3415,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"mixed_racks","price_set":"initial","mode":"ffa","map":"atoll","seed":31,"mirror":false,"budget":4764,"labels":["ca_light_heavy","ca_medium_torpedoes"],"spent":[4764,4752],"metrics":[{"gun_damage":25.0,"gun_hits":10,"gun_rounds":37,"heavy_damage":18.0,"heavy_hits":3,"heavy_rounds":12,"small_damage":7.0,"small_hits":7,"small_rounds":25,"storm":23.1},{"gun_damage":74.0,"gun_hits":13,"gun_rounds":30,"medium_damage":74.0,"medium_hits":13,"medium_rounds":30,"torpedo_rounds":18}],"final_hp":[0,71.8],"winner":1,"reason":"elimination","tick":2856,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"mixed_racks","price_set":"initial","mode":"ffa","map":"atoll","seed":31,"mirror":true,"budget":4764,"labels":["ca_medium_torpedoes","ca_light_heavy"],"spent":[4752,4764],"metrics":[{"gun_damage":42.0,"gun_hits":6,"gun_rounds":18,"medium_damage":42.0,"medium_hits":6,"medium_rounds":18,"storm":96.8,"torpedo_rounds":9},{"gun_rounds":23,"heavy_rounds":8,"small_rounds":15,"storm":46.122}],"final_hp":[0,8.977],"winner":1,"reason":"elimination","tick":3425,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"guns_air","price_set":"initial","mode":"ffa","map":"strait","seed":7,"mirror":false,"budget":4356,"labels":["cve_guns","cve_air3"],"spent":[4338,4330],"metrics":[{"gun_rounds":6,"heavy_rounds":6,"ship_aa":34.192},{"air_damage":86.475,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":6,"storm":38.43}],"final_hp":[0,31.57],"winner":1,"reason":"elimination","tick":2538,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"guns_air","price_set":"initial","mode":"ffa","map":"strait","seed":7,"mirror":true,"budget":4356,"labels":["cve_air3","cve_guns"],"spent":[4330,4338],"metrics":[{"air_damage":86.475,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":6,"storm":38.43},{"gun_rounds":6,"heavy_rounds":6,"ship_aa":34.192}],"final_hp":[31.57,0],"winner":0,"reason":"elimination","tick":2538,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"guns_air","price_set":"initial","mode":"ffa","map":"strait","seed":31,"mirror":false,"budget":4356,"labels":["cve_guns","cve_air3"],"spent":[4338,4330],"metrics":[{"gun_rounds":6,"heavy_rounds":6,"ship_aa":34.192},{"air_damage":86.475,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":6,"storm":38.43}],"final_hp":[0,31.57],"winner":1,"reason":"elimination","tick":2538,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"guns_air","price_set":"initial","mode":"ffa","map":"strait","seed":31,"mirror":true,"budget":4356,"labels":["cve_air3","cve_guns"],"spent":[4330,4338],"metrics":[{"air_damage":86.475,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":6,"storm":38.43},{"gun_rounds":6,"heavy_rounds":6,"ship_aa":34.192}],"final_hp":[31.57,0],"winner":0,"reason":"elimination","tick":2538,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"guns_air","price_set":"initial","mode":"ffa","map":"atoll","seed":7,"mirror":false,"budget":4356,"labels":["cve_guns","cve_air3"],"spent":[4338,4330],"metrics":[{"gun_damage":3.0,"gun_hits":1,"gun_rounds":24,"heavy_rounds":18,"ship_aa":34.218,"small_damage":3.0,"small_hits":1,"small_rounds":6,"storm":2.65},{"air_damage":68.65,"air_hits":5,"air_rounds":5,"launches":6,"lost_planes":6,"storm":25.9}],"final_hp":[0,41.1],"winner":1,"reason":"elimination","tick":2472,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"guns_air","price_set":"initial","mode":"ffa","map":"atoll","seed":7,"mirror":true,"budget":4356,"labels":["cve_air3","cve_guns"],"spent":[4330,4338],"metrics":[{"air_damage":68.65,"air_hits":5,"air_rounds":5,"launches":6,"lost_planes":6,"storm":25.9},{"gun_rounds":24,"heavy_rounds":18,"ship_aa":34.218,"small_rounds":6,"storm":2.65}],"final_hp":[44.1,0],"winner":0,"reason":"elimination","tick":2472,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"guns_air","price_set":"initial","mode":"ffa","map":"atoll","seed":31,"mirror":false,"budget":4356,"labels":["cve_guns","cve_air3"],"spent":[4338,4330],"metrics":[{"gun_damage":3.0,"gun_hits":1,"gun_rounds":24,"heavy_rounds":18,"ship_aa":34.218,"small_damage":3.0,"small_hits":1,"small_rounds":6,"storm":2.65},{"air_damage":68.65,"air_hits":5,"air_rounds":5,"launches":6,"lost_planes":6,"storm":25.9}],"final_hp":[0,41.1],"winner":1,"reason":"elimination","tick":2472,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"guns_air","price_set":"initial","mode":"ffa","map":"atoll","seed":31,"mirror":true,"budget":4356,"labels":["cve_air3","cve_guns"],"spent":[4330,4338],"metrics":[{"air_damage":68.65,"air_hits":5,"air_rounds":5,"launches":6,"lost_planes":6,"storm":25.9},{"gun_damage":5.0,"gun_hits":2,"gun_rounds":24,"heavy_rounds":18,"ship_aa":34.218,"small_damage":5.0,"small_hits":2,"small_rounds":6,"storm":2.65}],"final_hp":[39.1,0],"winner":0,"reason":"elimination","tick":2472,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"discount_air","price_set":"discount_air","mode":"ffa","map":"strait","seed":7,"mirror":false,"budget":4356,"labels":["cve_guns","cve_air4"],"spent":[4338,4355],"metrics":[{"gun_rounds":12,"heavy_rounds":12,"ship_aa":31.149},{"air_damage":72.825,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":5,"storm":15.965}],"final_hp":[0,56.935],"winner":1,"reason":"elimination","tick":2280,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"discount_air","price_set":"discount_air","mode":"ffa","map":"strait","seed":7,"mirror":true,"budget":4356,"labels":["cve_air4","cve_guns"],"spent":[4355,4338],"metrics":[{"air_damage":72.825,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":5,"storm":15.965},{"gun_rounds":12,"heavy_rounds":12,"ship_aa":31.149}],"final_hp":[56.935,0],"winner":0,"reason":"elimination","tick":2280,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"discount_air","price_set":"discount_air","mode":"ffa","map":"strait","seed":31,"mirror":false,"budget":4356,"labels":["cve_guns","cve_air4"],"spent":[4338,4355],"metrics":[{"gun_rounds":12,"heavy_rounds":12,"ship_aa":31.149},{"air_damage":72.825,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":5,"storm":15.965}],"final_hp":[0,56.935],"winner":1,"reason":"elimination","tick":2280,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"discount_air","price_set":"discount_air","mode":"ffa","map":"strait","seed":31,"mirror":true,"budget":4356,"labels":["cve_air4","cve_guns"],"spent":[4355,4338],"metrics":[{"air_damage":72.825,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":5,"storm":15.965},{"gun_rounds":12,"heavy_rounds":12,"ship_aa":31.149}],"final_hp":[56.935,0],"winner":0,"reason":"elimination","tick":2280,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"discount_air","price_set":"discount_air","mode":"ffa","map":"atoll","seed":7,"mirror":false,"budget":4356,"labels":["cve_guns","cve_air4"],"spent":[4338,4355],"metrics":[{"gun_rounds":14,"heavy_rounds":12,"ship_aa":33.868,"small_rounds":2},{"air_damage":72.825,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":5,"storm":20.849}],"final_hp":[0,52.051],"winner":1,"reason":"elimination","tick":2448,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"discount_air","price_set":"discount_air","mode":"ffa","map":"atoll","seed":7,"mirror":true,"budget":4356,"labels":["cve_air4","cve_guns"],"spent":[4355,4338],"metrics":[{"air_damage":72.825,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":5,"storm":20.412},{"gun_rounds":14,"heavy_rounds":12,"ship_aa":33.887,"small_rounds":2}],"final_hp":[52.488,0],"winner":0,"reason":"elimination","tick":2447,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"discount_air","price_set":"discount_air","mode":"ffa","map":"atoll","seed":31,"mirror":false,"budget":4356,"labels":["cve_guns","cve_air4"],"spent":[4338,4355],"metrics":[{"gun_rounds":14,"heavy_rounds":12,"ship_aa":33.868,"small_rounds":2},{"air_damage":72.825,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":5,"storm":20.849}],"final_hp":[0,52.051],"winner":1,"reason":"elimination","tick":2448,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"discount_air","price_set":"discount_air","mode":"ffa","map":"atoll","seed":31,"mirror":true,"budget":4356,"labels":["cve_air4","cve_guns"],"spent":[4355,4338],"metrics":[{"air_damage":72.825,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":5,"storm":20.412},{"gun_rounds":14,"heavy_rounds":12,"ship_aa":33.887,"small_rounds":2}],"final_hp":[52.488,0],"winner":0,"reason":"elimination","tick":2447,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"premium_air","price_set":"premium_air","mode":"ffa","map":"strait","seed":7,"mirror":false,"budget":4356,"labels":["cve_guns","cve_air2"],"spent":[4338,4356],"metrics":[{"gun_rounds":6,"heavy_rounds":6,"ship_aa":5.54},{"air_damage":79.65,"air_hits":6,"air_rounds":6,"launches":6}],"final_hp":[0,67.7],"winner":1,"reason":"elimination","tick":2467,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"premium_air","price_set":"premium_air","mode":"ffa","map":"strait","seed":7,"mirror":true,"budget":4356,"labels":["cve_air2","cve_guns"],"spent":[4356,4338],"metrics":[{"air_damage":79.65,"air_hits":6,"air_rounds":6,"launches":6},{"gun_rounds":6,"heavy_rounds":6,"ship_aa":5.54}],"final_hp":[67.7,0],"winner":0,"reason":"elimination","tick":2467,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"premium_air","price_set":"premium_air","mode":"ffa","map":"strait","seed":31,"mirror":false,"budget":4356,"labels":["cve_guns","cve_air2"],"spent":[4338,4356],"metrics":[{"gun_rounds":6,"heavy_rounds":6,"ship_aa":5.54},{"air_damage":79.65,"air_hits":6,"air_rounds":6,"launches":6}],"final_hp":[0,67.7],"winner":1,"reason":"elimination","tick":2467,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"premium_air","price_set":"premium_air","mode":"ffa","map":"strait","seed":31,"mirror":true,"budget":4356,"labels":["cve_air2","cve_guns"],"spent":[4356,4338],"metrics":[{"air_damage":79.65,"air_hits":6,"air_rounds":6,"launches":6},{"gun_rounds":6,"heavy_rounds":6,"ship_aa":5.54}],"final_hp":[67.7,0],"winner":0,"reason":"elimination","tick":2467,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"premium_air","price_set":"premium_air","mode":"ffa","map":"atoll","seed":7,"mirror":false,"budget":4356,"labels":["cve_guns","cve_air2"],"spent":[4338,4356],"metrics":[{"gun_rounds":12,"heavy_rounds":12,"ship_aa":3.923},{"air_damage":86.475,"air_hits":6,"air_rounds":6,"launches":6,"storm":11.577}],"final_hp":[0,56.123],"winner":1,"reason":"elimination","tick":2466,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"premium_air","price_set":"premium_air","mode":"ffa","map":"atoll","seed":7,"mirror":true,"budget":4356,"labels":["cve_air2","cve_guns"],"spent":[4356,4338],"metrics":[{"air_damage":86.475,"air_hits":6,"air_rounds":6,"launches":6,"storm":11.103},{"gun_rounds":12,"heavy_rounds":12,"ship_aa":3.79}],"final_hp":[56.597,0],"winner":0,"reason":"elimination","tick":2457,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"premium_air","price_set":"premium_air","mode":"ffa","map":"atoll","seed":31,"mirror":false,"budget":4356,"labels":["cve_guns","cve_air2"],"spent":[4338,4356],"metrics":[{"gun_rounds":12,"heavy_rounds":12,"ship_aa":3.923},{"air_damage":86.475,"air_hits":6,"air_rounds":6,"launches":6,"storm":11.577}],"final_hp":[0,56.123],"winner":1,"reason":"elimination","tick":2466,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"scenario":"premium_air","price_set":"premium_air","mode":"ffa","map":"atoll","seed":31,"mirror":true,"budget":4356,"labels":["cve_air2","cve_guns"],"spent":[4356,4338],"metrics":[{"air_damage":86.475,"air_hits":6,"air_rounds":6,"launches":6,"storm":11.103},{"gun_rounds":12,"heavy_rounds":12,"ship_aa":3.79}],"final_hp":[56.597,0],"winner":0,"reason":"elimination","tick":2457,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"scenario":"team_air","price_set":"initial","mode":"team","map":"strait","seed":7,"mirror":false,"budget":26376,"labels":["cve_guns","preset_dd","preset_ca","preset_bb","cv_escort","cve_air3","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4338,2358,5260,7952,6220,4330,2358,5260,7952,6220],"metrics":[{"gun_damage":82.0,"gun_hits":18,"gun_rounds":32,"heavy_damage":36.0,"heavy_hits":6,"heavy_rounds":12,"ship_aa":0.706,"small_damage":46.0,"small_hits":12,"small_rounds":20},{"gun_damage":8.0,"gun_hits":4,"gun_rounds":10,"ship_aa":14.461,"small_damage":8.0,"small_hits":4,"small_rounds":10,"torpedo_rounds":15},{"gun_damage":52.0,"gun_hits":13,"gun_rounds":36,"medium_damage":52.0,"medium_hits":13,"medium_rounds":36,"ship_aa":31.472,"torpedo_rounds":5},{"gun_damage":60.0,"gun_hits":13,"gun_rounds":63,"heavy_damage":42.0,"heavy_hits":6,"heavy_rounds":36,"ship_aa":25.485,"small_damage":18.0,"small_hits":7,"small_rounds":27},{"launches":1,"lost_planes":6,"ship_aa":11.852},{"air_damage":132.875,"air_hits":7,"air_rounds":7,"air_spotted_enemy_ticks":773,"fighter_aa":35.388,"launches":8,"lost_planes":11},{"gun_damage":38.0,"gun_hits":12,"gun_rounds":18,"small_damage":38.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":72.0,"gun_hits":18,"gun_rounds":48,"medium_damage":72.0,"medium_hits":18,"medium_rounds":48,"torpedo_rounds":5},{"gun_damage":77.0,"gun_hits":20,"gun_rounds":45,"heavy_damage":54.0,"heavy_hits":9,"heavy_rounds":27,"small_damage":23.0,"small_hits":11,"small_rounds":18},{"air_damage":57.0,"air_hits":6,"air_rounds":6,"launches":6,"lost_planes":4}],"final_hp":[0,0,0,103.5,9.125,18.0,0,0,170.0,105.5],"winner":1,"reason":"capture","tick":3180,"scores":[220,1010],"kills":[0,0,0,2,0,0,1,1,1,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_air","price_set":"initial","mode":"team","map":"strait","seed":7,"mirror":true,"budget":26376,"labels":["cve_air3","preset_dd","preset_ca","preset_bb","cv_escort","cve_guns","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4330,2358,5260,7952,6220,4338,2358,5260,7952,6220],"metrics":[{"air_damage":46.0,"air_hits":3,"air_rounds":3,"air_spotted_enemy_ticks":606,"fighter_aa":35.388,"launches":4,"lost_planes":8},{"gun_damage":38.0,"gun_hits":12,"gun_rounds":18,"small_damage":38.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":80.0,"gun_hits":20,"gun_rounds":48,"medium_damage":80.0,"medium_hits":20,"medium_rounds":48,"torpedo_rounds":5},{"gun_damage":79.0,"gun_hits":20,"gun_rounds":36,"heavy_damage":54.0,"heavy_hits":9,"heavy_rounds":18,"small_damage":25.0,"small_hits":11,"small_rounds":18},{"air_damage":65.0,"air_hits":7,"air_rounds":7,"launches":7,"lost_planes":6},{"gun_damage":85.0,"gun_hits":19,"gun_rounds":32,"heavy_damage":36.0,"heavy_hits":6,"heavy_rounds":12,"ship_aa":0.672,"small_damage":49.0,"small_hits":13,"small_rounds":20},{"gun_damage":8.0,"gun_hits":4,"gun_rounds":10,"ship_aa":14.154,"small_damage":8.0,"small_hits":4,"small_rounds":10,"torpedo_rounds":15},{"gun_damage":72.0,"gun_hits":18,"gun_rounds":48,"medium_damage":72.0,"medium_hits":18,"medium_rounds":48,"ship_aa":32.436,"torpedo_rounds":5},{"gun_damage":167.0,"gun_hits":31,"gun_rounds":99,"heavy_damage":149.0,"heavy_hits":24,"heavy_rounds":72,"ship_aa":21.728,"small_damage":18.0,"small_hits":7,"small_rounds":27},{"launches":1,"lost_planes":6,"ship_aa":8.243}],"final_hp":[0,0,0,170.0,0,0,0,0,146.0,45.5],"winner":0,"reason":"capture","tick":8920,"scores":[1000,850],"kills":[0,1,1,1,0,0,0,1,3,0],"ranks":[1,1,1,1,1,2,2,2,2,2],"survival_points":[]},
+    {"scenario":"team_air","price_set":"initial","mode":"team","map":"strait","seed":31,"mirror":false,"budget":26376,"labels":["cve_guns","preset_dd","preset_ca","preset_bb","cv_escort","cve_air3","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4338,2358,5260,7952,6220,4330,2358,5260,7952,6220],"metrics":[{"gun_damage":82.0,"gun_hits":18,"gun_rounds":32,"heavy_damage":36.0,"heavy_hits":6,"heavy_rounds":12,"ship_aa":0.706,"small_damage":46.0,"small_hits":12,"small_rounds":20},{"gun_damage":8.0,"gun_hits":4,"gun_rounds":10,"ship_aa":14.461,"small_damage":8.0,"small_hits":4,"small_rounds":10,"torpedo_rounds":15},{"gun_damage":52.0,"gun_hits":13,"gun_rounds":36,"medium_damage":52.0,"medium_hits":13,"medium_rounds":36,"ship_aa":31.472,"torpedo_rounds":5},{"gun_damage":60.0,"gun_hits":13,"gun_rounds":63,"heavy_damage":42.0,"heavy_hits":6,"heavy_rounds":36,"ship_aa":25.485,"small_damage":18.0,"small_hits":7,"small_rounds":27},{"launches":1,"lost_planes":6,"ship_aa":11.852},{"air_damage":132.875,"air_hits":7,"air_rounds":7,"air_spotted_enemy_ticks":773,"fighter_aa":35.388,"launches":8,"lost_planes":11},{"gun_damage":38.0,"gun_hits":12,"gun_rounds":18,"small_damage":38.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":72.0,"gun_hits":18,"gun_rounds":48,"medium_damage":72.0,"medium_hits":18,"medium_rounds":48,"torpedo_rounds":5},{"gun_damage":77.0,"gun_hits":20,"gun_rounds":45,"heavy_damage":54.0,"heavy_hits":9,"heavy_rounds":27,"small_damage":23.0,"small_hits":11,"small_rounds":18},{"air_damage":57.0,"air_hits":6,"air_rounds":6,"launches":6,"lost_planes":4}],"final_hp":[0,0,0,103.5,9.125,18.0,0,0,170.0,105.5],"winner":1,"reason":"capture","tick":3180,"scores":[220,1000],"kills":[0,0,0,2,0,0,1,1,1,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_air","price_set":"initial","mode":"team","map":"strait","seed":31,"mirror":true,"budget":26376,"labels":["cve_air3","preset_dd","preset_ca","preset_bb","cv_escort","cve_guns","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4330,2358,5260,7952,6220,4338,2358,5260,7952,6220],"metrics":[{"air_damage":46.0,"air_hits":3,"air_rounds":3,"air_spotted_enemy_ticks":606,"fighter_aa":35.388,"launches":4,"lost_planes":8},{"gun_damage":39.0,"gun_hits":12,"gun_rounds":18,"small_damage":39.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":88.0,"gun_hits":22,"gun_rounds":48,"medium_damage":88.0,"medium_hits":22,"medium_rounds":48,"torpedo_rounds":5},{"gun_damage":82.0,"gun_hits":21,"gun_rounds":39,"heavy_damage":48.0,"heavy_hits":8,"heavy_rounds":18,"small_damage":34.0,"small_hits":13,"small_rounds":21},{"air_damage":65.0,"air_hits":7,"air_rounds":7,"launches":7,"lost_planes":6},{"gun_damage":84.0,"gun_hits":19,"gun_rounds":32,"heavy_damage":36.0,"heavy_hits":6,"heavy_rounds":12,"ship_aa":0.672,"small_damage":48.0,"small_hits":13,"small_rounds":20},{"gun_damage":8.0,"gun_hits":4,"gun_rounds":10,"ship_aa":14.154,"small_damage":8.0,"small_hits":4,"small_rounds":10,"torpedo_rounds":15},{"gun_damage":84.0,"gun_hits":21,"gun_rounds":48,"medium_damage":84.0,"medium_hits":21,"medium_rounds":48,"ship_aa":32.436,"torpedo_damage":170.0,"torpedo_hits":4,"torpedo_rounds":10},{"gun_damage":166.0,"gun_hits":30,"gun_rounds":99,"heavy_damage":150.0,"heavy_hits":24,"heavy_rounds":72,"ship_aa":21.728,"small_damage":16.0,"small_hits":6,"small_rounds":27},{"launches":1,"lost_planes":6,"ship_aa":8.243}],"final_hp":[0,0,0,0,0,0,0,0,146.0,44.5],"winner":1,"reason":"elimination","tick":6117,"scores":[290,560],"kills":[0,1,1,1,0,0,0,2,3,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_premium_air","price_set":"premium_air","mode":"team","map":"strait","seed":7,"mirror":false,"budget":26376,"labels":["cve_guns","preset_dd","preset_ca","preset_bb","cv_escort","cve_air2","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4338,2358,5260,7952,6450,4356,2358,5260,7952,6450],"metrics":[{"gun_damage":82.0,"gun_hits":18,"gun_rounds":32,"heavy_damage":36.0,"heavy_hits":6,"heavy_rounds":12,"ship_aa":0.37,"small_damage":46.0,"small_hits":12,"small_rounds":20},{"gun_damage":8.0,"gun_hits":4,"gun_rounds":10,"ship_aa":4.52,"small_damage":8.0,"small_hits":4,"small_rounds":10,"torpedo_rounds":15},{"gun_damage":52.0,"gun_hits":13,"gun_rounds":36,"medium_damage":52.0,"medium_hits":13,"medium_rounds":36,"ship_aa":12.06,"torpedo_rounds":5},{"gun_damage":80.0,"gun_hits":17,"gun_rounds":72,"heavy_damage":62.0,"heavy_hits":10,"heavy_rounds":45,"ship_aa":43.191,"small_damage":18.0,"small_hits":7,"small_rounds":27},{"air_damage":82.0,"air_hits":8,"air_rounds":8,"launches":9,"lost_planes":3,"ship_aa":12.388},{"air_damage":149.0,"air_hits":7,"air_rounds":8,"air_spotted_enemy_ticks":440,"launches":10,"lost_planes":7,"ship_aa":0.246},{"gun_damage":38.0,"gun_hits":12,"gun_rounds":18,"ship_aa":4.486,"small_damage":38.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":72.0,"gun_hits":18,"gun_rounds":48,"medium_damage":72.0,"medium_hits":18,"medium_rounds":48,"torpedo_rounds":5},{"gun_damage":77.0,"gun_hits":20,"gun_rounds":45,"heavy_damage":54.0,"heavy_hits":9,"heavy_rounds":27,"ship_aa":1.156,"small_damage":23.0,"small_hits":11,"small_rounds":18},{"air_damage":65.0,"air_hits":7,"air_rounds":7,"launches":7,"lost_planes":6,"ship_aa":11.766}],"final_hp":[0,0,0,53.0,35.5,15.7,0,0,170.0,0],"winner":1,"reason":"capture","tick":4420,"scores":[280,1000],"kills":[0,0,0,2,1,0,1,1,1,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_premium_air","price_set":"premium_air","mode":"team","map":"strait","seed":7,"mirror":true,"budget":26376,"labels":["cve_air2","preset_dd","preset_ca","preset_bb","cv_escort","cve_guns","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4356,2358,5260,7952,6450,4338,2358,5260,7952,6450],"metrics":[{"air_damage":46.0,"air_hits":3,"air_rounds":3,"air_spotted_enemy_ticks":256,"launches":3,"lost_planes":2,"ship_aa":0.156},{"gun_damage":38.0,"gun_hits":12,"gun_rounds":18,"ship_aa":4.168,"small_damage":38.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":80.0,"gun_hits":20,"gun_rounds":48,"medium_damage":80.0,"medium_hits":20,"medium_rounds":48,"torpedo_rounds":5},{"gun_damage":79.0,"gun_hits":20,"gun_rounds":36,"heavy_damage":54.0,"heavy_hits":9,"heavy_rounds":18,"ship_aa":13.108,"small_damage":25.0,"small_hits":11,"small_rounds":18},{"air_damage":57.0,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":6,"ship_aa":12.608},{"gun_damage":85.0,"gun_hits":19,"gun_rounds":32,"heavy_damage":36.0,"heavy_hits":6,"heavy_rounds":12,"ship_aa":0.417,"small_damage":49.0,"small_hits":13,"small_rounds":20},{"gun_damage":8.0,"gun_hits":4,"gun_rounds":10,"ship_aa":4.957,"small_damage":8.0,"small_hits":4,"small_rounds":10,"torpedo_rounds":15},{"gun_damage":76.0,"gun_hits":19,"gun_rounds":48,"medium_damage":76.0,"medium_hits":19,"medium_rounds":48,"ship_aa":12.83,"torpedo_rounds":5},{"gun_damage":94.0,"gun_hits":19,"gun_rounds":72,"heavy_damage":76.0,"heavy_hits":12,"heavy_rounds":45,"ship_aa":20.538,"small_damage":18.0,"small_hits":7,"small_rounds":27},{"air_damage":90.0,"air_hits":9,"air_rounds":9,"launches":10,"lost_planes":6,"ship_aa":7.485}],"final_hp":[0,0,0,162.0,0,0,0,0,154.0,45.5],"winner":0,"reason":"capture","tick":6220,"scores":[1000,610],"kills":[0,1,1,1,0,0,0,1,3,0],"ranks":[1,1,1,1,1,2,2,2,2,2],"survival_points":[]},
+    {"scenario":"team_premium_air","price_set":"premium_air","mode":"team","map":"strait","seed":31,"mirror":false,"budget":26376,"labels":["cve_guns","preset_dd","preset_ca","preset_bb","cv_escort","cve_air2","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4338,2358,5260,7952,6450,4356,2358,5260,7952,6450],"metrics":[{"gun_damage":82.0,"gun_hits":18,"gun_rounds":32,"heavy_damage":36.0,"heavy_hits":6,"heavy_rounds":12,"ship_aa":0.37,"small_damage":46.0,"small_hits":12,"small_rounds":20},{"gun_damage":8.0,"gun_hits":4,"gun_rounds":10,"ship_aa":4.52,"small_damage":8.0,"small_hits":4,"small_rounds":10,"torpedo_rounds":15},{"gun_damage":52.0,"gun_hits":13,"gun_rounds":36,"medium_damage":52.0,"medium_hits":13,"medium_rounds":36,"ship_aa":12.06,"torpedo_rounds":5},{"gun_damage":87.0,"gun_hits":18,"gun_rounds":72,"heavy_damage":69.0,"heavy_hits":11,"heavy_rounds":45,"ship_aa":43.191,"small_damage":18.0,"small_hits":7,"small_rounds":27},{"air_damage":82.0,"air_hits":8,"air_rounds":8,"launches":9,"lost_planes":3,"ship_aa":12.388},{"air_damage":149.0,"air_hits":7,"air_rounds":8,"air_spotted_enemy_ticks":440,"launches":10,"lost_planes":7,"ship_aa":0.246},{"gun_damage":38.0,"gun_hits":12,"gun_rounds":18,"ship_aa":4.486,"small_damage":38.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":72.0,"gun_hits":18,"gun_rounds":48,"medium_damage":72.0,"medium_hits":18,"medium_rounds":48,"torpedo_rounds":5},{"gun_damage":77.0,"gun_hits":20,"gun_rounds":45,"heavy_damage":54.0,"heavy_hits":9,"heavy_rounds":27,"ship_aa":1.156,"small_damage":23.0,"small_hits":11,"small_rounds":18},{"air_damage":65.0,"air_hits":7,"air_rounds":7,"launches":7,"lost_planes":6,"ship_aa":12.282}],"final_hp":[0,0,0,53.0,35.5,15.7,0,0,170.0,0],"winner":1,"reason":"capture","tick":4420,"scores":[280,1000],"kills":[0,0,0,3,0,0,1,1,1,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_premium_air","price_set":"premium_air","mode":"team","map":"strait","seed":31,"mirror":true,"budget":26376,"labels":["cve_air2","preset_dd","preset_ca","preset_bb","cv_escort","cve_guns","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4356,2358,5260,7952,6450,4338,2358,5260,7952,6450],"metrics":[{"air_damage":46.0,"air_hits":3,"air_rounds":3,"air_spotted_enemy_ticks":256,"launches":3,"lost_planes":2,"ship_aa":0.156},{"gun_damage":39.0,"gun_hits":12,"gun_rounds":18,"ship_aa":4.168,"small_damage":39.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":88.0,"gun_hits":22,"gun_rounds":48,"medium_damage":88.0,"medium_hits":22,"medium_rounds":48,"torpedo_rounds":5},{"gun_damage":82.0,"gun_hits":21,"gun_rounds":39,"heavy_damage":48.0,"heavy_hits":8,"heavy_rounds":18,"ship_aa":1.159,"small_damage":34.0,"small_hits":13,"small_rounds":21},{"air_damage":57.0,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":6,"ship_aa":12.608},{"gun_damage":84.0,"gun_hits":19,"gun_rounds":32,"heavy_damage":36.0,"heavy_hits":6,"heavy_rounds":12,"ship_aa":0.417,"small_damage":48.0,"small_hits":13,"small_rounds":20},{"gun_damage":8.0,"gun_hits":4,"gun_rounds":10,"ship_aa":4.957,"small_damage":8.0,"small_hits":4,"small_rounds":10,"torpedo_rounds":15},{"gun_damage":72.0,"gun_hits":18,"gun_rounds":48,"medium_damage":72.0,"medium_hits":18,"medium_rounds":48,"ship_aa":12.83,"torpedo_damage":170.0,"torpedo_hits":4,"torpedo_rounds":10},{"gun_damage":96.0,"gun_hits":20,"gun_rounds":72,"heavy_damage":75.0,"heavy_hits":12,"heavy_rounds":45,"ship_aa":20.538,"small_damage":21.0,"small_hits":8,"small_rounds":27},{"air_damage":82.0,"air_hits":8,"air_rounds":8,"launches":8,"lost_planes":3,"ship_aa":7.485}],"final_hp":[0,0,0,0,0,0,0,0,154.0,44.5],"winner":1,"reason":"elimination","tick":3927,"scores":[520,280],"kills":[0,1,1,1,0,0,0,2,3,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_tubes","price_set":"initial","mode":"team","map":"strait","seed":7,"mirror":false,"budget":25584,"labels":["ca_guns","preset_bb","preset_cve","ca_light_heavy","ca_guns","ca_torpedoes","preset_bb","preset_cve","ca_light_heavy","ca_guns"],"spent":[4246,7952,4330,4764,4246,4265,7952,4330,4764,4246],"metrics":[{"gun_damage":32.0,"gun_hits":4,"gun_rounds":18,"medium_damage":32.0,"medium_hits":4,"medium_rounds":18,"ship_aa":5.565},{"gun_damage":140.0,"gun_hits":21,"gun_rounds":54,"heavy_damage":126.0,"heavy_hits":9,"heavy_rounds":27,"ship_aa":5.034,"small_damage":14.0,"small_hits":12,"small_rounds":27},{"air_damage":195.35,"air_hits":8,"air_rounds":8,"fighter_aa":63.71,"launches":9,"lost_planes":18,"ship_aa":0.611},{"gun_rounds":28,"heavy_rounds":28,"ship_aa":3.789},{"gun_damage":9.0,"gun_hits":3,"gun_rounds":18,"medium_damage":9.0,"medium_hits":3,"medium_rounds":18,"ship_aa":13.197},{"ship_aa":6.606,"torpedo_damage":167.1,"torpedo_hits":8,"torpedo_rounds":75},{"gun_damage":153.0,"gun_hits":23,"gun_rounds":57,"heavy_damage":138.0,"heavy_hits":11,"heavy_rounds":27,"ship_aa":5.98,"small_damage":15.0,"small_hits":12,"small_rounds":30},{"air_damage":112.4,"air_hits":4,"air_rounds":4,"fighter_aa":58.314,"launches":7,"lost_planes":18,"ship_aa":1.565},{"gun_rounds":32,"heavy_rounds":32,"ship_aa":9.697},{"gun_damage":36.0,"gun_hits":12,"gun_rounds":18,"medium_damage":36.0,"medium_hits":12,"medium_rounds":18,"ship_aa":15.95}],"final_hp":[69.9,0,0,0,0,70.275,0,70.0,24.275,0],"winner":1,"reason":"capture","tick":6920,"scores":[990,1000],"kills":[0,1,1,0,0,2,2,0,0,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_tubes","price_set":"initial","mode":"team","map":"strait","seed":7,"mirror":true,"budget":25584,"labels":["ca_torpedoes","preset_bb","preset_cve","ca_light_heavy","ca_guns","ca_guns","preset_bb","preset_cve","ca_light_heavy","ca_guns"],"spent":[4265,7952,4330,4764,4246,4246,7952,4330,4764,4246],"metrics":[{"ship_aa":6.311,"torpedo_damage":76.775,"torpedo_hits":4,"torpedo_rounds":75},{"gun_damage":151.0,"gun_hits":21,"gun_rounds":57,"heavy_damage":138.0,"heavy_hits":11,"heavy_rounds":27,"ship_aa":6.503,"small_damage":13.0,"small_hits":10,"small_rounds":30},{"air_damage":236.025,"air_hits":10,"air_rounds":10,"fighter_aa":62.646,"launches":12,"lost_planes":18,"ship_aa":0.506},{"gun_rounds":32,"heavy_rounds":32,"ship_aa":3.142},{"gun_damage":27.0,"gun_hits":9,"gun_rounds":18,"medium_damage":27.0,"medium_hits":9,"medium_rounds":18,"ship_aa":12.949},{"gun_damage":8.0,"gun_hits":1,"gun_rounds":24,"medium_damage":8.0,"medium_hits":1,"medium_rounds":24,"ship_aa":8.996},{"gun_damage":141.0,"gun_hits":21,"gun_rounds":57,"heavy_damage":126.0,"heavy_hits":9,"heavy_rounds":27,"ship_aa":5.493,"small_damage":15.0,"small_hits":12,"small_rounds":30},{"air_damage":136.8,"air_hits":5,"air_rounds":5,"fighter_aa":58.185,"launches":7,"lost_planes":18,"ship_aa":1.559},{"gun_rounds":20,"heavy_rounds":20,"ship_aa":7.915},{"gun_damage":36.0,"gun_hits":12,"gun_rounds":18,"medium_damage":36.0,"medium_hits":12,"medium_rounds":18,"ship_aa":16.232}],"final_hp":[70.275,0,70.0,72.825,0,46.6,0,0,0,0],"winner":0,"reason":"capture","tick":6920,"scores":[1000,990],"kills":[1,2,1,0,0,0,1,0,0,1],"ranks":[1,1,1,1,1,2,2,2,2,2],"survival_points":[]},
+    {"scenario":"team_tubes","price_set":"initial","mode":"team","map":"strait","seed":31,"mirror":false,"budget":25584,"labels":["ca_guns","preset_bb","preset_cve","ca_light_heavy","ca_guns","ca_torpedoes","preset_bb","preset_cve","ca_light_heavy","ca_guns"],"spent":[4246,7952,4330,4764,4246,4265,7952,4330,4764,4246],"metrics":[{"gun_damage":8.0,"gun_hits":1,"gun_rounds":24,"medium_damage":8.0,"medium_hits":1,"medium_rounds":24,"ship_aa":5.565},{"gun_damage":139.0,"gun_hits":19,"gun_rounds":57,"heavy_damage":126.0,"heavy_hits":9,"heavy_rounds":27,"ship_aa":5.034,"small_damage":13.0,"small_hits":10,"small_rounds":30},{"air_damage":195.35,"air_hits":8,"air_rounds":8,"fighter_aa":63.71,"launches":9,"lost_planes":18,"ship_aa":0.611},{"gun_rounds":28,"heavy_rounds":28,"ship_aa":3.789},{"gun_damage":30.0,"gun_hits":10,"gun_rounds":18,"medium_damage":30.0,"medium_hits":10,"medium_rounds":18,"ship_aa":13.197},{"ship_aa":6.606,"torpedo_damage":167.1,"torpedo_hits":8,"torpedo_rounds":75},{"gun_damage":158.0,"gun_hits":25,"gun_rounds":60,"heavy_damage":132.0,"heavy_hits":10,"heavy_rounds":27,"ship_aa":5.98,"small_damage":26.0,"small_hits":15,"small_rounds":33},{"air_damage":112.4,"air_hits":4,"air_rounds":4,"fighter_aa":58.314,"launches":7,"lost_planes":18,"ship_aa":1.526},{"gun_rounds":32,"heavy_rounds":32,"ship_aa":9.466},{"gun_damage":33.0,"gun_hits":11,"gun_rounds":18,"medium_damage":33.0,"medium_hits":11,"medium_rounds":18,"ship_aa":16.218}],"final_hp":[69.9,0,0,0,0,70.275,0,70.0,24.275,0],"winner":1,"reason":"capture","tick":6920,"scores":[990,1000],"kills":[0,1,0,0,1,2,2,0,0,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_tubes","price_set":"initial","mode":"team","map":"strait","seed":31,"mirror":true,"budget":25584,"labels":["ca_torpedoes","preset_bb","preset_cve","ca_light_heavy","ca_guns","ca_guns","preset_bb","preset_cve","ca_light_heavy","ca_guns"],"spent":[4265,7952,4330,4764,4246,4246,7952,4330,4764,4246],"metrics":[{"ship_aa":6.311,"torpedo_damage":76.775,"torpedo_hits":4,"torpedo_rounds":75},{"gun_damage":145.0,"gun_hits":20,"gun_rounds":57,"heavy_damage":132.0,"heavy_hits":10,"heavy_rounds":27,"ship_aa":6.503,"small_damage":13.0,"small_hits":10,"small_rounds":30},{"air_damage":236.025,"air_hits":10,"air_rounds":10,"fighter_aa":62.646,"launches":12,"lost_planes":18,"ship_aa":0.506},{"gun_rounds":32,"heavy_rounds":32,"ship_aa":3.142},{"gun_damage":36.0,"gun_hits":12,"gun_rounds":18,"medium_damage":36.0,"medium_hits":12,"medium_rounds":18,"ship_aa":12.949},{"gun_rounds":24,"medium_rounds":24,"ship_aa":8.996},{"gun_damage":158.0,"gun_hits":25,"gun_rounds":60,"heavy_damage":132.0,"heavy_hits":10,"heavy_rounds":27,"ship_aa":5.493,"small_damage":26.0,"small_hits":15,"small_rounds":33},{"air_damage":136.8,"air_hits":5,"air_rounds":5,"fighter_aa":58.185,"launches":7,"lost_planes":18,"ship_aa":1.559},{"gun_rounds":20,"heavy_rounds":20,"ship_aa":7.915},{"gun_damage":33.0,"gun_hits":11,"gun_rounds":18,"medium_damage":33.0,"medium_hits":11,"medium_rounds":18,"ship_aa":16.232}],"final_hp":[70.275,0,70.0,72.825,0,46.6,0,0,0,0],"winner":0,"reason":"capture","tick":6920,"scores":[1000,990],"kills":[1,2,1,0,0,0,2,0,0,0],"ranks":[1,1,1,1,1,2,2,2,2,2],"survival_points":[]},
+    {"scenario":"team_cheap_tubes","price_set":"cheap_tubes","mode":"team","map":"strait","seed":7,"mirror":false,"budget":25584,"labels":["ca_guns","preset_bb","preset_cve","ca_light_heavy","ca_guns","ca_four_torpedoes","preset_bb","preset_cve","ca_light_heavy","ca_guns"],"spent":[4246,7952,4330,4764,4246,4282,7952,4330,4764,4246],"metrics":[{"gun_damage":32.0,"gun_hits":4,"gun_rounds":18,"medium_damage":32.0,"medium_hits":4,"medium_rounds":18,"ship_aa":7.922},{"gun_damage":140.0,"gun_hits":21,"gun_rounds":54,"heavy_damage":126.0,"heavy_hits":9,"heavy_rounds":27,"ship_aa":5.03,"small_damage":14.0,"small_hits":12,"small_rounds":27},{"air_damage":194.9,"air_hits":8,"air_rounds":8,"fighter_aa":63.71,"launches":10,"lost_planes":18,"ship_aa":0.436},{"gun_rounds":20,"heavy_rounds":20,"ship_aa":2.7},{"gun_damage":9.0,"gun_hits":3,"gun_rounds":18,"medium_damage":9.0,"medium_hits":3,"medium_rounds":18,"ship_aa":13.197},{"ship_aa":15.412,"torpedo_damage":167.1,"torpedo_hits":8,"torpedo_rounds":80},{"gun_damage":153.0,"gun_hits":23,"gun_rounds":57,"heavy_damage":138.0,"heavy_hits":11,"heavy_rounds":27,"ship_aa":5.504,"small_damage":15.0,"small_hits":12,"small_rounds":30},{"air_damage":135.7,"air_hits":5,"air_rounds":5,"fighter_aa":58.314,"launches":7,"lost_planes":18,"ship_aa":0.411},{"gun_rounds":32,"heavy_rounds":32,"ship_aa":2.611},{"gun_damage":36.0,"gun_hits":12,"gun_rounds":18,"medium_damage":36.0,"medium_hits":12,"medium_rounds":18,"ship_aa":15.95}],"final_hp":[46.6,0,0,0,0,0,0,70.0,97.1,0],"winner":0,"reason":"capture","tick":6940,"scores":[1000,440],"kills":[0,1,2,0,0,2,2,0,0,0],"ranks":[1,1,1,1,1,2,2,2,2,2],"survival_points":[]},
+    {"scenario":"team_cheap_tubes","price_set":"cheap_tubes","mode":"team","map":"strait","seed":7,"mirror":true,"budget":25584,"labels":["ca_four_torpedoes","preset_bb","preset_cve","ca_light_heavy","ca_guns","ca_guns","preset_bb","preset_cve","ca_light_heavy","ca_guns"],"spent":[4282,7952,4330,4764,4246,4246,7952,4330,4764,4246],"metrics":[{"ship_aa":10.232,"torpedo_damage":167.1,"torpedo_hits":8,"torpedo_rounds":100},{"gun_damage":151.0,"gun_hits":21,"gun_rounds":57,"heavy_damage":138.0,"heavy_hits":11,"heavy_rounds":27,"ship_aa":5.955,"small_damage":13.0,"small_hits":10,"small_rounds":30},{"air_damage":169.0,"air_hits":7,"air_rounds":7,"fighter_aa":62.583,"launches":9,"lost_planes":18},{"gun_rounds":32,"heavy_rounds":32},{"gun_damage":27.0,"gun_hits":9,"gun_rounds":18,"medium_damage":27.0,"medium_hits":9,"medium_rounds":18,"ship_aa":12.949},{"gun_damage":8.0,"gun_hits":1,"gun_rounds":24,"medium_damage":8.0,"medium_hits":1,"medium_rounds":24,"ship_aa":9.658},{"gun_damage":141.0,"gun_hits":21,"gun_rounds":57,"heavy_damage":126.0,"heavy_hits":9,"heavy_rounds":27,"ship_aa":5.489,"small_damage":15.0,"small_hits":12,"small_rounds":30},{"air_damage":113.05,"air_hits":4,"air_rounds":4,"fighter_aa":58.185,"launches":7,"lost_planes":18,"ship_aa":1.164},{"gun_rounds":20,"heavy_rounds":20,"ship_aa":7.05},{"gun_damage":36.0,"gun_hits":12,"gun_rounds":18,"medium_damage":36.0,"medium_hits":12,"medium_rounds":18,"ship_aa":16.235}],"final_hp":[71.85,0,70.0,97.1,0,23.3,0,0,0,0],"winner":1,"reason":"capture","tick":6940,"scores":[920,1000],"kills":[2,2,0,0,0,0,1,0,0,1],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_cheap_tubes","price_set":"cheap_tubes","mode":"team","map":"strait","seed":31,"mirror":false,"budget":25584,"labels":["ca_guns","preset_bb","preset_cve","ca_light_heavy","ca_guns","ca_four_torpedoes","preset_bb","preset_cve","ca_light_heavy","ca_guns"],"spent":[4246,7952,4330,4764,4246,4282,7952,4330,4764,4246],"metrics":[{"gun_damage":8.0,"gun_hits":1,"gun_rounds":24,"medium_damage":8.0,"medium_hits":1,"medium_rounds":24,"ship_aa":7.922},{"gun_damage":139.0,"gun_hits":19,"gun_rounds":57,"heavy_damage":126.0,"heavy_hits":9,"heavy_rounds":27,"ship_aa":5.03,"small_damage":13.0,"small_hits":10,"small_rounds":30},{"air_damage":194.9,"air_hits":8,"air_rounds":8,"fighter_aa":63.71,"launches":10,"lost_planes":18,"ship_aa":0.436},{"gun_rounds":20,"heavy_rounds":20,"ship_aa":2.7},{"gun_damage":30.0,"gun_hits":10,"gun_rounds":18,"medium_damage":30.0,"medium_hits":10,"medium_rounds":18,"ship_aa":13.197},{"ship_aa":15.412,"torpedo_damage":167.1,"torpedo_hits":8,"torpedo_rounds":80},{"gun_damage":158.0,"gun_hits":25,"gun_rounds":60,"heavy_damage":132.0,"heavy_hits":10,"heavy_rounds":27,"ship_aa":5.504,"small_damage":26.0,"small_hits":15,"small_rounds":33},{"air_damage":135.7,"air_hits":5,"air_rounds":5,"fighter_aa":58.314,"launches":7,"lost_planes":18,"ship_aa":0.411},{"gun_rounds":32,"heavy_rounds":32,"ship_aa":2.611},{"gun_damage":33.0,"gun_hits":11,"gun_rounds":18,"medium_damage":33.0,"medium_hits":11,"medium_rounds":18,"ship_aa":16.218}],"final_hp":[46.6,0,0,0,0,0,0,70.0,97.1,0],"winner":0,"reason":"capture","tick":6940,"scores":[1000,440],"kills":[0,1,1,0,1,2,2,0,0,0],"ranks":[1,1,1,1,1,2,2,2,2,2],"survival_points":[]},
+    {"scenario":"team_cheap_tubes","price_set":"cheap_tubes","mode":"team","map":"strait","seed":31,"mirror":true,"budget":25584,"labels":["ca_four_torpedoes","preset_bb","preset_cve","ca_light_heavy","ca_guns","ca_guns","preset_bb","preset_cve","ca_light_heavy","ca_guns"],"spent":[4282,7952,4330,4764,4246,4246,7952,4330,4764,4246],"metrics":[{"ship_aa":10.232,"torpedo_damage":167.1,"torpedo_hits":8,"torpedo_rounds":100},{"gun_damage":145.0,"gun_hits":20,"gun_rounds":57,"heavy_damage":132.0,"heavy_hits":10,"heavy_rounds":27,"ship_aa":5.955,"small_damage":13.0,"small_hits":10,"small_rounds":30},{"air_damage":169.0,"air_hits":7,"air_rounds":7,"fighter_aa":62.583,"launches":9,"lost_planes":18},{"gun_rounds":32,"heavy_rounds":32},{"gun_damage":36.0,"gun_hits":12,"gun_rounds":18,"medium_damage":36.0,"medium_hits":12,"medium_rounds":18,"ship_aa":12.949},{"gun_rounds":24,"medium_rounds":24,"ship_aa":9.658},{"gun_damage":158.0,"gun_hits":25,"gun_rounds":60,"heavy_damage":132.0,"heavy_hits":10,"heavy_rounds":27,"ship_aa":5.489,"small_damage":26.0,"small_hits":15,"small_rounds":33},{"air_damage":113.05,"air_hits":4,"air_rounds":4,"fighter_aa":58.185,"launches":7,"lost_planes":18,"ship_aa":1.164},{"gun_rounds":20,"heavy_rounds":20,"ship_aa":7.05},{"gun_damage":33.0,"gun_hits":11,"gun_rounds":18,"medium_damage":33.0,"medium_hits":11,"medium_rounds":18,"ship_aa":16.235}],"final_hp":[71.85,0,70.0,97.1,0,23.3,0,0,0,0],"winner":1,"reason":"capture","tick":6940,"scores":[920,1000],"kills":[2,2,0,0,0,0,2,0,0,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_final_air","price_set":"official","mode":"team","map":"strait","seed":7,"mirror":false,"budget":26376,"labels":["cve_guns","preset_dd","preset_ca","preset_bb","cv_escort","cve_air2","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4338,2358,5260,7952,6450,4356,2358,5260,7952,6450],"metrics":[{"gun_damage":82.0,"gun_hits":18,"gun_rounds":32,"heavy_damage":36.0,"heavy_hits":6,"heavy_rounds":12,"ship_aa":0.37,"small_damage":46.0,"small_hits":12,"small_rounds":20},{"gun_damage":8.0,"gun_hits":4,"gun_rounds":10,"ship_aa":4.52,"small_damage":8.0,"small_hits":4,"small_rounds":10,"torpedo_rounds":15},{"gun_damage":52.0,"gun_hits":13,"gun_rounds":36,"medium_damage":52.0,"medium_hits":13,"medium_rounds":36,"ship_aa":12.06,"torpedo_rounds":5},{"gun_damage":80.0,"gun_hits":17,"gun_rounds":72,"heavy_damage":62.0,"heavy_hits":10,"heavy_rounds":45,"ship_aa":43.191,"small_damage":18.0,"small_hits":7,"small_rounds":27},{"air_damage":82.0,"air_hits":8,"air_rounds":8,"launches":9,"lost_planes":3,"ship_aa":12.388},{"air_damage":149.0,"air_hits":7,"air_rounds":8,"air_spotted_enemy_ticks":440,"launches":10,"lost_planes":7,"ship_aa":0.246},{"gun_damage":38.0,"gun_hits":12,"gun_rounds":18,"ship_aa":4.486,"small_damage":38.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":72.0,"gun_hits":18,"gun_rounds":48,"medium_damage":72.0,"medium_hits":18,"medium_rounds":48,"torpedo_rounds":5},{"gun_damage":77.0,"gun_hits":20,"gun_rounds":45,"heavy_damage":54.0,"heavy_hits":9,"heavy_rounds":27,"ship_aa":1.156,"small_damage":23.0,"small_hits":11,"small_rounds":18},{"air_damage":65.0,"air_hits":7,"air_rounds":7,"launches":7,"lost_planes":6,"ship_aa":11.766}],"final_hp":[0,0,0,53.0,35.5,15.7,0,0,170.0,0],"winner":1,"reason":"capture","tick":4420,"scores":[280,1000],"kills":[0,0,0,2,1,0,1,1,1,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_final_air","price_set":"official","mode":"team","map":"strait","seed":7,"mirror":true,"budget":26376,"labels":["cve_air2","preset_dd","preset_ca","preset_bb","cv_escort","cve_guns","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4356,2358,5260,7952,6450,4338,2358,5260,7952,6450],"metrics":[{"air_damage":46.0,"air_hits":3,"air_rounds":3,"air_spotted_enemy_ticks":256,"launches":3,"lost_planes":2,"ship_aa":0.156},{"gun_damage":38.0,"gun_hits":12,"gun_rounds":18,"ship_aa":4.168,"small_damage":38.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":80.0,"gun_hits":20,"gun_rounds":48,"medium_damage":80.0,"medium_hits":20,"medium_rounds":48,"torpedo_rounds":5},{"gun_damage":79.0,"gun_hits":20,"gun_rounds":36,"heavy_damage":54.0,"heavy_hits":9,"heavy_rounds":18,"ship_aa":13.108,"small_damage":25.0,"small_hits":11,"small_rounds":18},{"air_damage":57.0,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":6,"ship_aa":12.608},{"gun_damage":85.0,"gun_hits":19,"gun_rounds":32,"heavy_damage":36.0,"heavy_hits":6,"heavy_rounds":12,"ship_aa":0.417,"small_damage":49.0,"small_hits":13,"small_rounds":20},{"gun_damage":8.0,"gun_hits":4,"gun_rounds":10,"ship_aa":4.957,"small_damage":8.0,"small_hits":4,"small_rounds":10,"torpedo_rounds":15},{"gun_damage":76.0,"gun_hits":19,"gun_rounds":48,"medium_damage":76.0,"medium_hits":19,"medium_rounds":48,"ship_aa":12.83,"torpedo_rounds":5},{"gun_damage":94.0,"gun_hits":19,"gun_rounds":72,"heavy_damage":76.0,"heavy_hits":12,"heavy_rounds":45,"ship_aa":20.538,"small_damage":18.0,"small_hits":7,"small_rounds":27},{"air_damage":90.0,"air_hits":9,"air_rounds":9,"launches":10,"lost_planes":6,"ship_aa":7.485}],"final_hp":[0,0,0,162.0,0,0,0,0,154.0,45.5],"winner":0,"reason":"capture","tick":6220,"scores":[1000,610],"kills":[0,1,1,1,0,0,0,1,3,0],"ranks":[1,1,1,1,1,2,2,2,2,2],"survival_points":[]},
+    {"scenario":"team_final_air","price_set":"official","mode":"team","map":"strait","seed":31,"mirror":false,"budget":26376,"labels":["cve_guns","preset_dd","preset_ca","preset_bb","cv_escort","cve_air2","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4338,2358,5260,7952,6450,4356,2358,5260,7952,6450],"metrics":[{"gun_damage":82.0,"gun_hits":18,"gun_rounds":32,"heavy_damage":36.0,"heavy_hits":6,"heavy_rounds":12,"ship_aa":0.37,"small_damage":46.0,"small_hits":12,"small_rounds":20},{"gun_damage":8.0,"gun_hits":4,"gun_rounds":10,"ship_aa":4.52,"small_damage":8.0,"small_hits":4,"small_rounds":10,"torpedo_rounds":15},{"gun_damage":52.0,"gun_hits":13,"gun_rounds":36,"medium_damage":52.0,"medium_hits":13,"medium_rounds":36,"ship_aa":12.06,"torpedo_rounds":5},{"gun_damage":87.0,"gun_hits":18,"gun_rounds":72,"heavy_damage":69.0,"heavy_hits":11,"heavy_rounds":45,"ship_aa":43.191,"small_damage":18.0,"small_hits":7,"small_rounds":27},{"air_damage":82.0,"air_hits":8,"air_rounds":8,"launches":9,"lost_planes":3,"ship_aa":12.388},{"air_damage":149.0,"air_hits":7,"air_rounds":8,"air_spotted_enemy_ticks":440,"launches":10,"lost_planes":7,"ship_aa":0.246},{"gun_damage":38.0,"gun_hits":12,"gun_rounds":18,"ship_aa":4.486,"small_damage":38.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":72.0,"gun_hits":18,"gun_rounds":48,"medium_damage":72.0,"medium_hits":18,"medium_rounds":48,"torpedo_rounds":5},{"gun_damage":77.0,"gun_hits":20,"gun_rounds":45,"heavy_damage":54.0,"heavy_hits":9,"heavy_rounds":27,"ship_aa":1.156,"small_damage":23.0,"small_hits":11,"small_rounds":18},{"air_damage":65.0,"air_hits":7,"air_rounds":7,"launches":7,"lost_planes":6,"ship_aa":12.282}],"final_hp":[0,0,0,53.0,35.5,15.7,0,0,170.0,0],"winner":1,"reason":"capture","tick":4420,"scores":[280,1000],"kills":[0,0,0,3,0,0,1,1,1,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_final_air","price_set":"official","mode":"team","map":"strait","seed":31,"mirror":true,"budget":26376,"labels":["cve_air2","preset_dd","preset_ca","preset_bb","cv_escort","cve_guns","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4356,2358,5260,7952,6450,4338,2358,5260,7952,6450],"metrics":[{"air_damage":46.0,"air_hits":3,"air_rounds":3,"air_spotted_enemy_ticks":256,"launches":3,"lost_planes":2,"ship_aa":0.156},{"gun_damage":39.0,"gun_hits":12,"gun_rounds":18,"ship_aa":4.168,"small_damage":39.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":88.0,"gun_hits":22,"gun_rounds":48,"medium_damage":88.0,"medium_hits":22,"medium_rounds":48,"torpedo_rounds":5},{"gun_damage":82.0,"gun_hits":21,"gun_rounds":39,"heavy_damage":48.0,"heavy_hits":8,"heavy_rounds":18,"ship_aa":1.159,"small_damage":34.0,"small_hits":13,"small_rounds":21},{"air_damage":57.0,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":6,"ship_aa":12.608},{"gun_damage":84.0,"gun_hits":19,"gun_rounds":32,"heavy_damage":36.0,"heavy_hits":6,"heavy_rounds":12,"ship_aa":0.417,"small_damage":48.0,"small_hits":13,"small_rounds":20},{"gun_damage":8.0,"gun_hits":4,"gun_rounds":10,"ship_aa":4.957,"small_damage":8.0,"small_hits":4,"small_rounds":10,"torpedo_rounds":15},{"gun_damage":72.0,"gun_hits":18,"gun_rounds":48,"medium_damage":72.0,"medium_hits":18,"medium_rounds":48,"ship_aa":12.83,"torpedo_damage":170.0,"torpedo_hits":4,"torpedo_rounds":10},{"gun_damage":96.0,"gun_hits":20,"gun_rounds":72,"heavy_damage":75.0,"heavy_hits":12,"heavy_rounds":45,"ship_aa":20.538,"small_damage":21.0,"small_hits":8,"small_rounds":27},{"air_damage":82.0,"air_hits":8,"air_rounds":8,"launches":8,"lost_planes":3,"ship_aa":7.485}],"final_hp":[0,0,0,0,0,0,0,0,154.0,44.5],"winner":1,"reason":"elimination","tick":3927,"scores":[520,280],"kills":[0,1,1,1,0,0,0,2,3,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_final_support","price_set":"official","mode":"team","map":"strait","seed":7,"mirror":false,"budget":26376,"labels":["cve_air2","preset_dd","preset_ca","preset_bb","cv_escort","cve_support","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4356,2358,5260,7952,6450,4355,2358,5260,7952,6450],"metrics":[{"air_damage":21.0,"air_hits":2,"air_rounds":2,"air_spotted_enemy_ticks":33,"launches":2,"lost_planes":12,"ship_aa":0.457},{"gun_damage":12.0,"gun_hits":6,"gun_rounds":12,"ship_aa":10.834,"small_damage":12.0,"small_hits":6,"small_rounds":12,"torpedo_rounds":15},{"gun_damage":100.0,"gun_hits":25,"gun_rounds":48,"medium_damage":100.0,"medium_hits":25,"medium_rounds":48,"ship_aa":41.059,"torpedo_rounds":5},{"gun_damage":117.0,"gun_hits":30,"gun_rounds":72,"heavy_damage":50.0,"heavy_hits":8,"heavy_rounds":45,"ship_aa":1.16,"small_damage":67.0,"small_hits":22,"small_rounds":27},{"launches":1,"lost_planes":6,"ship_aa":12.855},{"air_damage":31.0,"air_hits":3,"air_rounds":3,"air_spotted_enemy_ticks":603,"fighter_aa":99.413,"launches":4,"lost_planes":12,"ship_aa":0.146},{"gun_damage":34.0,"gun_hits":11,"gun_rounds":18,"ship_aa":1.787,"small_damage":34.0,"small_hits":11,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":172.0,"gun_hits":31,"gun_rounds":60,"medium_damage":172.0,"medium_hits":31,"medium_rounds":60,"ship_aa":0.902,"torpedo_rounds":10},{"gun_damage":110.0,"gun_hits":27,"gun_rounds":54,"heavy_damage":78.0,"heavy_hits":13,"heavy_rounds":36,"small_damage":32.0,"small_hits":14,"small_rounds":18},{"air_damage":62.0,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":3,"ship_aa":0.482}],"final_hp":[0,0,0,74.0,17.5,0,0,0,170.0,105.5],"winner":0,"reason":"capture","tick":3200,"scores":[1000,270],"kills":[0,0,1,2,0,0,0,1,1,1],"ranks":[1,1,1,1,1,2,2,2,2,2],"survival_points":[]},
+    {"scenario":"team_final_support","price_set":"official","mode":"team","map":"strait","seed":7,"mirror":true,"budget":26376,"labels":["cve_support","preset_dd","preset_ca","preset_bb","cv_escort","cve_air2","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4355,2358,5260,7952,6450,4356,2358,5260,7952,6450],"metrics":[{"air_damage":31.0,"air_hits":3,"air_rounds":3,"air_spotted_enemy_ticks":565,"fighter_aa":96.275,"launches":4,"lost_planes":12,"ship_aa":0.227},{"gun_damage":36.0,"gun_hits":12,"gun_rounds":18,"ship_aa":2.362,"small_damage":36.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":172.0,"gun_hits":31,"gun_rounds":60,"medium_damage":172.0,"medium_hits":31,"medium_rounds":60,"ship_aa":0.45,"torpedo_rounds":10},{"gun_damage":124.0,"gun_hits":28,"gun_rounds":54,"heavy_damage":96.0,"heavy_hits":16,"heavy_rounds":36,"small_damage":28.0,"small_hits":12,"small_rounds":18},{"air_damage":62.0,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":3,"ship_aa":0.297},{"air_damage":21.0,"air_hits":2,"air_rounds":2,"air_spotted_enemy_ticks":35,"launches":2,"lost_planes":12,"ship_aa":0.763},{"gun_damage":12.0,"gun_hits":6,"gun_rounds":12,"ship_aa":7.842,"small_damage":12.0,"small_hits":6,"small_rounds":12,"torpedo_rounds":15},{"gun_damage":100.0,"gun_hits":25,"gun_rounds":48,"medium_damage":100.0,"medium_hits":25,"medium_rounds":48,"ship_aa":41.725,"torpedo_rounds":5},{"gun_damage":115.0,"gun_hits":31,"gun_rounds":63,"heavy_damage":43.0,"heavy_hits":7,"heavy_rounds":36,"ship_aa":2.362,"small_damage":72.0,"small_hits":24,"small_rounds":27},{"launches":1,"lost_planes":6,"ship_aa":12.309}],"final_hp":[0,0,0,170.0,105.5,0,0,0,74.0,0],"winner":1,"reason":"capture","tick":3200,"scores":[390,1000],"kills":[0,0,1,2,1,0,0,1,2,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]},
+    {"scenario":"team_final_support","price_set":"official","mode":"team","map":"strait","seed":31,"mirror":false,"budget":26376,"labels":["cve_air2","preset_dd","preset_ca","preset_bb","cv_escort","cve_support","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4356,2358,5260,7952,6450,4355,2358,5260,7952,6450],"metrics":[{"air_damage":21.0,"air_hits":2,"air_rounds":2,"air_spotted_enemy_ticks":33,"launches":2,"lost_planes":12,"ship_aa":0.457},{"gun_damage":12.0,"gun_hits":6,"gun_rounds":12,"ship_aa":10.834,"small_damage":12.0,"small_hits":6,"small_rounds":12,"torpedo_rounds":15},{"gun_damage":100.0,"gun_hits":25,"gun_rounds":48,"medium_damage":100.0,"medium_hits":25,"medium_rounds":48,"ship_aa":41.059,"torpedo_rounds":5},{"gun_damage":114.0,"gun_hits":28,"gun_rounds":63,"heavy_damage":50.0,"heavy_hits":8,"heavy_rounds":36,"ship_aa":1.16,"small_damage":64.0,"small_hits":20,"small_rounds":27},{"launches":1,"lost_planes":6,"ship_aa":12.161},{"air_damage":31.0,"air_hits":3,"air_rounds":3,"air_spotted_enemy_ticks":602,"fighter_aa":99.413,"launches":4,"lost_planes":12,"ship_aa":0.146},{"gun_damage":32.0,"gun_hits":10,"gun_rounds":18,"ship_aa":1.787,"small_damage":32.0,"small_hits":10,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":168.0,"gun_hits":30,"gun_rounds":60,"medium_damage":168.0,"medium_hits":30,"medium_rounds":60,"ship_aa":0.902,"torpedo_rounds":10},{"gun_damage":122.0,"gun_hits":28,"gun_rounds":54,"heavy_damage":96.0,"heavy_hits":16,"heavy_rounds":36,"small_damage":26.0,"small_hits":12,"small_rounds":18},{"air_damage":62.0,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":2,"ship_aa":0.482}],"final_hp":[0,0,0,74.0,0,0,0,0,170.0,105.5],"winner":0,"reason":"capture","tick":3200,"scores":[1000,390],"kills":[0,0,1,2,0,0,0,1,2,1],"ranks":[1,1,1,1,1,2,2,2,2,2],"survival_points":[]},
+    {"scenario":"team_final_support","price_set":"official","mode":"team","map":"strait","seed":31,"mirror":true,"budget":26376,"labels":["cve_support","preset_dd","preset_ca","preset_bb","cv_escort","cve_air2","preset_dd","preset_ca","preset_bb","cv_escort"],"spent":[4355,2358,5260,7952,6450,4356,2358,5260,7952,6450],"metrics":[{"air_damage":31.0,"air_hits":3,"air_rounds":3,"air_spotted_enemy_ticks":564,"fighter_aa":96.275,"launches":4,"lost_planes":12,"ship_aa":0.227},{"gun_damage":36.0,"gun_hits":12,"gun_rounds":18,"ship_aa":2.362,"small_damage":36.0,"small_hits":12,"small_rounds":18,"torpedo_rounds":15},{"gun_damage":172.0,"gun_hits":31,"gun_rounds":60,"medium_damage":172.0,"medium_hits":31,"medium_rounds":60,"ship_aa":0.45,"torpedo_rounds":10},{"gun_damage":122.0,"gun_hits":27,"gun_rounds":54,"heavy_damage":96.0,"heavy_hits":16,"heavy_rounds":36,"small_damage":26.0,"small_hits":11,"small_rounds":18},{"air_damage":62.0,"air_hits":6,"air_rounds":6,"launches":7,"lost_planes":3,"ship_aa":0.297},{"air_damage":21.0,"air_hits":2,"air_rounds":2,"air_spotted_enemy_ticks":35,"launches":2,"lost_planes":12,"ship_aa":0.763},{"gun_damage":12.0,"gun_hits":6,"gun_rounds":12,"ship_aa":7.842,"small_damage":12.0,"small_hits":6,"small_rounds":12,"torpedo_rounds":15},{"gun_damage":100.0,"gun_hits":25,"gun_rounds":48,"medium_damage":100.0,"medium_hits":25,"medium_rounds":48,"ship_aa":41.725,"torpedo_rounds":5},{"gun_damage":109.0,"gun_hits":29,"gun_rounds":63,"heavy_damage":43.0,"heavy_hits":7,"heavy_rounds":36,"ship_aa":2.362,"small_damage":66.0,"small_hits":22,"small_rounds":27},{"launches":1,"lost_planes":6,"ship_aa":12.309}],"final_hp":[0,0,0,170.0,105.5,0,0,0,74.0,0],"winner":1,"reason":"capture","tick":3200,"scores":[390,1000],"kills":[0,0,1,2,1,0,0,1,2,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[]}
+  ]
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>舰船设计 · Warship Arena</title>
+  <link rel="stylesheet" href="viewer.css"><link rel="stylesheet" href="shipyard.css">
+  <script defer src="voxel-models.js"></script><script defer src="sea-scene.js"></script><script defer src="shipyard.js"></script>
+</head>
+<body><main>
+  <header><div class="brand"><span class="emblem" aria-hidden="true">≋</span> WARSHIP<span>ARENA</span></div>
+    <div class="actions"><a href="viewer.html">对战回放</a><button id="import" type="button">导入蓝图</button><button id="save" type="button" class="primary" disabled>导出蓝图</button></div>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </header>
+  <div class="title-row"><h1>舰船设计</h1><p>选择底盘、配备装备，按造价组建舰队。</p></div>
+  <p id="status" role="status" aria-live="polite">正在读取船厂价目表…</p>
+  <div class="yard-layout">
+    <form id="blueprint" novalidate>
+      <section><h2>舰体蓝图</h2><div class="identity-fields">
+        <label>蓝图名称<input id="name" required type="text" autocomplete="off"></label>
+        <label>预设舰船<select id="hull"></select></label>
+      </div><button id="reset" type="button" class="minor">载入本舰型标准配置</button></section>
+      <section><h2>动力与防护</h2><div class="systems" id="systems"></div></section>
+      <section><h2>武器与机库</h2>
+        <table><thead><tr><th>装备</th><th>重量</th><th>单价</th><th>数量</th></tr></thead><tbody id="modules"></tbody></table>
+      </section>
+    </form>
+    <aside class="yard-quote" aria-label="蓝图报价">
+      <div class="model"><canvas id="model" role="img" aria-label="当前舰型底盘"></canvas><span id="hull-label"></span></div>
+      <div class="quote-body"><h2>建造报价</h2><p class="price"><strong id="price">—</strong> 金币</p>
+        <div class="budget"><label>单舰目标预算（选填）<input id="target-budget" type="number" min="0" step="1" placeholder="金币"></label>
+          <output id="balance" for="target-budget" aria-live="polite"></output></div>
+        <div class="mass-label"><span>武器重量占比</span><strong id="share">—</strong></div>
+        <progress id="gauge" max="100" value="0" aria-label="武器与机库占总排水量的比例"></progress>
+        <p id="weight-effects" aria-live="polite"></p>
+        <details id="weight-curve" hidden><summary>武器占比怎样影响舰船？</summary>
+          <table><thead><tr><th>重量占比</th><th>射速倍率</th><th>结构耐久倍率</th></tr></thead><tbody id="curve-rows"></tbody></table>
+          <p>相邻档位之间线性变化。射速影响舰炮和舰载鱼雷的装填。</p>
+        </details>
+        <dl id="performance"></dl>
+        <details><summary>重量与造价明细</summary><table><thead><tr><th>分项</th><th>重量</th><th>金币</th></tr></thead><tbody id="breakdown"></tbody></table></details>
+      </div>
+    </aside>
+  </div>
+</main></body></html>

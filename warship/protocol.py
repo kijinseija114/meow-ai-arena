@@ -51,12 +51,18 @@ def air_observation(obs):
 
 def fleet_intro(meta, seat, hulls):
     chart, teams = meta["map"], meta["teams"]
-    tokens = ["WARSHIP/4", seat, meta["mode"], meta["hz"], meta["max_ticks"],
+    designed = meta["rules_version"] >= 5
+    edition = meta["rules_version"]
+    tokens = [f"WARSHIP/{edition}", seat, meta["mode"], meta["hz"], meta["max_ticks"],
               chart["size"], chart["name"], meta["air_detection"], meta["capture_goal"],
               meta["point_award"], meta["stalemate_ticks"], len(teams)]
     for i, kind in enumerate(meta["kinds"]):
-        hull = hulls[kind]
-        tokens.extend((kind, teams[i], hull.search, hull.signature, hull.delay))
+        if designed:
+            stats = meta["designs"][i]["stats"]
+            tokens.extend((kind, teams[i], stats["search"], stats["signature"], stats["delay"]))
+        else:
+            hull = hulls[kind]
+            tokens.extend((kind, teams[i], hull.search, hull.signature, hull.delay))
         if meta["mode"] == "team" and teams[i] != teams[seat]:
             tokens.extend((-1, -1, 0))
         else:
@@ -68,6 +74,22 @@ def fleet_intro(meta, seat, hulls):
         tokens.append(len(rows))
         for row in rows:
             tokens.extend(fields(row, layout))
+    if designed:
+        tokens.extend((meta["domination_points"], meta["budget"], len(meta["spend"]), *meta["spend"]))
+        if edition >= 6:
+            tokens.append(meta["hit_scale"])
+        for q in meta["designs"]:
+            # Design names may contain spaces and non-ASCII text.
+            tokens.extend((q["name"].encode("utf-8").hex() or "-", q["price"], q["mass"], q["weapon_mass"]))
+            tokens.extend(fields(q["stats"], ("hp", "armor", "cruise", "throttle_rate", "rudder_rate", "drive", "mass", "turn_rate")))
+            tokens.extend((max((m["range"] for m in q["mounts"] if m["kind"] != "torpedo"), default=0),
+                           max((m["range"] for m in q["mounts"] if m["kind"] == "torpedo"), default=0),
+                           len(q["hangar_roles"])))
+            tokens.extend(fields(q["design"], ("power", "integration", "radar", "control", "compartments")))
+            modules = q["design"]["modules"]
+            tokens.extend((len(modules), *modules))
+            if edition >= 6:
+                tokens.extend(fields(q, ("weapon_share", "fire_rate_factor", "structure_factor")))
     return encode(tokens)
 
 

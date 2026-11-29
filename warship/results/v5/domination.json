@@ -1,0 +1,44 @@
+{
+  "rules_version": 5,
+  "bot": "baseline",
+  "binary_sha256": "5c3aa3bb6f29024ecf4a7cf47de668995d6a76f3d69b4bc7dff8f4072979a145",
+  "source_sha256": {
+    "design.py": "2d02cba5170d6c295262be04196acfe3eb4b1860dac5e2020751999b4900d100",
+    "fleet.py": "78aa1838642b5842d4968fee5204bcecc580393cb8a59ce5598371b30210b648",
+    "aviation.py": "5b740d5fe43d59c118fe8071bd2bbb50d86fb9087893f9e77188ecef75d4113f",
+    "simulation.py": "120980477cc037d35afe231bfaed10708f46520b229d6aa23d827f989a01946c",
+    "weapons.py": "1590407c7fe7f6782cf6c238e531230b9668a6b119ca3b674bdf0d64809c4fed",
+    "match.py": "867c0a78fb00e542f7046a4a3f6456e3b2fded0d9889449b62af3aaa8c86ffbf",
+    "protocol.py": "b9dbeea2acd226fd4cc9863a24d0a4a69877fb20ee0da2c22cfac01129f2824e",
+    "warship.hpp": "513da9805c7a6fafd06739088110ccb588744c3144ae33be42cf9d0fcfcd546f",
+    "baseline.cpp": "cce7ba9c4366d807e33a4b74e90550bf2c25ce1a59b77a21558c39da7424d83d"
+  },
+  "fits": {
+    "fast_dd": {
+      "name": "DD",
+      "hull": "dd",
+      "modules": [],
+      "power": 6,
+      "integration": 1,
+      "radar": 2,
+      "control": 2,
+      "compartments": 10,
+      "armor": 1
+    },
+    "slow_bb": {
+      "name": "BB",
+      "hull": "bb",
+      "modules": [],
+      "power": 1,
+      "integration": 0,
+      "radar": 5,
+      "control": 0,
+      "compartments": 140,
+      "armor": 8
+    }
+  },
+  "games": [
+    {"scenario":"team_final_domination","price_set":"official","mode":"team","map":"strait","seed":7,"mirror":false,"budget":21520,"labels":["fast_dd","fast_dd","fast_dd","fast_dd","fast_dd","slow_bb","slow_bb","slow_bb","slow_bb","slow_bb"],"spent":[1388,1388,1388,1388,1388,4304,4304,4304,4304,4304],"metrics":[{},{},{},{},{},{},{},{},{},{}],"final_hp":[34.6,34.6,34.6,34.6,34.6,237.0,237.0,237.0,237.0,237.0],"winner":0,"reason":"domination","tick":717,"scores":[40,0],"kills":[0,0,0,0,0,0,0,0,0,0],"ranks":[1,1,1,1,1,2,2,2,2,2],"survival_points":[],"placements":[{"x":3000,"y":13000,"heading":65},{"x":8000,"y":8500,"heading":45},{"x":13000,"y":3000,"heading":20},{"x":4500,"y":10000,"heading":70},{"x":10500,"y":6000,"heading":45},null,null,null,null,null],"terminal_points":[{"id":0,"x":15000,"y":45000,"radius":3000,"owner":0,"contested":false},{"id":1,"x":30000,"y":30000,"radius":3000,"owner":0,"contested":false},{"id":2,"x":45000,"y":15000,"radius":3000,"owner":0,"contested":false}]},
+    {"scenario":"team_final_domination","price_set":"official","mode":"team","map":"strait","seed":7,"mirror":true,"budget":21520,"labels":["slow_bb","slow_bb","slow_bb","slow_bb","slow_bb","fast_dd","fast_dd","fast_dd","fast_dd","fast_dd"],"spent":[4304,4304,4304,4304,4304,1388,1388,1388,1388,1388],"metrics":[{},{},{},{},{},{},{},{},{},{}],"final_hp":[237.0,237.0,237.0,237.0,237.0,34.6,34.6,34.6,34.6,34.6],"winner":1,"reason":"domination","tick":717,"scores":[0,40],"kills":[0,0,0,0,0,0,0,0,0,0],"ranks":[2,2,2,2,2,1,1,1,1,1],"survival_points":[],"placements":[null,null,null,null,null,{"x":57000,"y":47000,"heading":245},{"x":52000,"y":51500,"heading":225},{"x":47000,"y":57000,"heading":200},{"x":55500,"y":50000,"heading":250},{"x":49500,"y":54000,"heading":225}],"terminal_points":[{"id":0,"x":15000,"y":45000,"radius":3000,"owner":1,"contested":false},{"id":1,"x":30000,"y":30000,"radius":3000,"owner":1,"contested":false},{"id":2,"x":45000,"y":15000,"radius":3000,"owner":1,"contested":false}]}
+  ]
+}

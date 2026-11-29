@@ -334,6 +334,14 @@ def ammunition(frame, scale, geom, sl, teams, view):
         trails.build("Glowing tails and torpedo foam", [sl.mat_vcol("Tracers", emis=0.8)])
 
 
+def plane_location(formation, slot, x, y, z, heading, unit):
+    side, forward = formation[slot]
+    angle = math.radians(heading)
+    spacing = unit*.07*15
+    return (x/KM+spacing*(forward*math.cos(angle)-side*math.sin(angle)),
+            y/KM+spacing*(forward*math.sin(angle)+side*math.cos(angle)), z*2/KM)
+
+
 def air_wings(frame, recent, scale, hz, bpy, vox, models, geom, sl, teams):
     from mathutils import Euler
     coll=bpy.context.scene.collection
@@ -342,11 +350,7 @@ def air_wings(frame, recent, scale, hz, bpy, vox, models, geom, sl, teams):
     foam=geom.MeshBuilder()
     flashes=geom.MeshBuilder()
     def location(slot, x, y, z, heading):
-        side,forward=models.AIR_FORMATION[slot]
-        angle=math.radians(heading)
-        spacing=unit*.07*15
-        return (x/KM+spacing*(forward*math.cos(angle)-side*math.sin(angle)),
-                y/KM+spacing*(forward*math.sin(angle)+side*math.cos(angle)), z*2/KM)
+        return plane_location(models.AIR_FORMATION,slot,x,y,z,heading,unit)
 
     def place(kind, owner, pos, heading, tilt=0.0, bank=0.0):
         faction=teams[owner] if teams else owner
@@ -488,6 +492,73 @@ def fleet_hud(replay,frame,cam,width,bpy,sl):
     label(detail,width*.214,min(width*.013,width*1.12/max(1,len(detail))),ink)
 
 
+def health_overlays(frame, scale, cam, width, formation, bpy, sl):
+    """Place screen-sized marks only for contacts already filtered by observed()."""
+    from mathutils import Vector
+    scene = bpy.context.scene
+    bpy.context.view_layer.update()
+    view = cam.matrix_world.inverted()
+    px = width / scene.render.resolution_x
+    palette = ("#243D48", "#64E5BC", "#FFCE75", "#FF8374", "#A6F1CE", "#58727C", "#FFFFFF")
+    materials = []
+    for color in palette:
+        # These panels overlap in depth. Opaque emission keeps the HP fill and
+        # lettering ahead of the backing on EEVEE as well as on Cycles.
+        mat = bpy.data.materials.new("Status "+color)
+        mat.use_nodes = True
+        nodes = mat.node_tree.nodes
+        emission = nodes.new("ShaderNodeEmission")
+        emission.inputs["Color"].default_value = sl.hexc(color)
+        mat.node_tree.links.new(emission.outputs[0],nodes.get("Material Output").inputs["Surface"])
+        materials.append(mat)
+    vertices, faces, colors = [], [], []
+
+    def rect(x, y, w, h, color, layer):
+        i = len(vertices)
+        z = -2 + layer*.01
+        vertices.extend(((x,y,z),(x+w*px,y,z),(x+w*px,y+h*px,z),(x,y+h*px,z)))
+        faces.append((i,i+1,i+2,i+3))
+        colors.append(color)
+
+    for ship in frame["ships"]:
+        if not ship or ship["hp"] <= 0 or ship.get("ghost"):
+            continue
+        ratio = max(0,min(1,ship["hp"]/ship["max_hp"]))
+        anchor = view @ Vector((ship["x"]/KM, ship["y"]/KM, scale*1.32))
+        x, y = anchor.x-31*px, anchor.y+4*px
+        rect(x,y,62,13,0,0)
+        rect(x+3*px,y+5*px,31,3,5,1)
+        rect(x+3*px,y+5*px,31*ratio,3,1 if ratio>.5 else 2 if ratio>.25 else 3,2)
+        data = bpy.data.curves.new("Hull HP", "FONT")
+        data.body = f"{math.floor(ratio*100+.5)}%"
+        data.size = 12*px
+        label = bpy.data.objects.new("Ship %s HP" % ship["seat"],data)
+        scene.collection.objects.link(label)
+        label.parent, label.location = cam, (x+37*px,y+2*px,-1.96)
+        data.materials.append(materials[-1])
+    unit = max(.8,scale*.62)
+    for g in frame.get("aircraft", ()):
+        if g["count"] <= 0:
+            continue
+        positions = [view @ Vector(plane_location(formation,i,g["x"],g["y"],g["z"],g["heading"],unit))
+                     for i in range(g["count"])]
+        center = view @ Vector((g["x"]/KM,g["y"]/KM,g["z"]*2/KM))
+        x, y = center.x-21*px, max(p.y for p in positions)+unit*.35+3*px
+        rect(x,y,43,7,0,0)
+        for i in range(6):
+            rect(x+(2+7*i)*px,y+2*px,5,3,4 if i<g["count"] else 5,1)
+    if faces:
+        mesh = bpy.data.meshes.new("Health bars")
+        mesh.from_pydata(vertices,[],faces)
+        obj = bpy.data.objects.new("Health bars",mesh)
+        scene.collection.objects.link(obj)
+        obj.parent = cam
+        for mat in materials:
+            mesh.materials.append(mat)
+        for polygon, color in zip(mesh.polygons, colors):
+            polygon.material_index = color
+
+
 def render(args):
     sys.path.insert(0, str(HERE))
     import bpy
@@ -510,7 +581,7 @@ def render(args):
         if args.camera.startswith("air:"):
             _,owner,group=args.camera.split(":")
             index=next((i for i,f in enumerate(frames) if any(
-                g["owner"]==int(owner) and g["id"]==int(group) for g in f.get("aircraft",[]))),0)
+                g["owner"]==int(owner) and g["id"]==int(group) for g in observed(f,args.view).get("aircraft",[]))),0)
         else:
             index = next((i for i, f in enumerate(frames) if f["projectiles"]), 0)
     else:
@@ -542,6 +613,7 @@ def render(args):
     cam = sl.add_camera(target, yaw_deg=yaw, pitch_deg=pitch, dist=max(25, width*1.3))
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = width
+    health_overlays(frame,scale,cam,width,voxel_models.AIR_FORMATION,bpy,sl)
     if teams:
         fleet_hud(replay,frame,cam,width,bpy,sl)
         if args.camera in ("map","duel") and frame.get("points"):

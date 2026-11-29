@@ -8,12 +8,13 @@
 using namespace warship;
 struct Bot {
     GameInfo map;
-    std::array<int, 5> next_order{};
+    std::vector<int> next_order;
     int lag = 0;
     void init(const GameInfo& g) {
         map = g;
         const std::string& kind = g.kinds[g.seat];
-        lag = kind == "dd" ? g.hz/2 : ((kind == "ca" || kind == "cve") ? g.hz : g.hz*2);
+        if (!g.delay.empty()) lag = g.delay[g.seat];
+        else lag = kind == "dd" ? g.hz/2 : ((kind == "ca" || kind == "cve") ? g.hz : g.hz*2);
     }
 
     void carrier_order(const Obs& o, Action& a, double x, double y) const {
@@ -90,6 +91,7 @@ struct Bot {
         carrier_order(o, a, x, y);
         if (!o.visible) return a;
 
+        next_order.resize(o.mounts.size());
         for (const Mount& m : o.mounts) {
             if (o.tick < next_order[m.id] || m.remaining > lag || distance > m.range) continue;
             const bool torpedo = m.kind == "torpedo";
@@ -100,6 +102,12 @@ struct Bot {
             if (!torpedo && std::hypot(a.target_x - me.x, a.target_y - me.y) > m.range) continue;
             a.weapon = m.id;
             a.ammo = torpedo ? "TORP" : (o.enemy.armor == 1 && m.kind != "small" ? "HE" : "AP");
+            if (map.rules_version >= 6 && !torpedo) {
+                const int he = m.kind == "small" ? 3 : (m.kind == "medium" ? 5 : 8);
+                const int base = m.kind == "small" ? 6 : (m.kind == "medium" ? 12 : 18);
+                const int power = base - int(distance / (.3*m.range));
+                if (power > 5*o.enemy.armor && he > o.enemy.armor+base/6) a.ammo = "HE";
+            }
             next_order[m.id] = o.tick + lag + 1;
             break;
         }

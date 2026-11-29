@@ -15,12 +15,14 @@ import time
 if __package__:
     from .build import KIT, compile_cpp
     from .protocol import air_observation, fleet_intro, fleet_observation, intro, observation, read_action
-    from .simulation import Game, HULLS, MAPS
+    from .simulation import Game, HULLS, HULLS_V6, MAPS
 else:
     from build import KIT, compile_cpp
     from protocol import air_observation, fleet_intro, fleet_observation, intro, observation, read_action
-    from simulation import Game, HULLS, MAPS
+    from simulation import Game, HULLS, HULLS_V6, MAPS
 BUILTINS = {name: KIT / f"{name}.cpp" for name in ("template", "sparring", "baseline", "weak", "strong")}
+ORDINARY_INPUT_BYTES = 128 * 1024
+LARGE_INPUT_BYTES_PER_SECOND = 256 * 1024
 
 
 def resolve_player(spec):
@@ -138,12 +140,14 @@ def duel(specs, kinds, chart, replay=None, step_ms=250, speed=0, seed=None, on_t
 
 
 def fleet_match(mode, specs, kinds, chart="strait", replay=None, step_ms=250, speed=0,
-                seed=None, placements=None, on_tick=None, replay_every=10):
+                seed=None, placements=None, on_tick=None, replay_every=10, designs=None, budget=None,
+                rules_version=None, hit_scale=None):
     if __package__:
         from .fleet import FleetGame
     else:
         from fleet import FleetGame
-    game = FleetGame(mode, kinds, chart, seed if seed is not None else secrets.randbits(32), placements)
+    game = FleetGame(mode, kinds, chart, seed if seed is not None else secrets.randbits(32), placements,
+                     designs=designs, budget=budget, rules_version=rules_version, hit_scale=hit_scale)
     return run_game(game, specs, replay, step_ms, speed, on_tick, replay_every)
 
 
@@ -196,9 +200,14 @@ def run_game(game, specs, replay, step_ms, speed, on_tick, replay_every):
                 bots[i].requests.put(packet)
             actions = [{} for _ in players]
             failed = {}
-            for i in packets:
+            for i, (surface, _) in packets.items():
+                seat_deadline = deadline
+                if meta["rules_version"] >= 5:
+                    # V5 fleet packets contain one line for this tick, plus the intro at startup.
+                    # Its clock includes delivery through the pipe and parsing by the C++ SDK.
+                    seat_deadline += max(0, len(surface) - ORDINARY_INPUT_BYTES) / LARGE_INPUT_BYTES_PER_SECOND
                 try:
-                    actions[i] = bots[i].action(game.tick, deadline)
+                    actions[i] = bots[i].action(game.tick, seat_deadline)
                 except ValueError as exc:
                     failed[i] = str(exc)
             if failed:
@@ -240,6 +249,8 @@ def summary(header, result):
           f" | {label} | {result['reason']}")
     if "scores" in result:
         print("Scores:", result["scores"])
+    if "budget" in header:
+        print(f"Cost per {header['budget_scope']}: {header['spend']} (limit {header['budget']})")
     for seat, why in result.get("faults", {}).items():
         print(f"  seat {seat}: {why}")
 
@@ -252,6 +263,31 @@ def expand_players(specs, count):
     return specs
 
 
+def read_blueprints(path, hulls=HULLS_V6):
+    if __package__:
+        from .shipyard import read_json
+    else:
+        from shipyard import read_json
+    raw = read_json(path)
+    # A standalone blueprint can be used as a one-ship roster entry via its filename.
+    if isinstance(raw, dict):
+        if "ships" not in raw or set(raw) - {"ships", "budget"}:
+            raise ValueError("--designs expects an array or an object with ships and optional budget")
+        entries, budget = raw["ships"], raw.get("budget")
+    else:
+        entries, budget = raw, None
+    if not isinstance(entries, list) or not 2 <= len(entries) <= 16:
+        raise ValueError("--designs requires 2..16 entries in seat order (10 for a team match)")
+    designs = []
+    for entry in entries:
+        if isinstance(entry, str) and entry not in hulls:
+            entry = read_json(path.parent / entry)
+        if entry is not None and not isinstance(entry, dict) and not (isinstance(entry, str) and entry in hulls):
+            raise ValueError("each seat needs a blueprint, its JSON filename, a preset hull, or null")
+        designs.append(entry)
+    return designs, budget
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     subs = parser.add_subparsers(dest="command", required=True)
@@ -259,12 +295,12 @@ def main():
     legacy = subs.add_parser("duel-v3", help="reproduce a version 3 two-seat match")
     for command in (ffa, legacy):
         command.add_argument("players", nargs="*")
-        command.add_argument("--ships", nargs="+", choices=HULLS)
+        command.add_argument("--ships", nargs="+", choices=HULLS if command is legacy else HULLS_V6)
     team = subs.add_parser("team", help="play 5v5 capture")
     team.add_argument("players", nargs="*", help="team A: one or five controllers")
     team.add_argument("--vs", nargs="+", default=["strong"], help="team B: one or five controllers")
     for side in ("a", "b"):
-        team.add_argument("--ships-" + side, nargs=5, choices=HULLS, default=list(HULLS))
+        team.add_argument("--ships-" + side, nargs=5, choices=HULLS_V6)
     team.add_argument("--deployment", type=Path, help="JSON array of ten null or {x,y,heading} placements in metres")
     for command in (ffa, legacy, team):
         command.add_argument("--map", choices=MAPS, default="strait")
@@ -273,9 +309,15 @@ def main():
         output = command.add_mutually_exclusive_group()
         output.add_argument("--replay", type=Path, default=KIT / "replays/latest.json")
         output.add_argument("--no-replay", action="store_true")
-    check = subs.add_parser("check", help="test a controller on all five hulls in capture and deathmatch")
+    check = subs.add_parser("check", help="test a controller on every preset in capture and deathmatch")
     check.add_argument("player", nargs="?", default="baseline")
     check.add_argument("--opponent", default="weak")
+    for command in (ffa, team, check):
+        command.add_argument("--rules", type=int, choices=(4, 5, 6), default=6, help="fleet rules edition (default: 6)")
+    for command in (ffa, team):
+        command.add_argument("--designs", type=Path, help="JSON roster of blueprints, filenames or preset hulls")
+        command.add_argument("--budget", type=int, help="credits per team in capture or per ship in deathmatch")
+        command.add_argument("--hit-scale", type=float, help="edition 6 experimental projectile hit radius multiplier")
     for command in (ffa, legacy, team, check):
         command.add_argument("--step-ms", type=int, default=250, help="wall-clock response budget per turn")
         command.add_argument("--seed", type=int, help="seed for shell dispersion and tiebreaks (default: fresh seed)")
@@ -286,35 +328,70 @@ def main():
         if args.command != "check":
             path = None if args.no_replay else args.replay
             placements = None
+            edition = getattr(args, "rules", 3)
+            allowed_hulls = HULLS_V6 if edition == 6 else HULLS
+            design_file = getattr(args, "designs", None)
+            budget = getattr(args, "budget", None)
+            if edition == 4 and (design_file or budget is not None):
+                raise ValueError("custom designs and budgets require --rules 5")
+            designs = None
+            if design_file:
+                designs, file_budget = read_blueprints(design_file, allowed_hulls)
+                if budget is None:
+                    budget = file_budget
             if args.command == "team":
                 specs = expand_players(args.players or ["baseline"], 5) + expand_players(args.vs, 5)
-                kinds = args.ships_a + args.ships_b
+                explicit = (args.ships_a or [None]*5) + (args.ships_b or [None]*5)
+                kinds = (args.ships_a or list(HULLS)) + (args.ships_b or list(HULLS))
                 if args.deployment:
                     placements = json.loads(args.deployment.read_text(encoding="utf-8-sig"))
                     if not isinstance(placements, list) or len(placements) != 10:
                         raise ValueError("--deployment expects a JSON array of ten placements")
                 mode = "team"
             else:
-                specs = args.players or (["baseline"] if args.ships and len(args.ships) != 2
-                                         else ["template", "baseline"])
-                kinds = args.ships or [list(HULLS)[i % len(HULLS)] for i in range(max(2, len(specs)))]
+                count = len(designs or args.ships or args.players or ("dd", "ca"))
+                specs = args.players or (["baseline"] if count != 2 else ["template", "baseline"])
+                kinds = args.ships or [list(allowed_hulls)[i % len(allowed_hulls)] for i in range(max(2, count))]
+                explicit = args.ships or [None]*len(kinds)
                 specs = expand_players(specs, len(kinds))
                 mode = "ffa"
+            if any(k not in allowed_hulls for k in kinds):
+                raise ValueError(f"requested hull is unavailable under edition {edition}")
+            if edition >= 5:
+                if designs is None:
+                    designs = [None]*len(kinds)
+                if len(designs) != len(kinds):
+                    raise ValueError("provide one design for every ship seat")
+                for i, entry in enumerate(designs):
+                    if entry is None:
+                        continue
+                    kind = entry if isinstance(entry, str) else entry.get("hull")
+                    if not isinstance(kind, str) or kind not in allowed_hulls or (explicit[i] and kind != explicit[i]):
+                        raise ValueError(f"invalid or conflicting blueprint hull for seat {i}")
+                    kinds[i] = kind
+                    if isinstance(entry, str):
+                        designs[i] = None
             if args.command == "duel-v3":
                 header, result = duel(specs, kinds, args.map, path, args.step_ms, args.speed, args.seed)
             else:
                 header, result = fleet_match(mode, specs, kinds, args.map, path, args.step_ms, args.speed,
-                                            args.seed, placements, replay_every=args.replay_every)
+                                            args.seed, placements, replay_every=args.replay_every,
+                                            designs=designs, budget=budget, rules_version=edition,
+                                            hit_scale=getattr(args,"hit_scale",None))
             summary(header, result)
             if path:
                 print(f"Replay: {path.resolve()}")
             return int(bool(result.get("faults")))
         failed = False
-        kinds = list(HULLS)
-        for mode, chart, specs, hulls in (
-                ("team", "strait", [args.player]*5 + [args.opponent]*5, kinds*2),
-                ("ffa", "atoll", [args.player, args.opponent]*5, [h for h in kinds for _ in range(2)])):
-            header, result = fleet_match(mode, specs, hulls, chart, step_ms=args.step_ms, seed=args.seed)
+        kinds = list(HULLS_V6 if args.rules == 6 else HULLS)
+        teams = [list(HULLS)]
+        if args.rules == 6:
+            teams.append(["cl","bc","dd","ca","cve"])
+        fixtures = [("team", "strait", [args.player]*5 + [args.opponent]*5, roster*2) for roster in teams]
+        fixtures.append(("ffa", "atoll", [args.player, args.opponent]*len(kinds), [h for h in kinds for _ in range(2)]))
+        for mode, chart, specs, hulls in fixtures:
+            header, result = fleet_match(mode, specs, hulls, chart, step_ms=args.step_ms, seed=args.seed,
+                                        designs=[None]*len(hulls) if args.rules >= 5 else None, rules_version=args.rules)
             summary(header, result)
             failed |= bool(result.get("faults"))
         return int(failed)

@@ -21,16 +21,16 @@ MAX_INSET = (SIZE - 6_000) // 2
 
 @dataclass(frozen=True)
 class Hull:
-    hp: int
-    armor: int
+    hp: float
+    armor: float
     radius: int
     delay: int
-    throttle_rate: int
-    rudder_rate: int
-    mass: int           # Relative game units.
-    cruise: int         # Equilibrium speed under full thrust and quadratic drag.
+    throttle_rate: float
+    rudder_rate: float
+    mass: float         # Relative game units.
+    cruise: float       # Equilibrium speed under full thrust and quadratic drag.
     drive: float        # Rated thrust in relative mass × metres / second².
-    turn_rate: int      # Degrees/second at cruise and full rudder.
+    turn_rate: float    # Degrees/second at cruise and full rudder.
     search: int
     signature: float
 
@@ -42,6 +42,14 @@ HULLS = {
 }
 HULLS["cve"] = replace(HULLS["ca"], hp=70, armor=1)
 HULLS["cv"] = replace(HULLS["bb"], hp=120, armor=2)
+
+# Base stats before the sixth-edition equipment-share modifiers.
+# Keep HULLS as the five historical hulls used by V3–V5.
+HULLS_V6 = {
+    **HULLS,
+    "cl": Hull(70, 1.5, 500, 15, 36, 32, 2, 900, 150, 21, 34_000, 0.78),
+    "bc": Hull(135, 3, 630, 30, 20, 15, 5, 760, 195, 14, 41_000, 0.93),
+}
 
 
 @dataclass(frozen=True)
@@ -106,9 +114,9 @@ def approach(value, target, step):
 
 
 class Ship:
-    def __init__(self, seat, kind, spawn):
+    def __init__(self, seat, kind, spawn, hull=None):
         self.seat, self.kind = seat, kind
-        self.hull = HULLS[kind]
+        self.hull = HULLS_V6[kind] if hull is None else hull
         self.hp = self.max_hp = self.hull.hp
         self.armor, self.radius = self.hull.armor, self.hull.radius
         self.x = self.prev_x = spawn.x

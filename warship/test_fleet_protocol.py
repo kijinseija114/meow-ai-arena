@@ -3,14 +3,17 @@ import subprocess
 import tempfile
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 if __package__:
+    from . import match
     from .build import compile_cpp
     from .fleet import FleetGame
     from .match import fleet_match
     from .protocol import fleet_intro, fleet_observation, read_action
     from .simulation import HULLS
 else:
+    import match
     from build import compile_cpp
     from fleet import FleetGame
     from match import fleet_match
@@ -19,6 +22,39 @@ else:
 
 
 class FleetProtocolTests(unittest.TestCase):
+    def test_input_grace_is_v5_only_and_measured_for_each_seat(self):
+        # Padding is valid whitespace to the real SDK. Vary just the packet size
+        # between seats, leaving them with identical decoding and decision logic.
+        def padded(obs):
+            payload = fleet_observation(obs)
+            if obs["tick"] == 1 and obs["self"]["seat"] == 0:
+                return payload[:-1] + b" " * (768*1024) + b"\n"
+            return payload
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp, "timed.cpp")
+            source.write_text('''
+#include "warship.hpp"
+#include <chrono>
+#include <thread>
+struct Timed {
+    warship::Action decide(const warship::Obs& o) {
+        if (o.tick == 1) std::this_thread::sleep_for(std::chrono::milliseconds(330));
+        return {};
+    }
+};
+WARSHIP_MAIN(Timed)
+''', encoding="utf-8")
+            with patch.object(match, "fleet_observation", side_effect=padded):
+                for edition in (4,5):
+                    with self.subTest(edition=edition):
+                        _, r = fleet_match("ffa", [source]*2, ["dd"]*2, seed=7, step_ms=125,
+                                           designs=[None,None] if edition == 5 else None)
+                        self.assertEqual(r["tick"], 1)
+                        expected = {1} if edition == 5 else {0, 1}
+                        self.assertEqual(r["faults"], {i: "response timed out" for i in expected})
+                        self.assertEqual(r["winner"], 0 if edition == 5 else -1)
+
     def test_cpp_view_of_two_fleets_and_deck(self):
         game = FleetGame("team", list(HULLS)*2, placements={9: {"x": 52000, "y": 56500}})
         seat = 3

@@ -1,0 +1,12 @@
+{
+  "ships": [
+    "cl",
+    {
+      "name": "七座重炮试验舰",
+      "hull": "bc",
+      "modules": ["heavy3", "heavy3", "heavy3", "heavy3", "heavy3", "heavy3", "heavy3"]
+    },
+    "bb", "cve", "dd",
+    "dd", "ca", "bc", "cve", "cv"
+  ]
+}

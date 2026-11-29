@@ -1,4 +1,4 @@
-"""Fourth-edition team capture and free-for-all referees. All positions are metres."""
+"""Team capture and free-for-all referees for editions four through six."""
 from collections import defaultdict, deque
 from dataclasses import asdict
 from itertools import combinations
@@ -7,20 +7,24 @@ from random import Random
 
 if __package__:
     from .aviation import Aviation
-    from .simulation import HULLS, HZ, MAPS, Island, Ship, Spawn, segment_hits_circle
+    from .design import default_budgets, preset_design, quote
+    from .simulation import HULLS, HULLS_V6, HZ, MAPS, Island, Ship, Spawn, segment_hits_circle
     from .weapons import Arsenal
 else:
     from aviation import Aviation
-    from simulation import HULLS, HZ, MAPS, Island, Ship, Spawn, segment_hits_circle
+    from design import default_budgets, preset_design, quote
+    from simulation import HULLS, HULLS_V6, HZ, MAPS, Island, Ship, Spawn, segment_hits_circle
     from weapons import Arsenal
 
 
 TARGET_SCORE = 1000
 POINT_AWARD = 10
 STALEMATE_TICKS = 300*HZ
+MAX_BUDGET = (1 << 63) - 1  # Player protocol reads credits as a signed 64-bit integer.
 # Each team can score at most 99 ten-point awards before reaching the goal.
 TEAM_MAX_TICKS = (2*((TARGET_SCORE-1)//POINT_AWARD) + 1) * STALEMATE_TICKS
 TEAM_SIZE = 5
+V6_HIT_SCALE = 1.0
 DEPLOYMENT = (
     dict(team=0, x0=2_000, y0=2_000, x1=14_000, y1=14_000),
     dict(team=1, x0=46_000, y0=46_000, x1=58_000, y1=58_000),
@@ -46,19 +50,31 @@ def team_islands(chart):
     return tuple(islands)
 
 
-def team_spawns(kinds, placements, islands):
-    defaults = [Spawn(4_000+i*2_000, 12_000-i*2_000, 45) for i in range(TEAM_SIZE)]
+def team_spawns(kinds, placements, islands, hulls=None, expanded=False):
+    if hulls is None:
+        hulls = [HULLS_V6[k] for k in kinds]
+    # Keep the usual mirrored formation, widening its spacing only for large custom ships.
+    adjacent_diameter = max(hulls[i].radius+hulls[i+1].radius for i in range(len(hulls)-1)
+                            if (i+1) % TEAM_SIZE)
+    spacing = max(2000, math.floor(adjacent_diameter/math.sqrt(2))+1)
+    defaults = [Spawn(8000+(i-2)*spacing, 8000-(i-2)*spacing, 45) for i in range(TEAM_SIZE)]
+    if expanded and spacing > 3000:
+        # A line no longer fits the deployment square. Use its corners and centre.
+        lo, hi = max(2000, max(h.radius for h in hulls)), 14_000
+        middle = (lo+hi)//2
+        corners = ((lo, hi), (lo, lo), (middle, middle), (hi, hi), (hi, lo))
+        defaults = [Spawn(x, y, 45) for x, y in corners]
     defaults += [Spawn(60_000-s.x, 60_000-s.y, 225) for s in defaults]
     if placements is None:
-        return defaults
-    if isinstance(placements, (list, tuple)) and len(placements) == len(kinds):
+        choices = ()
+    elif isinstance(placements, (list, tuple)) and len(placements) == len(hulls):
         choices = enumerate(placements)
     elif isinstance(placements, dict):
         choices = placements.items()
     else:
         raise ValueError("placements must use seat keys or supply one entry per seat")
     for seat, p in choices:
-        if type(seat) is not int or not 0 <= seat < len(kinds):
+        if type(seat) is not int or not 0 <= seat < len(hulls):
             raise ValueError("invalid deployment seat")
         if p is None:
             continue
@@ -72,32 +88,92 @@ def team_spawns(kinds, placements, islands):
             raise ValueError(f"seat {seat}: spawn outside team deployment area")
         defaults[seat] = Spawn(x, y, heading)
     for i, s in enumerate(defaults):
-        radius = HULLS[kinds[i]].radius
+        radius = hulls[i].radius
+        if not (radius <= s.x <= 60_000-radius and radius <= s.y <= 60_000-radius):
+            raise ValueError(f"seat {i}: hull crosses the map edge")
+        if expanded:
+            box = DEPLOYMENT[i//TEAM_SIZE]
+            if not (box["x0"] <= s.x <= box["x1"] and box["y0"] <= s.y <= box["y1"]):
+                raise ValueError(f"seat {i}: spawn outside team deployment area")
         if any(math.hypot(s.x-r.x, s.y-r.y) <= radius+r.radius for r in islands):
             raise ValueError(f"seat {i}: spawn intersects an island")
         for j, other in enumerate(defaults[:i]):
-            if math.hypot(s.x-other.x, s.y-other.y) <= radius+HULLS[kinds[j]].radius:
+            if math.hypot(s.x-other.x, s.y-other.y) <= radius+hulls[j].radius:
                 raise ValueError(f"seats {j} and {i}: deployment overlaps")
     return defaults
 
 
+def price_fleet(mode, kinds, designs, budget, version=5):
+    if designs is None:
+        designs = [None] * len(kinds)
+    if not isinstance(designs, (list, tuple)) or len(designs) != len(kinds):
+        raise ValueError("designs must have exactly one blueprint or null per seat")
+    if budget is None:
+        hulls = HULLS_V6 if version == 6 else HULLS
+        prices = {k: quote(preset_design(k, version), version).price for k in hulls}
+        budget = default_budgets(prices)[mode]
+    if type(budget) is not int or not 0 <= budget <= MAX_BUDGET:
+        raise ValueError(f"budget must be an integer between 0 and {MAX_BUDGET} credits")
+    quotes = []
+    for seat, (kind, blueprint) in enumerate(zip(kinds, designs)):
+        try:
+            raw = preset_design(kind, version) if blueprint is None else blueprint
+            quotes.append(quote(raw, version))
+        except ValueError as err:
+            raise ValueError(f"seat {seat}: {err}") from err
+    if mode == "team":
+        spend = [sum(q.price for q in quotes[start:start+TEAM_SIZE]) for start in (0, TEAM_SIZE)]
+        scope = "team"
+    else:
+        spend = [q.price for q in quotes]
+        scope = "ship"
+    for index, total in enumerate(spend):
+        if total > budget:
+            raise ValueError(f"{scope} {index}: cost {total} exceeds budget {budget}")
+    return quotes, budget, spend
+
+
 class FleetGame:
-    def __init__(self, mode, kinds, chart="strait", seed=1, placements=None):
+    def __init__(self, mode, kinds, chart="strait", seed=1, placements=None, designs=None, budget=None,
+                 rules_version=None, hit_scale=None):
+        if rules_version is None:
+            rules_version = 5 if designs is not None or budget is not None else 4
+        if type(rules_version) is not int or rules_version not in (4, 5, 6):
+            raise ValueError("fleet rules version must be 4, 5 or 6")
+        if rules_version == 4 and (designs is not None or budget is not None):
+            raise ValueError("custom designs and budgets require edition 5 or newer")
+        if hit_scale is not None and rules_version != 6:
+            raise ValueError("hit_scale requires edition 6")
+        self.rules_version = rules_version
+        self.hit_scale = V6_HIT_SCALE if rules_version == 6 else 1.0
+        if hit_scale is not None:
+            self.hit_scale = hit_scale
+        frames = HULLS_V6 if rules_version == 6 else HULLS
         self.kinds = tuple(kinds)
         self.n = len(self.kinds)
-        if mode not in ("team", "ffa") or chart not in MAPS or any(k not in HULLS for k in self.kinds):
+        if mode not in ("team", "ffa") or chart not in MAPS or any(k not in frames for k in self.kinds):
             raise ValueError("invalid mode, chart or ship class")
         self.mode, self.chart, self.seed = mode, MAPS[chart], seed
+        if mode == "team" and self.n != 2*TEAM_SIZE:
+            raise ValueError("team requires exactly five ships per side")
+        if mode == "ffa" and (not 2 <= self.n <= 16 or placements is not None):
+            raise ValueError("ffa requires 2..16 ships and uses fixed circular spawns")
+        self.quotes = None
+        hulls = [frames[k] for k in self.kinds]
+        loadouts = hangars = None
+        if rules_version >= 5:
+            self.quotes, self.budget, self.spend = price_fleet(mode, self.kinds, designs, budget, rules_version)
+            self.kinds = tuple(q.kind for q in self.quotes)
+            hulls = [q.hull for q in self.quotes]
+            loadouts = [q.mounts for q in self.quotes]
+            hangars = [q.hangar_roles for q in self.quotes]
         if mode == "team":
-            if self.n != 2*TEAM_SIZE:
-                raise ValueError("team requires exactly five ships per side")
             self.size, self.max_ticks = 60_000, TEAM_MAX_TICKS
             self.teams = [i//TEAM_SIZE for i in range(self.n)]
             self.islands = team_islands(self.chart)
-            self.spawns = team_spawns(self.kinds, placements, self.islands)
+            self.spawns = team_spawns(self.kinds, placements, self.islands, hulls=hulls,
+                                      expanded=rules_version == 6)
         else:
-            if not 2 <= self.n <= 16 or placements is not None:
-                raise ValueError("ffa requires 2..16 ships and uses fixed circular spawns")
             self.size, self.max_ticks = 120_000, 180*HZ
             self.teams = list(range(self.n))
             center = self.size//2
@@ -109,9 +185,20 @@ class FleetGame:
                                          round(math.degrees(a)+180) % 360))
             self.islands = tuple(Island(2*r.x, 2*r.y, 2*r.radius) for r in self.chart.islands
                                  if math.hypot(2*r.x-center, 2*r.y-center)+2*r.radius+700 < ring)
-        self.ships = [Ship(i, k, self.spawns[i]) for i, k in enumerate(self.kinds)]
-        self.arsenal = Arsenal(self.kinds, seed=seed, teams=self.teams, map_size=self.size)
-        self.aviation = Aviation(self.kinds, teams=self.teams, map_size=self.size)
+            if rules_version == 6:
+                for i, (s, h) in enumerate(zip(self.spawns, hulls)):
+                    if not (h.radius <= s.x <= self.size-h.radius and h.radius <= s.y <= self.size-h.radius):
+                        raise ValueError(f"seat {i}: hull crosses the map edge at its circular spawn")
+                    if any(math.hypot(s.x-r.x, s.y-r.y) <= h.radius+r.radius for r in self.islands):
+                        raise ValueError(f"seat {i}: circular spawn intersects an island")
+                    for j in range(i):
+                        other = self.spawns[j]
+                        if math.hypot(s.x-other.x, s.y-other.y) <= h.radius+hulls[j].radius:
+                            raise ValueError(f"seats {j} and {i}: circular spawns overlap")
+        self.ships = [Ship(i, k, self.spawns[i], hulls[i]) for i, k in enumerate(self.kinds)]
+        self.arsenal = Arsenal(self.kinds, seed=seed, teams=self.teams, map_size=self.size, loadouts=loadouts,
+                               hit_scale=self.hit_scale)
+        self.aviation = Aviation(self.kinds, teams=self.teams, map_size=self.size, hangars=hangars)
         self.orders = [deque([{}]*s.hull.delay) for s in self.ships]
         self.helm_targets = [[0, 0] for _ in self.ships]
         self.detection = [[round(a.hull.search*b.hull.signature) for b in self.ships] for a in self.ships]
@@ -119,6 +206,7 @@ class FleetGame:
         self.last_seen = [[-1]*self.n for _ in self.ships]
         self.visible = [[False]*self.n for _ in self.ships]
         self.points = [dict(p, owner=-1, contested=False) for p in OBJECTIVES] if mode == "team" else []
+        self.domination_points = len(self.points) if self.quotes is not None else 0
         self.team_scores = [0, 0]
         self.last_score_tick = 0
         self.kills = [0]*self.n
@@ -138,9 +226,10 @@ class FleetGame:
         return 0 if self.mode == "team" else (self.size//2-3000)*self.tick//self.max_ticks
 
     def metadata(self):
-        return dict(rules_version=4, mode=self.mode, teams=self.teams.copy(), kinds=list(self.kinds),
+        metadata = dict(rules_version=self.rules_version, mode=self.mode, teams=self.teams.copy(), kinds=list(self.kinds),
                     seed=self.seed, hz=HZ, max_ticks=self.max_ticks, air_detection=self.aviation.ship_spotting,
                     capture_goal=TARGET_SCORE if self.mode == "team" else 0,
+                    domination_points=self.domination_points,
                     point_award=POINT_AWARD if self.mode == "team" else 0,
                     stalemate_ticks=STALEMATE_TICKS if self.mode == "team" else 0,
                     detection=[row.copy() for row in self.detection],
@@ -148,6 +237,15 @@ class FleetGame:
                              spawns=[asdict(s) for s in self.spawns], islands=[asdict(r) for r in self.islands],
                              deployment=[b.copy() for b in DEPLOYMENT] if self.mode == "team" else [],
                              objectives=[p.copy() for p in OBJECTIVES] if self.mode == "team" else []))
+        if self.quotes is not None:
+            metadata.update(designs=[q.to_dict() for q in self.quotes], budget=self.budget,
+                            budget_scope="team" if self.mode == "team" else "ship", spend=self.spend.copy())
+            # Browser JSON numbers lose integer precision above this boundary.
+            if self.budget > 2**53-1:
+                metadata["budget_decimal"] = str(self.budget)
+        if self.rules_version == 6:
+            metadata["hit_scale"] = self.hit_scale
+        return metadata
 
     def snapshots(self):
         return [dict(ship.snapshot(), team=self.teams[i]) for i, ship in enumerate(self.ships)]
@@ -291,7 +389,7 @@ class FleetGame:
             ship.hp = max(0, round(ship.hp, 6))
             if not ship.hp:
                 sources = damage[i]
-                killer = max(sources, key=lambda k: (sources[k], self.lots[k])) if sources and hit_sank else -1
+                killer = max(sources, key=lambda k: (round(sources[k], 6), self.lots[k])) if sources and hit_sank else -1
                 self.sink(i, killer, "weapon" if hit_sank else "storm")
         self.events.extend(self.aviation.remove_sunk(self.ships))
         self.score_points()
@@ -326,6 +424,7 @@ class FleetGame:
     def judge(self):
         alive = [s.hp > 0 for s in self.ships]
         teams_left = {team for team, living in zip(self.teams, alive) if living}
+        point_owner = self.points[0]["owner"] if self.domination_points else -1
         surrendered = set()
         if self.mode == "team" and self.forfeited:
             surrendered = {team for team in (0, 1)
@@ -334,6 +433,8 @@ class FleetGame:
             reason = "team_forfeit"
         elif self.mode == "team" and len(teams_left) == 1:
             reason = "elimination"
+        elif point_owner >= 0 and all(p["owner"] == point_owner and not p["contested"] for p in self.points):
+            reason = "domination"
         elif self.mode == "team" and max(self.team_scores) >= TARGET_SCORE:
             reason = "capture"
         elif self.mode == "team" and not teams_left:
@@ -353,6 +454,8 @@ class FleetGame:
                 winner = 1-next(iter(surrendered))
             elif reason == "elimination":
                 winner = next(iter(teams_left))
+            elif reason == "domination":
+                winner = point_owner
             elif reason == "capture" and scores[0] != scores[1]:
                 winner = 0 if scores[0] > scores[1] else 1
             ranks = [1 if winner == -1 or team == winner else 2 for team in self.teams]

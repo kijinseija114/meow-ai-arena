@@ -13,11 +13,25 @@ struct Island { int x, y, radius; };
 struct Spawn { int x, y; double heading; };
 struct Deployment { int team, x0, y0, x1, y1; };
 struct Objective { int id, x, y, radius, owner = -1; bool contested = false; };
+struct DesignInfo {
+    std::string name;
+    long long price = 0;
+    double mass = 0, weapon_mass = 0, hp = 0, armor = 0, cruise = 0;
+    double throttle_rate = 0, rudder_rate = 0, drive = 0, inertia = 0, turn_rate = 0;
+    int power = 0, integration = 0, radar = 0, control = 0;
+    double compartments = 0;
+    double weapon_share = 0, fire_rate_factor = 1, structure_factor = 1; // v6
+    int gun_range = 0, torpedo_range = 0, hangars = 0;
+    std::vector<std::string> modules;
+};
 struct GameInfo {
     int seat, hz, max_ticks, size;
+    int rules_version = 3;
+    double hit_scale = 1;  // v6 projectile hit radius / hull collision radius
     std::string map, mode = "duel";
     int air_detection = 8000;
     int capture_goal = 0, point_award = 0, stalemate_ticks = 0;
+    int domination_points = 0;  // v5: simultaneous uncontested points needed for an immediate win
     std::vector<std::string> kinds;
     std::vector<int> detection;  // v3: versus opponent; v4: search radius before target signature
     std::vector<int> teams, delay;  // indexed by ship seat; delay in ticks
@@ -26,6 +40,9 @@ struct GameInfo {
     std::vector<Island> islands;
     std::vector<Deployment> deployment;
     std::vector<Objective> objectives;
+    long long budget = 0;
+    std::vector<long long> spend;       // v5: per team in capture, per seat in FFA
+    std::vector<DesignInfo> designs;    // public blueprints by seat in v5
     bool friendly(int seat_id) const {
         return seat_id >= 0 && seat_id < int(teams.size()) && teams[seat_id] == teams[seat];
     }
@@ -36,7 +53,8 @@ struct Ship {
     int x = 0, y = 0;
     double vx = 0, vy = 0, heading = 0, throttle = 0, rudder = 0;
     double hp = 0, max_hp = 0;
-    int armor = 0, radius = 0, team = -1;
+    double armor = 0;
+    int radius = 0, team = -1;
 };
 struct Mount {
     int id;
@@ -153,8 +171,10 @@ template<class Bot> int run() {
     GameInfo g{};
     std::string tag;
     int count = 0;
-    if (!(std::cin >> tag) || (tag != "WARSHIP/1" && tag != "WARSHIP/4")) return 1;
-    const bool fleet = tag == "WARSHIP/4";
+    if (!(std::cin >> tag) || (tag != "WARSHIP/1" && tag != "WARSHIP/4" && tag != "WARSHIP/5" && tag != "WARSHIP/6")) return 1;
+    g.rules_version = tag == "WARSHIP/1" ? 3 : int(tag.back()-'0');
+    const bool designed = g.rules_version >= 5;
+    const bool fleet = designed || tag == "WARSHIP/4";
     int n = 2;
     std::cin >> g.seat;
     if (fleet) std::cin >> g.mode;
@@ -185,6 +205,25 @@ template<class Bot> int run() {
         for (auto& p : g.objectives) std::cin >> p.id >> p.x >> p.y >> p.radius;
     } else {
         std::cout << "AIR/3" << std::endl;
+    }
+    if (designed) {
+        std::cin >> g.domination_points >> g.budget >> count;
+        g.spend.resize(count);
+        for (auto& price : g.spend) std::cin >> price;
+        if (g.rules_version >= 6) std::cin >> g.hit_scale;
+        g.designs.resize(n);
+        for (auto& d : g.designs) {
+            std::string hex;
+            std::cin >> hex >> d.price >> d.mass >> d.weapon_mass >> d.hp >> d.armor >> d.cruise
+                     >> d.throttle_rate >> d.rudder_rate >> d.drive >> d.inertia >> d.turn_rate
+                     >> d.gun_range >> d.torpedo_range >> d.hangars
+                     >> d.power >> d.integration >> d.radar >> d.control >> d.compartments >> count;
+            for (std::size_t i = 1; i < hex.size(); i += 2)
+                d.name += static_cast<char>(std::stoi(hex.substr(i-1, 2), nullptr, 16));
+            d.modules.resize(count);
+            for (auto& id : d.modules) std::cin >> id;
+            if (g.rules_version >= 6) std::cin >> d.weapon_share >> d.fire_rate_factor >> d.structure_factor;
+        }
     }
     Bot bot;
     detail::initialize(bot, g, 0);

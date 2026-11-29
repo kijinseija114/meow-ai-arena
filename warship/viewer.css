@@ -83,7 +83,7 @@ h2 { font-size:17px; letter-spacing:.025em }
 @media(min-width:1500px) { .portrait { width:100px; height:85px } h2 { font-size:19px } }
 @media(max-width:900px) { .layout { grid-template-columns:minmax(0,1fr) 205px; gap:15px } main { padding:0 16px 24px } .portrait { width:62px; height:62px } .stage { height:clamp(300px,55vw,480px) } .brand { font-size:15px } }
 @media(max-width:690px) {
-  header { min-height:60px }.title-row { gap:9px; margin:16px 0 14px }.title-row p { font-size:12px }
+  header { min-height:60px; flex-wrap:wrap; padding-block:8px; gap:6px 12px }.title-row { gap:9px; margin:16px 0 14px }.title-row p { font-size:12px }
   .layout { display:block }.stage { height:clamp(260px,65vw,400px) }.transport { padding:12px }
   .actions { gap:4px }.tools { flex-wrap:wrap }.tools label { gap:4px }.tools button,.tools select { min-height:34px }
   .legend { right:8px; bottom:6px }.stage-top { inset:7px 8px auto }

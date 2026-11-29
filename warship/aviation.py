@@ -15,7 +15,7 @@ AA_BASE = 5
 AIR_DETECTION = 8_000
 FLEET_SHIP_SPOTTING = 4_000
 FIGHTER_AMMO = 30
-SHIP_AA = {"dd": 0.1, "ca": 0.3, "bb": 0.4, "cve": 0.05, "cv": 0.1}
+SHIP_AA = {"dd": 0.1, "ca": 0.3, "bb": 0.4, "cve": 0.05, "cv": 0.1, "cl": 0.20, "bc": 0.35}
 AIR_SPEED = {"fighter": 5_000, "bomber": 4_000, "torpedo": 4_000}
 AIR_KINDS = ("fighter", "bomber", "torpedo")
 FLIGHT_HEIGHT = 800
@@ -170,7 +170,7 @@ def aa_damage(x, y, target, radius, coefficient):
 
 
 class Aviation:
-    def __init__(self, kinds, teams=None, map_size=MAP_SIZE):
+    def __init__(self, kinds, teams=None, map_size=MAP_SIZE, hangars=None):
         self.groups = []
         self.fleet = teams is not None
         self.teams = tuple(range(len(kinds))) if teams is None else tuple(teams)
@@ -178,8 +178,11 @@ class Aviation:
             raise ValueError("Expected one team per seat and a positive map size")
         self.ship_spotting = FLEET_SHIP_SPOTTING if self.fleet else AIR_DETECTION
         self.deck_cooldowns = [CV_LAUNCH_CD if kind == "cv" else LAUNCH_CD for kind in kinds]
-        for seat, hull in enumerate(kinds):
-            roles = AIR_KINDS * {"cve": 1, "cv": 2}.get(hull, 0)
+        if hangars is None:
+            hangars = [AIR_KINDS * {"cve": 1, "cv": 2}.get(hull, 0) for hull in kinds]
+        if len(hangars) != len(kinds):
+            raise ValueError("Expected one hangar per seat")
+        for seat, roles in enumerate(hangars):
             self.groups.append([Group(seat, i, role, map_size=map_size, fleet=self.fleet,
                                       ammo=FIGHTER_AMMO if role == "fighter" else 1)
                                 for i, role in enumerate(roles)])

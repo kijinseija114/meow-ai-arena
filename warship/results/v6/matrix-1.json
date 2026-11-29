@@ -1,0 +1,1490 @@
+{
+  "rules_version": 6,
+  "bot": "strong",
+  "binary_sha256": "08662eb0056dedd56270aede7201bccff38c57b80a9ce3bfe16de8ab42391bed",
+  "source_sha256": {
+    "strong.cpp": "96be95ea366d12db1d1307aedd851bd0bdaf3aee5dd00598a184b09956ea59da",
+    "baseline.cpp": "d85c0aa4a6a2ae2cb5e4ca6366364f82d1b0d8f951dd4555f4412cc6614f5b88",
+    "warship.hpp": "ca0002b017a722e62639c1445fff9f81534572091d56c672bd28137c989245b0",
+    "design.py": "78d900daae8c04580ff482d6ee31d5cf5cc80506890e994def30e7283ee73364",
+    "simulation.py": "25a75a9a6951cc2dbfeecdfbf172021e93dbe26384af82b6b0d5802f18f34773",
+    "fleet.py": "7766be677b6f8e419f46319dc231c573bef95aa47f3384caad6c7fa569eda685",
+    "weapons.py": "5ee9eb028383880f1fc3ac5a2cba9fbe257180e8c45b870476dba668e1ba9506",
+    "aviation.py": "1bef770260c3cc492577fe4368358ceb4d2e9aac92ccc98326e226163f3b91a8",
+    "protocol.py": "8db1d3154eb0e6588723b5b31dc5650193a2aa1fac72ae967071218e06e47880",
+    "match.py": "f8d3bfdfcf1b7ba640af487bad18ccdcd3c9e2e333f22170f948c83d40019dfb"
+  },
+  "hit_scale": 1.0,
+  "maps": [
+    "strait",
+    "atoll"
+  ],
+  "seeds": [
+    7,
+    31
+  ],
+  "budget": 9573,
+  "presets": {
+    "dd": {
+      "name": "DD",
+      "hull": "dd",
+      "price": 2358,
+      "mass": 144.492129,
+      "weapon_mass": 48,
+      "weapon_share": 0.3321980251042191,
+      "design": {
+        "name": "DD",
+        "hull": "dd",
+        "modules": [
+          "torpedo5",
+          "torpedo5",
+          "torpedo5",
+          "light1",
+          "light1"
+        ],
+        "power": 6,
+        "integration": 1,
+        "radar": 2,
+        "control": 2,
+        "compartments": 10.0,
+        "armor": 1.0
+      },
+      "weights": {
+        "frame": 47.0,
+        "weapons": 48.0,
+        "power": 34.655172,
+        "radar": 3.0,
+        "control": 1.6,
+        "compartments": 3.356379,
+        "armor": 6.880578
+      },
+      "prices": {
+        "frame": 300,
+        "weapons": 940,
+        "power": 796,
+        "radar": 146,
+        "control": 35,
+        "compartments": 89,
+        "armor": 52
+      },
+      "stats": {
+        "hp": 40.0,
+        "armor": 1.0,
+        "radius": 400,
+        "delay": 10,
+        "throttle_rate": 50.0,
+        "rudder_rate": 45.0,
+        "mass": 1.0,
+        "cruise": 1000,
+        "drive": 125.0,
+        "turn_rate": 26.0,
+        "search": 30000,
+        "signature": 0.7
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1000
+        },
+        {
+          "id": 1,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1000
+        },
+        {
+          "id": 2,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 1000
+        },
+        {
+          "id": 3,
+          "kind": "small",
+          "barrels": 1,
+          "range": 15000,
+          "reload": 80
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 1,
+          "range": 15000,
+          "reload": 80
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.0,
+      "structure_factor": 1.0
+    },
+    "cl": {
+      "name": "CL",
+      "hull": "cl",
+      "price": 3455,
+      "mass": 216.124821,
+      "weapon_mass": 58,
+      "weapon_share": 0.2683634383821431,
+      "design": {
+        "name": "CL",
+        "hull": "cl",
+        "modules": [
+          "medium2",
+          "medium2",
+          "medium2",
+          "light2",
+          "light2",
+          "torpedo3"
+        ],
+        "power": 8,
+        "integration": 1,
+        "radar": 3,
+        "control": 3,
+        "compartments": 16.0,
+        "armor": 1.5
+      },
+      "weights": {
+        "frame": 76.0,
+        "weapons": 58.0,
+        "power": 52.413793,
+        "radar": 4.5,
+        "control": 2.4,
+        "compartments": 7.732552,
+        "armor": 15.078476
+      },
+      "prices": {
+        "frame": 475,
+        "weapons": 1231,
+        "power": 1151,
+        "radar": 246,
+        "control": 91,
+        "compartments": 148,
+        "armor": 113
+      },
+      "stats": {
+        "hp": 70.7,
+        "armor": 1.5,
+        "radius": 500,
+        "delay": 15,
+        "throttle_rate": 36.0,
+        "rudder_rate": 32.0,
+        "mass": 2.0,
+        "cruise": 900,
+        "drive": 150.0,
+        "turn_rate": 21.0,
+        "search": 34000,
+        "signature": 0.78
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "medium",
+          "barrels": 2,
+          "range": 25000,
+          "reload": 294
+        },
+        {
+          "id": 1,
+          "kind": "medium",
+          "barrels": 2,
+          "range": 25000,
+          "reload": 294
+        },
+        {
+          "id": 2,
+          "kind": "medium",
+          "barrels": 2,
+          "range": 25000,
+          "reload": 294
+        },
+        {
+          "id": 3,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 79
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 79
+        },
+        {
+          "id": 5,
+          "kind": "torpedo",
+          "barrels": 3,
+          "range": 40000,
+          "reload": 980
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.0210910410785712,
+      "structure_factor": 1.0105455205392857
+    },
+    "ca": {
+      "name": "CA",
+      "hull": "ca",
+      "price": 5260,
+      "mass": 298.580825,
+      "weapon_mass": 86,
+      "weapon_share": 0.28802921286053784,
+      "design": {
+        "name": "CA",
+        "hull": "ca",
+        "modules": [
+          "medium3",
+          "medium3",
+          "medium3",
+          "medium3",
+          "torpedo5"
+        ],
+        "power": 9,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 22.0,
+        "armor": 2.0
+      },
+      "weights": {
+        "frame": 108.0,
+        "weapons": 86.0,
+        "power": 54.886364,
+        "radar": 6.0,
+        "control": 2.4,
+        "compartments": 14.15075,
+        "armor": 27.143711
+      },
+      "prices": {
+        "frame": 650,
+        "weapons": 1720,
+        "power": 1985,
+        "radar": 364,
+        "control": 126,
+        "compartments": 212,
+        "armor": 203
+      },
+      "stats": {
+        "hp": 100.4,
+        "armor": 2.0,
+        "radius": 550,
+        "delay": 20,
+        "throttle_rate": 25.0,
+        "rudder_rate": 20.0,
+        "mass": 3.0,
+        "cruise": 800,
+        "drive": 171.42857142857142,
+        "turn_rate": 17.0,
+        "search": 37000,
+        "signature": 0.85
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "medium",
+          "barrels": 3,
+          "range": 25000,
+          "reload": 298
+        },
+        {
+          "id": 1,
+          "kind": "medium",
+          "barrels": 3,
+          "range": 25000,
+          "reload": 298
+        },
+        {
+          "id": 2,
+          "kind": "medium",
+          "barrels": 3,
+          "range": 25000,
+          "reload": 298
+        },
+        {
+          "id": 3,
+          "kind": "medium",
+          "barrels": 3,
+          "range": 25000,
+          "reload": 298
+        },
+        {
+          "id": 4,
+          "kind": "torpedo",
+          "barrels": 5,
+          "range": 40000,
+          "reload": 993
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.0079805247596414,
+      "structure_factor": 1.0039902623798207
+    },
+    "bc": {
+      "name": "BC",
+      "hull": "bc",
+      "price": 6468,
+      "mass": 388.780021,
+      "weapon_mass": 85,
+      "weapon_share": 0.21863263399648505,
+      "design": {
+        "name": "BC",
+        "hull": "bc",
+        "modules": [
+          "heavy2",
+          "heavy2",
+          "heavy2",
+          "light2",
+          "light2"
+        ],
+        "power": 11,
+        "integration": 2,
+        "radar": 5,
+        "control": 3,
+        "compartments": 30.0,
+        "armor": 3.0
+      },
+      "weights": {
+        "frame": 145.0,
+        "weapons": 85.0,
+        "power": 74.583333,
+        "radar": 7.5,
+        "control": 2.4,
+        "compartments": 23.58625,
+        "armor": 50.710437
+      },
+      "prices": {
+        "frame": 930,
+        "weapons": 1571,
+        "power": 2609,
+        "radar": 500,
+        "control": 164,
+        "compartments": 299,
+        "armor": 395
+      },
+      "stats": {
+        "hp": 138.7,
+        "armor": 3.0,
+        "radius": 630,
+        "delay": 30,
+        "throttle_rate": 20.0,
+        "rudder_rate": 15.0,
+        "mass": 5.0,
+        "cruise": 760,
+        "drive": 195.0,
+        "turn_rate": 14.0,
+        "search": 41000,
+        "signature": 0.93
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "heavy",
+          "barrels": 2,
+          "range": 30000,
+          "reload": 570
+        },
+        {
+          "id": 1,
+          "kind": "heavy",
+          "barrels": 2,
+          "range": 30000,
+          "reload": 570
+        },
+        {
+          "id": 2,
+          "kind": "heavy",
+          "barrels": 2,
+          "range": 30000,
+          "reload": 570
+        },
+        {
+          "id": 3,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 76
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 76
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.05424491066901,
+      "structure_factor": 1.027122455334505
+    },
+    "bb": {
+      "name": "BB",
+      "hull": "bb",
+      "price": 7952,
+      "mass": 501.427745,
+      "weapon_mass": 113,
+      "weapon_share": 0.225356496572732,
+      "design": {
+        "name": "BB",
+        "hull": "bb",
+        "modules": [
+          "heavy3",
+          "heavy3",
+          "heavy3",
+          "light2",
+          "light1"
+        ],
+        "power": 12,
+        "integration": 2,
+        "radar": 5,
+        "control": 3,
+        "compartments": 36.0,
+        "armor": 4.0
+      },
+      "weights": {
+        "frame": 175.0,
+        "weapons": 113.0,
+        "power": 85.454545,
+        "radar": 7.5,
+        "control": 2.4,
+        "compartments": 34.501909,
+        "armor": 83.571291
+      },
+      "prices": {
+        "frame": 1200,
+        "weapons": 2058,
+        "power": 2946,
+        "radar": 500,
+        "control": 211,
+        "compartments": 375,
+        "armor": 662
+      },
+      "stats": {
+        "hp": 174.2,
+        "armor": 4.0,
+        "radius": 700,
+        "delay": 40,
+        "throttle_rate": 15.0,
+        "rudder_rate": 10.0,
+        "mass": 7.0,
+        "cruise": 640,
+        "drive": 203.63636363636363,
+        "turn_rate": 11.0,
+        "search": 45000,
+        "signature": 1.0
+      },
+      "mounts": [
+        {
+          "id": 0,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 572
+        },
+        {
+          "id": 1,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 572
+        },
+        {
+          "id": 2,
+          "kind": "heavy",
+          "barrels": 3,
+          "range": 30000,
+          "reload": 572
+        },
+        {
+          "id": 3,
+          "kind": "small",
+          "barrels": 2,
+          "range": 15000,
+          "reload": 77
+        },
+        {
+          "id": 4,
+          "kind": "small",
+          "barrels": 1,
+          "range": 15000,
+          "reload": 77
+        }
+      ],
+      "hangar_roles": [],
+      "fire_rate_factor": 1.0497623356181787,
+      "structure_factor": 1.0248811678090894
+    },
+    "cve": {
+      "name": "CVE",
+      "hull": "cve",
+      "price": 4800,
+      "mass": 223.284314,
+      "weapon_mass": 64,
+      "weapon_share": 0.28663007695305065,
+      "design": {
+        "name": "CVE",
+        "hull": "cve",
+        "modules": [
+          "hangar_fighter",
+          "hangar_bomber",
+          "hangar_torpedo"
+        ],
+        "power": 8,
+        "integration": 2,
+        "radar": 4,
+        "control": 3,
+        "compartments": 14.0,
+        "armor": 1.0
+      },
+      "weights": {
+        "frame": 87.0,
+        "weapons": 64.0,
+        "power": 46.060606,
+        "radar": 6.0,
+        "control": 2.4,
+        "compartments": 7.191121,
+        "armor": 10.632586
+      },
+      "prices": {
+        "frame": 600,
+        "weapons": 1840,
+        "power": 1698,
+        "radar": 364,
+        "control": 94,
+        "compartments": 130,
+        "armor": 74
+      },
+      "stats": {
+        "hp": 70.3,
+        "armor": 1.0,
+        "radius": 550,
+        "delay": 20,
+        "throttle_rate": 25.0,
+        "rudder_rate": 20.0,
+        "mass": 3.0,
+        "cruise": 800,
+        "drive": 171.42857142857142,
+        "turn_rate": 17.0,
+        "search": 37000,
+        "signature": 0.85
+      },
+      "mounts": [],
+      "hangar_roles": [
+        "fighter",
+        "bomber",
+        "torpedo"
+      ],
+      "fire_rate_factor": 1.0089132820312996,
+      "structure_factor": 1.0044566410156497
+    },
+    "cv": {
+      "name": "CV",
+      "hull": "cv",
+      "price": 9573,
+      "mass": 396.930035,
+      "weapon_mass": 128,
+      "weapon_share": 0.32247496704657863,
+      "design": {
+        "name": "CV",
+        "hull": "cv",
+        "modules": [
+          "hangar_fighter",
+          "hangar_bomber",
+          "hangar_torpedo",
+          "hangar_fighter",
+          "hangar_bomber",
+          "hangar_torpedo"
+        ],
+        "power": 11,
+        "integration": 3,
+        "radar": 5,
+        "control": 3,
+        "compartments": 24.0,
+        "armor": 2.0
+      },
+      "weights": {
+        "frame": 136.0,
+        "weapons": 128.0,
+        "power": 66.52027,
+        "radar": 7.5,
+        "control": 2.4,
+        "compartments": 20.425216,
+        "armor": 36.084549
+      },
+      "prices": {
+        "frame": 950,
+        "weapons": 3680,
+        "power": 3775,
+        "radar": 500,
+        "control": 167,
+        "compartments": 244,
+        "armor": 257
+      },
+      "stats": {
+        "hp": 120.0,
+        "armor": 2.0,
+        "radius": 700,
+        "delay": 40,
+        "throttle_rate": 15.0,
+        "rudder_rate": 10.0,
+        "mass": 7.0,
+        "cruise": 640,
+        "drive": 203.63636363636363,
+        "turn_rate": 11.0,
+        "search": 45000,
+        "signature": 1.0
+      },
+      "mounts": [],
+      "hangar_roles": [
+        "fighter",
+        "bomber",
+        "torpedo",
+        "fighter",
+        "bomber",
+        "torpedo"
+      ],
+      "fire_rate_factor": 1.0,
+      "structure_factor": 1.0
+    }
+  },
+  "probe": false,
+  "summary": {
+    "overall": {
+      "fired": 14166,
+      "settled": 11341,
+      "hits": 3182,
+      "misses": 8159,
+      "pending": 2825,
+      "damage": 26296.2,
+      "hit_rate": 0.280575
+    },
+    "by_arm": {
+      "gun": {
+        "fired": 11179,
+        "settled": 10449,
+        "hits": 2521,
+        "misses": 7928,
+        "pending": 730,
+        "damage": 13231.0,
+        "hit_rate": 0.241267
+      },
+      "ship_torpedo": {
+        "fired": 2380,
+        "settled": 296,
+        "hits": 65,
+        "misses": 231,
+        "pending": 2084,
+        "damage": 1889.35,
+        "hit_rate": 0.219595
+      },
+      "air_bomb": {
+        "fired": 316,
+        "settled": 316,
+        "hits": 316,
+        "misses": 0,
+        "pending": 0,
+        "damage": 3158.0,
+        "hit_rate": 1.0
+      },
+      "air_torpedo": {
+        "fired": 291,
+        "settled": 280,
+        "hits": 280,
+        "misses": 0,
+        "pending": 11,
+        "damage": 8017.85,
+        "hit_rate": 1.0
+      }
+    },
+    "by_hull": {
+      "dd": {
+        "gun": {
+          "fired": 1075,
+          "settled": 1049,
+          "hits": 329,
+          "misses": 720,
+          "pending": 26,
+          "damage": 629.5,
+          "hit_rate": 0.313632
+        },
+        "ship_torpedo": {
+          "fired": 1485,
+          "settled": 232,
+          "hits": 49,
+          "misses": 183,
+          "pending": 1253,
+          "damage": 1459.025,
+          "hit_rate": 0.211207
+        },
+        "air_bomb": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        },
+        "air_torpedo": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        }
+      },
+      "cl": {
+        "gun": {
+          "fired": 2624,
+          "settled": 2439,
+          "hits": 747,
+          "misses": 1692,
+          "pending": 185,
+          "damage": 3606.0,
+          "hit_rate": 0.306273
+        },
+        "ship_torpedo": {
+          "fired": 345,
+          "settled": 43,
+          "hits": 5,
+          "misses": 38,
+          "pending": 302,
+          "damage": 154.225,
+          "hit_rate": 0.116279
+        },
+        "air_bomb": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        },
+        "air_torpedo": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        }
+      },
+      "ca": {
+        "gun": {
+          "fired": 3000,
+          "settled": 2721,
+          "hits": 649,
+          "misses": 2072,
+          "pending": 279,
+          "damage": 3910.0,
+          "hit_rate": 0.238515
+        },
+        "ship_torpedo": {
+          "fired": 550,
+          "settled": 21,
+          "hits": 11,
+          "misses": 10,
+          "pending": 529,
+          "damage": 276.1,
+          "hit_rate": 0.52381
+        },
+        "air_bomb": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        },
+        "air_torpedo": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        }
+      },
+      "bc": {
+        "gun": {
+          "fired": 2068,
+          "settled": 1906,
+          "hits": 432,
+          "misses": 1474,
+          "pending": 162,
+          "damage": 2531.0,
+          "hit_rate": 0.226653
+        },
+        "ship_torpedo": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        },
+        "air_bomb": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        },
+        "air_torpedo": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        }
+      },
+      "bb": {
+        "gun": {
+          "fired": 2412,
+          "settled": 2334,
+          "hits": 364,
+          "misses": 1970,
+          "pending": 78,
+          "damage": 2554.5,
+          "hit_rate": 0.155955
+        },
+        "ship_torpedo": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        },
+        "air_bomb": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        },
+        "air_torpedo": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        }
+      },
+      "cve": {
+        "gun": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        },
+        "ship_torpedo": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        },
+        "air_bomb": {
+          "fired": 148,
+          "settled": 148,
+          "hits": 148,
+          "misses": 0,
+          "pending": 0,
+          "damage": 1462.0,
+          "hit_rate": 1.0
+        },
+        "air_torpedo": {
+          "fired": 136,
+          "settled": 130,
+          "hits": 130,
+          "misses": 0,
+          "pending": 6,
+          "damage": 3677.65,
+          "hit_rate": 1.0
+        }
+      },
+      "cv": {
+        "gun": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        },
+        "ship_torpedo": {
+          "fired": 0,
+          "settled": 0,
+          "hits": 0,
+          "misses": 0,
+          "pending": 0,
+          "damage": 0,
+          "hit_rate": null
+        },
+        "air_bomb": {
+          "fired": 168,
+          "settled": 168,
+          "hits": 168,
+          "misses": 0,
+          "pending": 0,
+          "damage": 1696.0,
+          "hit_rate": 1.0
+        },
+        "air_torpedo": {
+          "fired": 155,
+          "settled": 150,
+          "hits": 150,
+          "misses": 0,
+          "pending": 5,
+          "damage": 4340.2,
+          "hit_rate": 1.0
+        }
+      }
+    },
+    "pairs": [
+      {
+        "kinds": [
+          "dd",
+          "dd"
+        ],
+        "first": 3,
+        "second": 1,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "dd",
+          "cl"
+        ],
+        "first": 0,
+        "second": 8,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "dd",
+          "ca"
+        ],
+        "first": 4,
+        "second": 4,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "dd",
+          "bc"
+        ],
+        "first": 4,
+        "second": 4,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "dd",
+          "bb"
+        ],
+        "first": 8,
+        "second": 0,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "dd",
+          "cve"
+        ],
+        "first": 0,
+        "second": 8,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "dd",
+          "cv"
+        ],
+        "first": 0,
+        "second": 8,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "cl",
+          "cl"
+        ],
+        "first": 3,
+        "second": 1,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "cl",
+          "ca"
+        ],
+        "first": 7,
+        "second": 1,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "cl",
+          "bc"
+        ],
+        "first": 8,
+        "second": 0,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "cl",
+          "bb"
+        ],
+        "first": 4,
+        "second": 4,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "cl",
+          "cve"
+        ],
+        "first": 4,
+        "second": 4,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "cl",
+          "cv"
+        ],
+        "first": 0,
+        "second": 8,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "ca",
+          "ca"
+        ],
+        "first": 3,
+        "second": 1,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "ca",
+          "bc"
+        ],
+        "first": 8,
+        "second": 0,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "ca",
+          "bb"
+        ],
+        "first": 6,
+        "second": 2,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "ca",
+          "cve"
+        ],
+        "first": 4,
+        "second": 4,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "ca",
+          "cv"
+        ],
+        "first": 8,
+        "second": 0,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "bc",
+          "bc"
+        ],
+        "first": 0,
+        "second": 4,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "bc",
+          "bb"
+        ],
+        "first": 8,
+        "second": 0,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "bc",
+          "cve"
+        ],
+        "first": 0,
+        "second": 8,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "bc",
+          "cv"
+        ],
+        "first": 0,
+        "second": 8,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "bb",
+          "bb"
+        ],
+        "first": 2,
+        "second": 2,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "bb",
+          "cve"
+        ],
+        "first": 0,
+        "second": 8,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "bb",
+          "cv"
+        ],
+        "first": 0,
+        "second": 8,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "cve",
+          "cve"
+        ],
+        "first": 2,
+        "second": 2,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "cve",
+          "cv"
+        ],
+        "first": 0,
+        "second": 8,
+        "draws": 0
+      },
+      {
+        "kinds": [
+          "cv",
+          "cv"
+        ],
+        "first": 2,
+        "second": 2,
+        "draws": 0
+      }
+    ],
+    "cross_only": {
+      "dd": {
+        "games": 48,
+        "wins": 16,
+        "draws": 0,
+        "losses": 32,
+        "price": 2358,
+        "win_rate": 0.333333,
+        "win_percentage_points_per_1000_coins": 14.136
+      },
+      "cl": {
+        "games": 48,
+        "wins": 31,
+        "draws": 0,
+        "losses": 17,
+        "price": 3455,
+        "win_rate": 0.645833,
+        "win_percentage_points_per_1000_coins": 18.693
+      },
+      "ca": {
+        "games": 48,
+        "wins": 31,
+        "draws": 0,
+        "losses": 17,
+        "price": 5260,
+        "win_rate": 0.645833,
+        "win_percentage_points_per_1000_coins": 12.278
+      },
+      "bc": {
+        "games": 48,
+        "wins": 12,
+        "draws": 0,
+        "losses": 36,
+        "price": 6468,
+        "win_rate": 0.25,
+        "win_percentage_points_per_1000_coins": 3.865
+      },
+      "bb": {
+        "games": 48,
+        "wins": 6,
+        "draws": 0,
+        "losses": 42,
+        "price": 7952,
+        "win_rate": 0.125,
+        "win_percentage_points_per_1000_coins": 1.572
+      },
+      "cve": {
+        "games": 48,
+        "wins": 32,
+        "draws": 0,
+        "losses": 16,
+        "price": 4800,
+        "win_rate": 0.666667,
+        "win_percentage_points_per_1000_coins": 13.889
+      },
+      "cv": {
+        "games": 48,
+        "wins": 40,
+        "draws": 0,
+        "losses": 8,
+        "price": 9573,
+        "win_rate": 0.833333,
+        "win_percentage_points_per_1000_coins": 8.705
+      }
+    },
+    "hit_probe_trigger": false
+  },
+  "games": [
+    {"kinds":["dd","dd"],"map":"strait","seed":7,"hp":[10.0,17.0],"armament":[{"gun":{"fired":66,"miss":58,"hit":8,"damage":23.0},"ship_torpedo":{"fired":45,"miss":30,"pending":15}},{"gun":{"fired":66,"miss":56,"hit":10,"damage":30.0},"ship_torpedo":{"fired":45,"miss":30,"pending":15}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"time","tick":3600,"scores":[0.5,0.5],"kills":[0,0],"ranks":[2,1],"survival_points":[0.5,0.5]},
+    {"kinds":["dd","dd"],"map":"strait","seed":31,"hp":[29.0,17.0],"armament":[{"gun":{"fired":66,"miss":58,"hit":8,"damage":23.0},"ship_torpedo":{"fired":45,"miss":30,"pending":15}},{"gun":{"fired":66,"miss":62,"hit":4,"damage":11.0},"ship_torpedo":{"fired":45,"miss":30,"pending":15}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"time","tick":3600,"scores":[0.5,0.5],"kills":[0,0],"ranks":[1,2],"survival_points":[0.5,0.5]},
+    {"kinds":["dd","dd"],"map":"atoll","seed":7,"hp":[34.0,0],"armament":[{"gun":{"fired":58,"miss":55,"hit":3,"damage":9.0},"ship_torpedo":{"fired":45,"miss":15,"hit":5,"damage":50.0,"pending":25}},{"gun":{"fired":58,"miss":55,"hit":2,"damage":6.0,"pending":1},"ship_torpedo":{"fired":45,"miss":15,"pending":30}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":3378,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","dd"],"map":"atoll","seed":31,"hp":[40.0,0],"armament":[{"gun":{"fired":58,"miss":54,"hit":2,"damage":6.0,"pending":2},"ship_torpedo":{"fired":45,"miss":15,"hit":4,"damage":40.0,"pending":26}},{"gun":{"fired":58,"miss":56,"pending":2},"ship_torpedo":{"fired":45,"miss":15,"pending":30}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":3368,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","cl"],"map":"strait","seed":7,"hp":[0,68.2],"armament":[{"gun":{"fired":8,"miss":7,"hit":1,"damage":2.5},"ship_torpedo":{"fired":30,"pending":30}},{"gun":{"fired":40,"miss":28,"hit":11,"damage":42.0,"pending":1},"ship_torpedo":{"fired":6,"pending":6}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2025,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","dd"],"map":"strait","seed":7,"hp":[63.2,0],"armament":[{"gun":{"fired":52,"miss":40,"hit":11,"damage":43.0,"pending":1},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":8,"miss":5,"hit":3,"damage":7.5},"ship_torpedo":{"fired":30,"pending":30}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2610,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","cl"],"map":"strait","seed":31,"hp":[0,68.2],"armament":[{"gun":{"fired":8,"miss":7,"hit":1,"damage":2.5},"ship_torpedo":{"fired":30,"pending":30}},{"gun":{"fired":46,"miss":33,"hit":11,"damage":43.0,"pending":2},"ship_torpedo":{"fired":6,"pending":6}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2317,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","dd"],"map":"strait","seed":31,"hp":[70.7,0],"armament":[{"gun":{"fired":46,"miss":35,"hit":10,"damage":40.0,"pending":1},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":8,"miss":8},"ship_torpedo":{"fired":30,"pending":30}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2318,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","cl"],"map":"atoll","seed":7,"hp":[0,40.044],"armament":[{"gun":{"fired":34,"miss":26,"hit":8,"damage":25.0},"ship_torpedo":{"fired":45,"pending":45}},{"gun":{"fired":142,"miss":129,"hit":12,"damage":43.0,"pending":1},"ship_torpedo":{"fired":9,"pending":9}}],"vital":[{},{"storm":5.656}],"mode":"ffa","winner":1,"reason":"elimination","tick":3270,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","dd"],"map":"atoll","seed":7,"hp":[50.2,0],"armament":[{"gun":{"fired":112,"miss":99,"hit":13,"damage":42.0},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":21,"miss":13,"hit":7,"damage":20.5,"pending":1},"ship_torpedo":{"fired":30,"pending":30}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2823,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","cl"],"map":"atoll","seed":31,"hp":[0,39.615],"armament":[{"gun":{"fired":34,"miss":25,"hit":9,"damage":25.5},"ship_torpedo":{"fired":45,"pending":45}},{"gun":{"fired":142,"miss":130,"hit":11,"damage":44.0,"pending":1},"ship_torpedo":{"fired":9,"pending":9}}],"vital":[{},{"storm":5.5853}],"mode":"ffa","winner":1,"reason":"elimination","tick":3277,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","dd"],"map":"atoll","seed":31,"hp":[61.7,0],"armament":[{"gun":{"fired":112,"miss":98,"hit":14,"damage":45.0},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":22,"miss":18,"hit":2,"damage":9.0,"pending":2},"ship_torpedo":{"fired":30,"pending":30}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2823,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","ca"],"map":"strait","seed":7,"hp":[0,94.4],"armament":[{"gun":{"fired":8,"miss":5,"hit":3,"damage":6.0},"ship_torpedo":{"fired":15,"pending":15}},{"gun":{"fired":36,"miss":25,"hit":10,"damage":40.0,"pending":1},"ship_torpedo":{"fired":5,"pending":5}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":1766,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","dd"],"map":"strait","seed":7,"hp":[92.4,0],"armament":[{"gun":{"fired":36,"miss":23,"hit":10,"damage":40.0,"pending":3},"ship_torpedo":{"fired":5,"pending":5}},{"gun":{"fired":8,"miss":4,"hit":4,"damage":8.0},"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":1767,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","ca"],"map":"strait","seed":31,"hp":[0,98.4],"armament":[{"gun":{"fired":8,"miss":7,"hit":1,"damage":2.0},"ship_torpedo":{"fired":30,"pending":30}},{"gun":{"fired":48,"miss":29,"hit":11,"damage":44.0,"pending":8},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2061,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","dd"],"map":"strait","seed":31,"hp":[96.4,0],"armament":[{"gun":{"fired":36,"miss":26,"hit":10,"damage":40.0},"ship_torpedo":{"fired":5,"pending":5}},{"gun":{"fired":8,"miss":6,"hit":2,"damage":4.0},"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":1766,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","ca"],"map":"atoll","seed":7,"hp":[40.0,0],"armament":[{"gun":{"fired":34,"miss":12,"hit":18,"damage":41.0,"pending":4},"ship_torpedo":{"fired":30,"hit":4,"damage":100.4,"pending":26}},{"gun":{"fired":72,"miss":72},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2783,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["ca","dd"],"map":"atoll","seed":7,"hp":[0,40.0],"armament":[{"gun":{"fired":72,"miss":72},"ship_torpedo":{"fired":10,"miss":5,"pending":5}},{"gun":{"fired":32,"miss":7,"hit":23,"damage":47.0,"pending":2},"ship_torpedo":{"fired":30,"miss":2,"hit":3,"damage":75.3,"pending":25}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2825,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["dd","ca"],"map":"atoll","seed":31,"hp":[40.0,0],"armament":[{"gun":{"fired":32,"miss":10,"hit":20,"damage":43.0,"pending":2},"ship_torpedo":{"fired":30,"hit":3,"damage":75.3,"pending":27}},{"gun":{"fired":72,"miss":72},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2783,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["ca","dd"],"map":"atoll","seed":31,"hp":[0,40.0],"armament":[{"gun":{"fired":72,"miss":72},"ship_torpedo":{"fired":10,"miss":5,"pending":5}},{"gun":{"fired":34,"miss":14,"hit":18,"damage":34.0,"pending":2},"ship_torpedo":{"fired":30,"miss":1,"hit":3,"damage":75.3,"pending":26}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2812,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["dd","bc"],"map":"strait","seed":7,"hp":[13.0,0],"armament":[{"gun":{"fired":32,"miss":5,"hit":25,"damage":36.0,"pending":2},"ship_torpedo":{"fired":30,"hit":3,"damage":104.025,"pending":27}},{"gun":{"fired":98,"miss":81,"hit":9,"damage":27.0,"pending":8}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2678,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","dd"],"map":"strait","seed":7,"hp":[0,20.0],"armament":[{"gun":{"fired":98,"miss":84,"hit":6,"damage":20.0,"pending":8}},{"gun":{"fired":32,"miss":6,"hit":24,"damage":35.0,"pending":2},"ship_torpedo":{"fired":30,"hit":3,"damage":104.025,"pending":27}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2676,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["dd","bc"],"map":"strait","seed":31,"hp":[23.0,0],"armament":[{"gun":{"fired":32,"miss":6,"hit":26,"damage":36.0},"ship_torpedo":{"fired":30,"hit":3,"damage":104.025,"pending":27}},{"gun":{"fired":90,"miss":83,"hit":7,"damage":17.0}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2685,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","dd"],"map":"strait","seed":31,"hp":[0,28.0],"armament":[{"gun":{"fired":90,"miss":85,"hit":5,"damage":12.0}},{"gun":{"fired":32,"miss":8,"hit":24,"damage":34.0},"ship_torpedo":{"fired":30,"hit":6,"damage":208.05,"pending":24}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2688,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["dd","bc"],"map":"atoll","seed":7,"hp":[0,133.7],"armament":[{"gun":{"fired":6,"hit":6,"damage":5.0},"ship_torpedo":{"fired":15,"pending":15}},{"gun":{"fired":32,"miss":24,"hit":7,"damage":41.0,"pending":1}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":1978,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bc","dd"],"map":"atoll","seed":7,"hp":[58.679,0],"armament":[{"gun":{"fired":40,"miss":40}},{"gun":{"fired":14,"hit":13,"damage":14.0,"miss":1},"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{"storm":66.0212},{"storm":40.0}],"mode":"ffa","winner":0,"reason":"elimination","tick":3508,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","bc"],"map":"atoll","seed":31,"hp":[0,13.396],"armament":[{"gun":{"fired":6,"hit":3,"damage":2.0,"miss":3},"ship_torpedo":{"fired":15,"pending":15}},{"gun":{"fired":32,"miss":27,"hit":5,"damage":31.0}}],"vital":[{"storm":9.0},{"storm":123.3043}],"mode":"ffa","winner":1,"reason":"elimination","tick":3236,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bc","dd"],"map":"atoll","seed":31,"hp":[62.263,0],"armament":[{"gun":{"fired":40,"miss":40}},{"gun":{"fired":14,"miss":6,"hit":8,"damage":10.0},"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{"storm":66.4373},{"storm":40.0}],"mode":"ffa","winner":0,"reason":"elimination","tick":3511,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","bb"],"map":"strait","seed":7,"hp":[22.36,0],"armament":[{"gun":{"fired":6,"hit":6,"damage":3.0},"ship_torpedo":{"fired":45,"pending":45}},{"gun":{"fired":99,"miss":98,"hit":1,"damage":3.0}}],"vital":[{"storm":14.64},{"storm":171.2}],"mode":"ffa","winner":0,"reason":"elimination","tick":3502,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","dd"],"map":"strait","seed":7,"hp":[0,23.96],"armament":[{"gun":{"fired":99,"miss":98,"hit":1,"damage":3.0}},{"gun":{"fired":6,"hit":6,"damage":3.0},"ship_torpedo":{"fired":45,"pending":45}}],"vital":[{"storm":171.2},{"storm":13.04}],"mode":"ffa","winner":1,"reason":"elimination","tick":3504,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["dd","bb"],"map":"strait","seed":31,"hp":[24.04,0],"armament":[{"gun":{"fired":4,"hit":3,"damage":2.0,"miss":1},"ship_torpedo":{"fired":45,"pending":45}},{"gun":{"fired":99,"miss":99}}],"vital":[{"storm":15.96},{"storm":172.2}],"mode":"ffa","winner":0,"reason":"elimination","tick":3510,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","dd"],"map":"strait","seed":31,"hp":[0,24.4],"armament":[{"gun":{"fired":99,"miss":98,"hit":1,"damage":3.0}},{"gun":{"fired":8,"hit":8,"damage":6.0},"ship_torpedo":{"fired":45,"pending":45}}],"vital":[{"storm":168.2},{"storm":12.6}],"mode":"ffa","winner":1,"reason":"elimination","tick":3487,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["dd","bb"],"map":"atoll","seed":7,"hp":[34.76,0],"armament":[{"ship_torpedo":{"fired":30,"pending":30}},{"gun":{"fired":66,"miss":66}}],"vital":[{"storm":5.24},{"storm":174.2}],"mode":"ffa","winner":0,"reason":"elimination","tick":3372,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","dd"],"map":"atoll","seed":7,"hp":[0,22.44],"armament":[{"gun":{"fired":48,"miss":47,"hit":1,"damage":3.0}},{"gun":{"fired":2,"pending":2},"ship_torpedo":{"fired":30,"hit":5,"damage":217.75,"pending":25}}],"vital":[{"storm":11.8456},{"storm":14.56}],"mode":"ffa","winner":1,"reason":"elimination","tick":3067,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["dd","bb"],"map":"atoll","seed":31,"hp":[34.76,0],"armament":[{"ship_torpedo":{"fired":30,"pending":30}},{"gun":{"fired":66,"miss":66}}],"vital":[{"storm":5.24},{"storm":174.2}],"mode":"ffa","winner":0,"reason":"elimination","tick":3372,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","dd"],"map":"atoll","seed":31,"hp":[0,24.88],"armament":[{"gun":{"fired":48,"miss":48}},{"gun":{"fired":2,"pending":2},"ship_torpedo":{"fired":30,"hit":7,"damage":304.85,"pending":23}}],"vital":[{"storm":11.4972},{"storm":15.12}],"mode":"ffa","winner":1,"reason":"elimination","tick":3067,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["dd","cve"],"map":"strait","seed":7,"hp":[0,66.3],"armament":[{"gun":{"fired":10,"miss":8,"hit":2,"damage":4.0},"ship_torpedo":{"fired":15,"pending":15}},{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":1,"hit":1,"damage":10.0}}],"vital":[{},{"launches":5,"planes_lost":6}],"mode":"ffa","winner":1,"reason":"elimination","tick":1697,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","dd"],"map":"strait","seed":7,"hp":[66.3,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":1,"hit":1,"damage":10.0}},{"gun":{"fired":10,"miss":8,"hit":2,"damage":4.0},"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{"launches":5,"planes_lost":6},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":1697,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","cve"],"map":"strait","seed":31,"hp":[0,66.3],"armament":[{"gun":{"fired":10,"miss":8,"hit":2,"damage":4.0},"ship_torpedo":{"fired":15,"pending":15}},{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":1,"hit":1,"damage":10.0}}],"vital":[{},{"launches":5,"planes_lost":6}],"mode":"ffa","winner":1,"reason":"elimination","tick":1696,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","dd"],"map":"strait","seed":31,"hp":[68.3,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":1,"hit":1,"damage":10.0}},{"gun":{"fired":10,"miss":9,"hit":1,"damage":2.0},"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{"launches":5,"planes_lost":6},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":1696,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","cve"],"map":"atoll","seed":7,"hp":[0,62.3],"armament":[{"gun":{"fired":8,"miss":6,"hit":2,"damage":8.0},"ship_torpedo":{"fired":15,"pending":15}},{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":1,"hit":1,"damage":10.0}}],"vital":[{},{"launches":5,"planes_lost":6}],"mode":"ffa","winner":1,"reason":"elimination","tick":1734,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","dd"],"map":"atoll","seed":7,"hp":[59.3,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":1,"hit":1,"damage":10.0}},{"gun":{"fired":10,"miss":7,"hit":3,"damage":11.0},"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{"launches":5,"planes_lost":6},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":1722,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","cve"],"map":"atoll","seed":31,"hp":[0,61.3],"armament":[{"gun":{"fired":8,"miss":5,"hit":3,"damage":9.0},"ship_torpedo":{"fired":15,"pending":15}},{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":1,"hit":1,"damage":10.0}}],"vital":[{},{"launches":5,"planes_lost":6}],"mode":"ffa","winner":1,"reason":"elimination","tick":1734,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","dd"],"map":"atoll","seed":31,"hp":[54.3,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":1,"hit":1,"damage":10.0}},{"gun":{"fired":10,"miss":5,"hit":5,"damage":16.0},"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{"launches":5,"planes_lost":6},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":1722,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","cv"],"map":"strait","seed":7,"hp":[0,120.0],"armament":[{},{"air_bomb":{"fired":2,"hit":2,"damage":22.0},"air_torpedo":{"fired":2,"hit":2,"damage":20.0}}],"vital":[{},{"launches":4}],"mode":"ffa","winner":1,"reason":"elimination","tick":1012,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","dd"],"map":"strait","seed":7,"hp":[120.0,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":22.0},"air_torpedo":{"fired":2,"hit":2,"damage":20.0}},{}],"vital":[{"launches":4},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":1012,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","cv"],"map":"strait","seed":31,"hp":[0,120.0],"armament":[{},{"air_bomb":{"fired":2,"hit":2,"damage":22.0},"air_torpedo":{"fired":2,"hit":2,"damage":20.0}}],"vital":[{},{"launches":4}],"mode":"ffa","winner":1,"reason":"elimination","tick":1012,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","dd"],"map":"strait","seed":31,"hp":[120.0,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":22.0},"air_torpedo":{"fired":2,"hit":2,"damage":20.0}},{}],"vital":[{"launches":4},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":1012,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","cv"],"map":"atoll","seed":7,"hp":[0,120.0],"armament":[{"ship_torpedo":{"fired":15,"pending":15}},{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":2,"hit":1,"damage":10.0,"pending":1}}],"vital":[{},{"launches":6}],"mode":"ffa","winner":1,"reason":"elimination","tick":1777,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","dd"],"map":"atoll","seed":7,"hp":[120.0,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":2,"hit":2,"damage":20.0}},{"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{"launches":6},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":1752,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["dd","cv"],"map":"atoll","seed":31,"hp":[0,120.0],"armament":[{"ship_torpedo":{"fired":15,"pending":15}},{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":2,"hit":1,"damage":10.0,"pending":1}}],"vital":[{},{"launches":6}],"mode":"ffa","winner":1,"reason":"elimination","tick":1777,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","dd"],"map":"atoll","seed":31,"hp":[120.0,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":2,"hit":2,"damage":20.0}},{"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{"launches":6},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":1752,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cl","cl"],"map":"strait","seed":7,"hp":[31.425,24.354],"armament":[{"gun":{"fired":54,"miss":43,"hit":5,"damage":17.5,"pending":6},"ship_torpedo":{"fired":9,"miss":3,"pending":6}},{"gun":{"fired":54,"miss":45,"hit":3,"damage":10.5,"pending":6},"ship_torpedo":{"fired":9,"miss":3,"pending":6}}],"vital":[{"storm":28.7749},{"storm":28.8456}],"mode":"ffa","winner":0,"reason":"time","tick":3600,"scores":[0.5,0.5],"kills":[0,0],"ranks":[1,2],"survival_points":[0.5,0.5]},
+    {"kinds":["cl","cl"],"map":"strait","seed":31,"hp":[31.567,31.567],"armament":[{"gun":{"fired":54,"miss":45,"hit":3,"damage":10.5,"pending":6},"ship_torpedo":{"fired":9,"miss":3,"pending":6}},{"gun":{"fired":54,"miss":45,"hit":3,"damage":10.5,"pending":6},"ship_torpedo":{"fired":9,"miss":3,"pending":6}}],"vital":[{"storm":28.6335},{"storm":28.6335}],"mode":"ffa","winner":1,"reason":"time","tick":3600,"scores":[0.5,0.5],"kills":[0,0],"ranks":[2,1],"survival_points":[0.5,0.5]},
+    {"kinds":["cl","cl"],"map":"atoll","seed":7,"hp":[45.6,10.604],"armament":[{"gun":{"fired":32,"miss":30,"hit":2,"damage":7.0},"ship_torpedo":{"fired":6,"miss":3,"pending":3}},{"gun":{"fired":32,"miss":28,"hit":4,"damage":14.0},"ship_torpedo":{"fired":6,"miss":3,"pending":3}}],"vital":[{"storm":11.0999},{"storm":53.0957}],"mode":"ffa","winner":0,"reason":"time","tick":3600,"scores":[0.5,0.5],"kills":[0,0],"ranks":[1,2],"survival_points":[0.5,0.5]},
+    {"kinds":["cl","cl"],"map":"atoll","seed":31,"hp":[38.742,7.353],"armament":[{"gun":{"fired":32,"miss":32},"ship_torpedo":{"fired":6,"miss":3,"pending":3}},{"gun":{"fired":32,"miss":26,"hit":6,"damage":21.0},"ship_torpedo":{"fired":6,"miss":3,"pending":3}}],"vital":[{"storm":10.9585},{"storm":63.3472}],"mode":"ffa","winner":0,"reason":"time","tick":3600,"scores":[0.5,0.5],"kills":[0,0],"ranks":[1,2],"survival_points":[0.5,0.5]},
+    {"kinds":["cl","ca"],"map":"strait","seed":7,"hp":[32.451,0],"armament":[{"gun":{"fired":58,"miss":44,"hit":14,"damage":68.0},"ship_torpedo":{"fired":6,"miss":1,"hit":1,"damage":25.1,"pending":4}},{"gun":{"fired":60,"miss":60},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{"storm":38.2487},{"storm":7.3}],"mode":"ffa","winner":0,"reason":"elimination","tick":3237,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["ca","cl"],"map":"strait","seed":7,"hp":[0,35.633],"armament":[{"gun":{"fired":60,"miss":60},"ship_torpedo":{"fired":10,"pending":10}},{"gun":{"fired":58,"miss":43,"hit":15,"damage":70.0},"ship_torpedo":{"fired":6,"miss":1,"hit":1,"damage":25.1,"pending":4}}],"vital":[{"storm":5.3},{"storm":35.0672}],"mode":"ffa","winner":1,"reason":"elimination","tick":3181,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","ca"],"map":"strait","seed":31,"hp":[61.862,0],"armament":[{"gun":{"fired":94,"miss":63,"hit":29,"damage":102.0,"pending":2},"ship_torpedo":{"fired":9,"pending":9}},{"gun":{"fired":84,"miss":84},"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{"storm":8.8375},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":3139,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["ca","cl"],"map":"strait","seed":31,"hp":[0,63.701],"armament":[{"gun":{"fired":84,"miss":84},"ship_torpedo":{"fired":15,"pending":15}},{"gun":{"fired":94,"miss":62,"hit":32,"damage":102.0},"ship_torpedo":{"fired":9,"pending":9}}],"vital":[{},{"storm":6.9993}],"mode":"ffa","winner":1,"reason":"elimination","tick":3145,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","ca"],"map":"atoll","seed":7,"hp":[0,0.4],"armament":[{"gun":{"fired":44,"miss":28,"hit":16,"damage":100.0},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":72,"miss":45,"hit":22,"damage":77.0,"pending":5},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2897,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","cl"],"map":"atoll","seed":7,"hp":[0,26.159],"armament":[{"gun":{"fired":48,"miss":48},"ship_torpedo":{"fired":5,"pending":5}},{"gun":{"fired":32,"miss":19,"hit":13,"damage":85.0},"ship_torpedo":{"fired":6,"pending":6}}],"vital":[{"storm":15.4},{"storm":44.541}],"mode":"ffa","winner":1,"reason":"elimination","tick":3179,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","ca"],"map":"atoll","seed":31,"hp":[14.7,0],"armament":[{"gun":{"fired":44,"miss":27,"hit":15,"damage":105.0,"pending":2},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":72,"miss":44,"hit":16,"damage":56.0,"pending":12},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2871,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["ca","cl"],"map":"atoll","seed":31,"hp":[0,70.7],"armament":[{"gun":{"fired":60,"miss":48,"pending":12},"ship_torpedo":{"fired":10,"pending":10}},{"gun":{"fired":38,"miss":23,"hit":15,"damage":104.0},"ship_torpedo":{"fired":6,"pending":6}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2571,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","bc"],"map":"strait","seed":7,"hp":[38.2,0],"armament":[{"gun":{"fired":36,"miss":14,"hit":19,"damage":136.0,"pending":3},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":36,"miss":25,"hit":5,"damage":32.5,"pending":6}}],"vital":[{},{"storm":15.3957}],"mode":"ffa","winner":0,"reason":"elimination","tick":2936,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","cl"],"map":"strait","seed":7,"hp":[0,31.7],"armament":[{"gun":{"fired":36,"miss":24,"hit":6,"damage":39.0,"pending":6}},{"gun":{"fired":36,"miss":13,"hit":18,"damage":127.0,"pending":5},"ship_torpedo":{"fired":6,"pending":6}}],"vital":[{"storm":15.1183},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2934,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","bc"],"map":"strait","seed":31,"hp":[51.2,0],"armament":[{"gun":{"fired":36,"miss":12,"hit":18,"damage":125.0,"pending":6},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":36,"miss":27,"hit":3,"damage":19.5,"pending":6}}],"vital":[{},{"storm":13.7}],"mode":"ffa","winner":0,"reason":"elimination","tick":2922,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","cl"],"map":"strait","seed":31,"hp":[0,38.2],"armament":[{"gun":{"fired":36,"miss":25,"hit":5,"damage":32.5,"pending":6}},{"gun":{"fired":36,"miss":17,"hit":19,"damage":129.0},"ship_torpedo":{"fired":6,"pending":6}}],"vital":[{"storm":15.6731},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2932,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","bc"],"map":"atoll","seed":7,"hp":[62.923,0],"armament":[{"gun":{"fired":46,"miss":26,"hit":16,"damage":89.0,"pending":4},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":50,"miss":46,"pending":4}}],"vital":[{"storm":7.777},{"storm":63.1085}],"mode":"ffa","winner":0,"reason":"elimination","tick":2834,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","cl"],"map":"atoll","seed":7,"hp":[0,68.2],"armament":[{"gun":{"fired":50,"miss":45,"hit":1,"damage":2.5,"pending":4}},{"gun":{"fired":76,"hit":28,"damage":106.0,"miss":42,"pending":6},"ship_torpedo":{"fired":9,"hit":1,"damage":34.675,"pending":8}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":3377,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","bc"],"map":"atoll","seed":31,"hp":[59.423,0],"armament":[{"gun":{"fired":50,"miss":20,"hit":23,"damage":82.0,"pending":7},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":50,"miss":45,"hit":1,"damage":3.5,"pending":4}}],"vital":[{"storm":7.777},{"storm":59.3636}],"mode":"ffa","winner":0,"reason":"elimination","tick":2822,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","cl"],"map":"atoll","seed":31,"hp":[0,62.2],"armament":[{"gun":{"fired":50,"miss":43,"hit":3,"damage":8.5,"pending":4}},{"gun":{"fired":72,"miss":41,"hit":22,"damage":70.0,"pending":9},"ship_torpedo":{"fired":6,"hit":2,"damage":69.35,"pending":4}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":3319,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","bb"],"map":"strait","seed":7,"hp":[0,84.2],"armament":[{"gun":{"fired":30,"miss":10,"hit":14,"damage":90.0,"pending":6},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":36,"miss":20,"hit":11,"damage":71.5,"pending":5}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2469,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bb","cl"],"map":"strait","seed":7,"hp":[97.2,0],"armament":[{"gun":{"fired":36,"miss":19,"hit":11,"damage":71.5,"pending":6}},{"gun":{"fired":30,"miss":12,"hit":12,"damage":77.0,"pending":6},"ship_torpedo":{"fired":6,"pending":6}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2469,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cl","bb"],"map":"strait","seed":31,"hp":[0,91.2],"armament":[{"gun":{"fired":30,"miss":11,"hit":13,"damage":83.0,"pending":6},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":36,"miss":20,"hit":12,"damage":78.0,"pending":4}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2470,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bb","cl"],"map":"strait","seed":31,"hp":[105.2,0],"armament":[{"gun":{"fired":36,"miss":21,"hit":11,"damage":71.5,"pending":4}},{"gun":{"fired":30,"miss":13,"hit":11,"damage":69.0,"pending":6},"ship_torpedo":{"fired":6,"pending":6}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2469,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cl","bb"],"map":"atoll","seed":7,"hp":[70.7,0],"armament":[{"gun":{"fired":18,"hit":13,"damage":82.0,"miss":4,"pending":1},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":45,"miss":42,"pending":3}}],"vital":[{},{"storm":92.2}],"mode":"ffa","winner":0,"reason":"elimination","tick":2869,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","cl"],"map":"atoll","seed":7,"hp":[0,70.7],"armament":[{"gun":{"fired":33,"miss":33}},{"gun":{"fired":12,"hit":11,"damage":72.0,"miss":1},"ship_torpedo":{"fired":3,"pending":3}}],"vital":[{"storm":102.2},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2933,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","bb"],"map":"atoll","seed":31,"hp":[70.7,0],"armament":[{"gun":{"fired":24,"miss":10,"hit":8,"damage":54.0,"pending":6},"ship_torpedo":{"fired":6,"pending":6}},{"gun":{"fired":51,"miss":48,"pending":3}}],"vital":[{},{"storm":120.2}],"mode":"ffa","winner":0,"reason":"elimination","tick":3029,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","cl"],"map":"atoll","seed":31,"hp":[0,70.7],"armament":[{"gun":{"fired":33,"miss":33}},{"gun":{"fired":12,"hit":10,"damage":66.0,"miss":2},"ship_torpedo":{"fired":3,"pending":3}}],"vital":[{"storm":108.2},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2968,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","cve"],"map":"strait","seed":7,"hp":[3.85,0],"armament":[{"gun":{"fired":50,"miss":33,"hit":11,"damage":41.0,"pending":6},"ship_torpedo":{"fired":6,"pending":6}},{"air_bomb":{"fired":3,"hit":3,"damage":31.5},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}}],"vital":[{},{"launches":6,"planes_lost":8,"storm":29.7369}],"mode":"ffa","winner":0,"reason":"elimination","tick":2315,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cve","cl"],"map":"strait","seed":7,"hp":[0,3.85],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":31.5},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}},{"gun":{"fired":50,"miss":31,"hit":12,"damage":44.0,"pending":7},"ship_torpedo":{"fired":6,"pending":6}}],"vital":[{"launches":6,"planes_lost":8,"storm":29.5963},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2313,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","cve"],"map":"strait","seed":31,"hp":[3.85,0],"armament":[{"gun":{"fired":50,"miss":32,"hit":12,"damage":44.0,"pending":6},"ship_torpedo":{"fired":6,"pending":6}},{"air_bomb":{"fired":3,"hit":3,"damage":31.5},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}}],"vital":[{},{"launches":6,"planes_lost":8,"storm":29.8072}],"mode":"ffa","winner":0,"reason":"elimination","tick":2316,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cve","cl"],"map":"strait","seed":31,"hp":[0,3.85],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":31.5},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}},{"gun":{"fired":54,"miss":34,"hit":12,"damage":46.0,"pending":8},"ship_torpedo":{"fired":6,"pending":6}}],"vital":[{"launches":6,"planes_lost":8,"storm":31.4944},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2340,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cl","cve"],"map":"atoll","seed":7,"hp":[0,42.3],"armament":[{"gun":{"fired":28,"miss":11,"hit":7,"damage":28.0,"pending":10},"ship_torpedo":{"fired":6,"miss":3,"pending":3}},{"air_bomb":{"fired":4,"hit":4,"damage":42.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}}],"vital":[{},{"launches":7,"planes_lost":8}],"mode":"ffa","winner":1,"reason":"elimination","tick":2551,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","cl"],"map":"atoll","seed":7,"hp":[38.3,0],"armament":[{"air_bomb":{"fired":4,"hit":4,"damage":42.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}},{"gun":{"fired":28,"miss":10,"hit":8,"damage":32.0,"pending":10},"ship_torpedo":{"fired":6,"miss":3,"pending":3}}],"vital":[{"launches":7,"planes_lost":8},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2606,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cl","cve"],"map":"atoll","seed":31,"hp":[0,30.3],"armament":[{"gun":{"fired":28,"miss":8,"hit":10,"damage":40.0,"pending":10},"ship_torpedo":{"fired":6,"miss":3,"pending":3}},{"air_bomb":{"fired":4,"hit":4,"damage":42.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}}],"vital":[{},{"launches":7,"planes_lost":8}],"mode":"ffa","winner":1,"reason":"elimination","tick":2559,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","cl"],"map":"atoll","seed":31,"hp":[38.3,0],"armament":[{"air_bomb":{"fired":4,"hit":4,"damage":42.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}},{"gun":{"fired":28,"miss":10,"hit":8,"damage":32.0,"pending":10},"ship_torpedo":{"fired":6,"miss":3,"pending":3}}],"vital":[{"launches":7,"planes_lost":8},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2616,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cl","cv"],"map":"strait","seed":7,"hp":[0,32.0],"armament":[{"gun":{"fired":36,"miss":17,"hit":19,"damage":88.0},"ship_torpedo":{"fired":6,"pending":6}},{"air_bomb":{"fired":4,"hit":4,"damage":42.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}}],"vital":[{},{"launches":6,"planes_lost":2}],"mode":"ffa","winner":1,"reason":"elimination","tick":2355,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","cl"],"map":"strait","seed":7,"hp":[26.0,0],"armament":[{"air_bomb":{"fired":4,"hit":4,"damage":42.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}},{"gun":{"fired":36,"miss":15,"hit":21,"damage":94.0},"ship_torpedo":{"fired":6,"pending":6}}],"vital":[{"launches":6,"planes_lost":2},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2355,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cl","cv"],"map":"strait","seed":31,"hp":[0,48.0],"armament":[{"gun":{"fired":36,"miss":18,"hit":18,"damage":72.0},"ship_torpedo":{"fired":6,"pending":6}},{"air_bomb":{"fired":4,"hit":4,"damage":42.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}}],"vital":[{},{"launches":6,"planes_lost":2}],"mode":"ffa","winner":1,"reason":"elimination","tick":2355,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","cl"],"map":"strait","seed":31,"hp":[10.0,0],"armament":[{"air_bomb":{"fired":4,"hit":4,"damage":42.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}},{"gun":{"fired":36,"miss":14,"hit":22,"damage":110.0},"ship_torpedo":{"fired":6,"pending":6}}],"vital":[{"launches":6,"planes_lost":2},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2355,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cl","cv"],"map":"atoll","seed":7,"hp":[0,40.84],"armament":[{"gun":{"fired":28,"hit":22,"damage":71.0,"miss":6},"ship_torpedo":{"fired":3,"pending":3}},{"air_bomb":{"fired":4,"hit":4,"damage":42.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}}],"vital":[{},{"launches":6,"planes_lost":3,"storm":8.16}],"mode":"ffa","winner":1,"reason":"elimination","tick":2385,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","cl"],"map":"atoll","seed":7,"hp":[32.0,0],"armament":[{"air_bomb":{"fired":4,"hit":4,"damage":42.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}},{"gun":{"fired":18,"hit":11,"damage":88.0,"miss":1,"pending":6},"ship_torpedo":{"fired":3,"pending":3}}],"vital":[{"launches":6,"planes_lost":3},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2182,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cl","cv"],"map":"atoll","seed":31,"hp":[0,41.84],"armament":[{"gun":{"fired":28,"miss":7,"hit":21,"damage":70.0},"ship_torpedo":{"fired":3,"pending":3}},{"air_bomb":{"fired":4,"hit":4,"damage":42.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}}],"vital":[{},{"launches":6,"planes_lost":3,"storm":8.16}],"mode":"ffa","winner":1,"reason":"elimination","tick":2385,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","cl"],"map":"atoll","seed":31,"hp":[40.0,0],"armament":[{"air_bomb":{"fired":4,"hit":4,"damage":42.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.35}},{"gun":{"fired":18,"hit":10,"damage":80.0,"miss":2,"pending":6},"ship_torpedo":{"fired":3,"pending":3}}],"vital":[{"launches":6,"planes_lost":3},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2185,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["ca","ca"],"map":"strait","seed":7,"hp":[0,0],"armament":[{"gun":{"fired":72,"miss":59,"hit":1,"damage":3.0,"pending":12},"ship_torpedo":{"fired":15,"hit":3,"damage":75.3,"pending":12}},{"gun":{"fired":72,"miss":59,"hit":1,"damage":3.0,"pending":12},"ship_torpedo":{"fired":15,"hit":3,"damage":75.3,"pending":12}}],"vital":[{"storm":22.1},{"storm":22.1}],"mode":"ffa","winner":0,"reason":"elimination","tick":3208,"scores":[0.5,0.5],"kills":[0,0],"ranks":[1,2],"survival_points":[0.5,0.5]},
+    {"kinds":["ca","ca"],"map":"strait","seed":31,"hp":[23.506,0],"armament":[{"gun":{"fired":72,"miss":71,"pending":1},"ship_torpedo":{"fired":15,"hit":3,"damage":75.3,"pending":12}},{"gun":{"fired":72,"miss":59,"hit":1,"damage":3.0,"pending":12},"ship_torpedo":{"fired":15,"hit":2,"damage":50.2,"pending":13}}],"vital":[{"storm":23.6944},{"storm":25.1}],"mode":"ffa","winner":0,"reason":"elimination","tick":3229,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["ca","ca"],"map":"atoll","seed":7,"hp":[4.079,0],"armament":[{"gun":{"fired":84,"miss":63,"hit":10,"damage":70.0,"pending":11},"ship_torpedo":{"fired":15,"pending":15}},{"gun":{"fired":84,"miss":63,"hit":10,"damage":66.0,"pending":11},"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{"storm":30.3208},{"storm":30.4}],"mode":"ffa","winner":0,"reason":"elimination","tick":3330,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["ca","ca"],"map":"atoll","seed":31,"hp":[0,20.678],"armament":[{"gun":{"fired":84,"miss":65,"hit":7,"damage":49.0,"pending":12},"ship_torpedo":{"fired":15,"pending":15}},{"gun":{"fired":84,"miss":65,"hit":11,"damage":77.0,"pending":8},"ship_torpedo":{"fired":15,"pending":15}}],"vital":[{"storm":30.622},{"storm":30.7224}],"mode":"ffa","winner":1,"reason":"elimination","tick":3334,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","bc"],"map":"strait","seed":7,"hp":[100.4,0],"armament":[{"gun":{"fired":48,"miss":27,"hit":21,"damage":139.0},"ship_torpedo":{"fired":10,"pending":10}},{"gun":{"fired":34,"miss":34}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2622,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","ca"],"map":"strait","seed":7,"hp":[0,100.4],"armament":[{"gun":{"fired":42,"miss":42}},{"gun":{"fired":48,"miss":33,"hit":15,"damage":115.0},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{"storm":23.7},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2956,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","bc"],"map":"strait","seed":31,"hp":[100.4,0],"armament":[{"gun":{"fired":48,"miss":24,"hit":22,"damage":145.0,"pending":2},"ship_torpedo":{"fired":10,"pending":10}},{"gun":{"fired":34,"miss":34}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2622,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","ca"],"map":"strait","seed":31,"hp":[0,100.4],"armament":[{"gun":{"fired":42,"miss":42}},{"gun":{"fired":48,"miss":35,"hit":13,"damage":103.0},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{"storm":35.7},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":3035,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","bc"],"map":"atoll","seed":7,"hp":[100.4,0],"armament":[{"gun":{"fired":48,"miss":22,"hit":22,"damage":152.0,"pending":4},"ship_torpedo":{"fired":10,"pending":10}},{"gun":{"fired":20,"miss":20}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2414,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","ca"],"map":"atoll","seed":7,"hp":[0,100.4],"armament":[{"gun":{"fired":20,"miss":20}},{"gun":{"fired":48,"hit":21,"damage":142.0,"miss":19,"pending":8},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2417,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","bc"],"map":"atoll","seed":31,"hp":[100.4,0],"armament":[{"gun":{"fired":48,"miss":22,"hit":21,"damage":145.0,"pending":5},"ship_torpedo":{"fired":10,"pending":10}},{"gun":{"fired":20,"miss":20}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2417,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","ca"],"map":"atoll","seed":31,"hp":[0,100.4],"armament":[{"gun":{"fired":20,"miss":20}},{"gun":{"fired":48,"miss":27,"hit":21,"damage":147.0},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2413,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","bb"],"map":"strait","seed":7,"hp":[0,48.2],"armament":[{"gun":{"fired":60,"miss":28,"hit":20,"damage":126.0,"pending":12},"ship_torpedo":{"fired":10,"pending":10}},{"gun":{"fired":36,"miss":19,"hit":17,"damage":102.0}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2512,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bb","ca"],"map":"strait","seed":7,"hp":[40.2,0],"armament":[{"gun":{"fired":36,"miss":19,"hit":17,"damage":102.0}},{"gun":{"fired":60,"miss":27,"hit":21,"damage":134.0,"pending":12},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2515,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["ca","bb"],"map":"strait","seed":31,"hp":[4.4,0],"armament":[{"gun":{"fired":60,"miss":27,"hit":31,"damage":194.0,"pending":2},"ship_torpedo":{"fired":10,"pending":10}},{"gun":{"fired":36,"miss":20,"hit":16,"damage":96.0}}],"vital":[{},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2622,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","ca"],"map":"strait","seed":31,"hp":[0,4.4],"armament":[{"gun":{"fired":36,"miss":20,"hit":16,"damage":96.0}},{"gun":{"fired":60,"miss":25,"hit":31,"damage":195.0,"pending":4},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2623,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","bb"],"map":"atoll","seed":7,"hp":[100.4,0],"armament":[{"gun":{"fired":24,"hit":9,"damage":57.0,"miss":15},"ship_torpedo":{"fired":5,"pending":5}},{"gun":{"fired":30,"miss":30}}],"vital":[{},{"storm":117.2}],"mode":"ffa","winner":0,"reason":"elimination","tick":3032,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","ca"],"map":"atoll","seed":7,"hp":[0,100.4],"armament":[{"gun":{"fired":30,"miss":30}},{"gun":{"fired":24,"hit":10,"damage":66.0,"miss":14},"ship_torpedo":{"fired":5,"pending":5}}],"vital":[{"storm":108.2},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2997,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","bb"],"map":"atoll","seed":31,"hp":[100.4,0],"armament":[{"gun":{"fired":24,"miss":12,"hit":12,"damage":78.0},"ship_torpedo":{"fired":5,"pending":5}},{"gun":{"fired":30,"miss":30}}],"vital":[{},{"storm":96.2}],"mode":"ffa","winner":0,"reason":"elimination","tick":2914,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","ca"],"map":"atoll","seed":31,"hp":[0,100.4],"armament":[{"gun":{"fired":30,"miss":30}},{"gun":{"fired":24,"miss":12,"hit":12,"damage":80.0},"ship_torpedo":{"fired":5,"pending":5}}],"vital":[{"storm":94.2},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2917,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","cve"],"map":"strait","seed":7,"hp":[0,70.3],"armament":[{"gun":{"fired":36,"miss":24,"pending":12},"ship_torpedo":{"fired":10,"pending":10}},{"air_bomb":{"fired":3,"hit":3,"damage":30.0},"air_torpedo":{"fired":3,"hit":3,"damage":75.3}}],"vital":[{},{"launches":7,"planes_lost":9}],"mode":"ffa","winner":1,"reason":"elimination","tick":2672,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","ca"],"map":"strait","seed":7,"hp":[66.3,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":30.0},"air_torpedo":{"fired":3,"hit":3,"damage":75.3}},{"gun":{"fired":36,"miss":23,"hit":1,"damage":4.0,"pending":12},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{"launches":7,"planes_lost":10},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2670,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["ca","cve"],"map":"strait","seed":31,"hp":[0,70.3],"armament":[{"gun":{"fired":36,"miss":24,"pending":12},"ship_torpedo":{"fired":10,"pending":10}},{"air_bomb":{"fired":3,"hit":3,"damage":30.0},"air_torpedo":{"fired":3,"hit":3,"damage":75.3}}],"vital":[{},{"launches":7,"planes_lost":9}],"mode":"ffa","winner":1,"reason":"elimination","tick":2672,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","ca"],"map":"strait","seed":31,"hp":[66.3,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":30.0},"air_torpedo":{"fired":3,"hit":3,"damage":75.3}},{"gun":{"fired":36,"miss":23,"hit":1,"damage":4.0,"pending":12},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{"launches":7,"planes_lost":10},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2670,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["ca","cve"],"map":"atoll","seed":7,"hp":[5.1,0],"armament":[{"gun":{"fired":60,"miss":32,"hit":18,"damage":72.0,"pending":10},"ship_torpedo":{"fired":10,"pending":10}},{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":3,"hit":3,"damage":75.3}}],"vital":[{},{"launches":7,"planes_lost":14}],"mode":"ffa","winner":0,"reason":"elimination","tick":2583,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cve","ca"],"map":"atoll","seed":7,"hp":[0,5.1],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":3,"hit":3,"damage":75.3}},{"gun":{"fired":48,"miss":27,"hit":19,"damage":76.0,"pending":2},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{"launches":6,"planes_lost":9},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2320,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","cve"],"map":"atoll","seed":31,"hp":[5.1,0],"armament":[{"gun":{"fired":48,"miss":30,"hit":18,"damage":72.0},"ship_torpedo":{"fired":10,"pending":10}},{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":3,"hit":3,"damage":75.3}}],"vital":[{},{"launches":6,"planes_lost":9}],"mode":"ffa","winner":0,"reason":"elimination","tick":2320,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cve","ca"],"map":"atoll","seed":31,"hp":[0,5.1],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":3,"hit":3,"damage":75.3}},{"gun":{"fired":48,"miss":30,"hit":18,"damage":72.0},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{"launches":6,"planes_lost":9},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2321,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","cv"],"map":"strait","seed":7,"hp":[5.1,0],"armament":[{"gun":{"fired":48,"miss":22,"hit":20,"damage":120.0,"pending":6},"ship_torpedo":{"fired":10,"pending":10}},{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":3,"hit":3,"damage":75.3}}],"vital":[{},{"launches":6,"planes_lost":7}],"mode":"ffa","winner":0,"reason":"elimination","tick":2317,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cv","ca"],"map":"strait","seed":7,"hp":[0,5.1],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":3,"hit":3,"damage":75.3}},{"gun":{"fired":48,"miss":22,"hit":23,"damage":138.0,"pending":3},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{"launches":6,"planes_lost":7},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2318,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","cv"],"map":"strait","seed":31,"hp":[5.1,0],"armament":[{"gun":{"fired":48,"miss":22,"hit":23,"damage":134.0,"pending":3},"ship_torpedo":{"fired":10,"pending":10}},{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":3,"hit":3,"damage":75.3}}],"vital":[{},{"launches":6,"planes_lost":7}],"mode":"ffa","winner":0,"reason":"elimination","tick":2319,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cv","ca"],"map":"strait","seed":31,"hp":[0,5.1],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":3,"hit":3,"damage":75.3}},{"gun":{"fired":48,"miss":18,"hit":23,"damage":133.0,"pending":7},"ship_torpedo":{"fired":10,"pending":10}}],"vital":[{"launches":6,"planes_lost":7},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2316,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","cv"],"map":"atoll","seed":7,"hp":[10.2,0],"armament":[{"gun":{"fired":36,"hit":16,"damage":125.0,"miss":9,"pending":11},"ship_torpedo":{"fired":5,"pending":5}},{"air_bomb":{"fired":4,"hit":4,"damage":40.0},"air_torpedo":{"fired":3,"hit":2,"damage":50.2,"pending":1}}],"vital":[{},{"launches":7,"planes_lost":10}],"mode":"ffa","winner":0,"reason":"elimination","tick":2776,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cv","ca"],"map":"atoll","seed":7,"hp":[0,10.2],"armament":[{"air_bomb":{"fired":4,"hit":4,"damage":40.0},"air_torpedo":{"fired":3,"hit":2,"damage":50.2,"pending":1}},{"gun":{"fired":36,"hit":15,"damage":120.0,"miss":11,"pending":10},"ship_torpedo":{"fired":5,"pending":5}}],"vital":[{"launches":7,"planes_lost":10},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2779,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["ca","cv"],"map":"atoll","seed":31,"hp":[10.2,0],"armament":[{"gun":{"fired":24,"hit":16,"damage":128.0,"miss":8},"ship_torpedo":{"fired":5,"pending":5}},{"air_bomb":{"fired":4,"hit":4,"damage":40.0},"air_torpedo":{"fired":2,"hit":2,"damage":50.2}}],"vital":[{},{"launches":6,"planes_lost":4}],"mode":"ffa","winner":0,"reason":"elimination","tick":2518,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cv","ca"],"map":"atoll","seed":31,"hp":[0,10.2],"armament":[{"air_bomb":{"fired":4,"hit":4,"damage":40.0},"air_torpedo":{"fired":3,"hit":2,"damage":50.2,"pending":1}},{"gun":{"fired":36,"hit":16,"damage":126.0,"miss":10,"pending":10},"ship_torpedo":{"fired":5,"pending":5}}],"vital":[{"launches":7,"planes_lost":10},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":2779,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bc","bc"],"map":"strait","seed":7,"hp":[58.958,67.513],"armament":[{"gun":{"fired":56,"miss":42,"hit":14,"damage":25.0}},{"gun":{"fired":56,"miss":41,"hit":15,"damage":33.0}}],"vital":[{"storm":46.7419},{"storm":46.1871}],"mode":"ffa","winner":1,"reason":"time","tick":3600,"scores":[0.5,0.5],"kills":[0,0],"ranks":[2,1],"survival_points":[0.5,0.5]},
+    {"kinds":["bc","bc"],"map":"strait","seed":31,"hp":[45.732,48.907],"armament":[{"gun":{"fired":56,"miss":39,"hit":17,"damage":40.0}},{"gun":{"fired":60,"miss":40,"hit":20,"damage":49.0}}],"vital":[{"storm":43.9679},{"storm":49.7933}],"mode":"ffa","winner":1,"reason":"time","tick":3600,"scores":[0.5,0.5],"kills":[0,0],"ranks":[2,1],"survival_points":[0.5,0.5]},
+    {"kinds":["bc","bc"],"map":"atoll","seed":7,"hp":[0,8.761],"armament":[{"gun":{"fired":44,"miss":24,"hit":14,"damage":85.0,"pending":6}},{"gun":{"fired":44,"miss":18,"hit":20,"damage":94.0,"pending":6}}],"vital":[{"storm":44.7},{"storm":44.9388}],"mode":"ffa","winner":1,"reason":"elimination","tick":3237,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bc","bc"],"map":"atoll","seed":31,"hp":[0,0.987],"armament":[{"gun":{"fired":44,"miss":23,"hit":15,"damage":90.0,"pending":6}},{"gun":{"fired":44,"miss":21,"hit":17,"damage":92.0,"pending":6}}],"vital":[{"storm":46.7},{"storm":47.7128}],"mode":"ffa","winner":1,"reason":"elimination","tick":3252,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bc","bb"],"map":"strait","seed":7,"hp":[96.7,0],"armament":[{"gun":{"fired":28,"hit":12,"damage":146.0,"miss":7,"pending":9}},{"gun":{"fired":57,"miss":48,"hit":6,"damage":42.0,"pending":3}}],"vital":[{},{"storm":33.7948}],"mode":"ffa","winner":0,"reason":"elimination","tick":3146,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","bc"],"map":"strait","seed":7,"hp":[0,92.7],"armament":[{"gun":{"fired":57,"miss":49,"hit":5,"damage":46.0,"pending":3}},{"gun":{"fired":28,"miss":10,"hit":12,"damage":150.0,"pending":6}}],"vital":[{"storm":35.711},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":3139,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bc","bb"],"map":"strait","seed":31,"hp":[73.7,0],"armament":[{"gun":{"fired":24,"miss":12,"hit":12,"damage":154.0}},{"gun":{"fired":54,"miss":42,"hit":9,"damage":65.0,"pending":3}}],"vital":[{},{"storm":26.3042}],"mode":"ffa","winner":0,"reason":"elimination","tick":3117,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","bc"],"map":"strait","seed":31,"hp":[0,120.7],"armament":[{"gun":{"fired":56,"miss":53,"hit":3,"damage":18.0}},{"gun":{"fired":28,"miss":12,"hit":16,"damage":157.0}}],"vital":[{"storm":28.9172},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":3178,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bc","bb"],"map":"atoll","seed":7,"hp":[116.7,0],"armament":[{"gun":{"fired":18,"miss":6,"hit":12,"damage":150.0}},{"gun":{"fired":41,"miss":35,"hit":6,"damage":22.0}}],"vital":[{},{"storm":24.2}],"mode":"ffa","winner":0,"reason":"elimination","tick":3176,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","bc"],"map":"atoll","seed":7,"hp":[0,120.64],"armament":[{"gun":{"fired":48,"miss":38,"hit":1,"damage":1.0,"pending":9}},{"gun":{"fired":24,"miss":8,"hit":10,"damage":126.0,"pending":6}}],"vital":[{"storm":48.2},{"storm":17.0601}],"mode":"ffa","winner":1,"reason":"elimination","tick":3314,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bc","bb"],"map":"atoll","seed":31,"hp":[122.7,0],"armament":[{"gun":{"fired":18,"miss":6,"hit":12,"damage":150.0}},{"gun":{"fired":41,"miss":36,"hit":5,"damage":16.0}}],"vital":[{},{"storm":24.2}],"mode":"ffa","winner":0,"reason":"elimination","tick":3176,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","bc"],"map":"atoll","seed":31,"hp":[0,108.289],"armament":[{"gun":{"fired":48,"miss":37,"hit":2,"damage":6.0,"pending":9}},{"gun":{"fired":24,"miss":9,"hit":10,"damage":124.0,"pending":5}}],"vital":[{"storm":58.5312},{"storm":24.4112}],"mode":"ffa","winner":1,"reason":"elimination","tick":3374,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bc","cve"],"map":"strait","seed":7,"hp":[0,70.3],"armament":[{"gun":{"fired":16,"miss":6,"pending":10}},{"air_bomb":{"fired":2,"hit":2,"damage":18.0},"air_torpedo":{"fired":4,"hit":4,"damage":138.7}}],"vital":[{},{"launches":7,"planes_lost":12}],"mode":"ffa","winner":1,"reason":"elimination","tick":2745,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","bc"],"map":"strait","seed":7,"hp":[70.3,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":18.0},"air_torpedo":{"fired":4,"hit":4,"damage":138.7}},{"gun":{"fired":16,"miss":6,"pending":10}}],"vital":[{"launches":7,"planes_lost":12},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2745,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","cve"],"map":"strait","seed":31,"hp":[0,70.3],"armament":[{"gun":{"fired":16,"miss":6,"pending":10}},{"air_bomb":{"fired":2,"hit":2,"damage":18.0},"air_torpedo":{"fired":4,"hit":4,"damage":138.7}}],"vital":[{},{"launches":7,"planes_lost":12}],"mode":"ffa","winner":1,"reason":"elimination","tick":2745,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","bc"],"map":"strait","seed":31,"hp":[70.3,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":18.0},"air_torpedo":{"fired":4,"hit":4,"damage":138.7}},{"gun":{"fired":16,"miss":6,"pending":10}}],"vital":[{"launches":7,"planes_lost":12},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2745,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","cve"],"map":"atoll","seed":7,"hp":[0,70.3],"armament":[{"gun":{"fired":18,"miss":12,"pending":6}},{"air_bomb":{"fired":3,"hit":3,"damage":27.0},"air_torpedo":{"fired":3,"hit":2,"damage":69.35,"pending":1}}],"vital":[{"storm":42.7196},{"launches":7,"planes_lost":13}],"mode":"ffa","winner":1,"reason":"elimination","tick":3104,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","bc"],"map":"atoll","seed":7,"hp":[38.3,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":27.0},"air_torpedo":{"fired":3,"hit":3,"damage":104.025}},{"gun":{"fired":22,"miss":15,"hit":6,"damage":32.0,"pending":1}}],"vital":[{"launches":7,"planes_lost":13},{"storm":39.2521}],"mode":"ffa","winner":0,"reason":"elimination","tick":3104,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","cve"],"map":"atoll","seed":31,"hp":[0,70.3],"armament":[{"gun":{"fired":18,"miss":12,"pending":6}},{"air_bomb":{"fired":3,"hit":3,"damage":27.0},"air_torpedo":{"fired":3,"hit":2,"damage":69.35,"pending":1}}],"vital":[{"storm":42.7196},{"launches":7,"planes_lost":13}],"mode":"ffa","winner":1,"reason":"elimination","tick":3104,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","bc"],"map":"atoll","seed":31,"hp":[33.3,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":27.0},"air_torpedo":{"fired":3,"hit":3,"damage":104.025}},{"gun":{"fired":22,"miss":14,"hit":6,"damage":37.0,"pending":2}}],"vital":[{"launches":7,"planes_lost":13},{"storm":39.2521}],"mode":"ffa","winner":0,"reason":"elimination","tick":3104,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","cv"],"map":"strait","seed":7,"hp":[0,35.84],"armament":[{"gun":{"fired":30,"hit":16,"damage":76.0,"miss":14}},{"air_bomb":{"fired":3,"hit":3,"damage":27.0},"air_torpedo":{"fired":4,"hit":4,"damage":138.7}}],"vital":[{},{"launches":8,"planes_lost":12,"storm":8.16}],"mode":"ffa","winner":1,"reason":"elimination","tick":2933,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","bc"],"map":"strait","seed":7,"hp":[33.44,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":27.0},"air_torpedo":{"fired":4,"hit":4,"damage":138.7}},{"gun":{"fired":30,"miss":11,"hit":19,"damage":79.0}}],"vital":[{"launches":8,"planes_lost":12,"storm":7.56},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2930,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","cv"],"map":"strait","seed":31,"hp":[0,46.24],"armament":[{"gun":{"fired":30,"miss":15,"hit":15,"damage":65.0}},{"air_bomb":{"fired":3,"hit":3,"damage":27.0},"air_torpedo":{"fired":4,"hit":4,"damage":138.7}}],"vital":[{},{"launches":8,"planes_lost":12,"storm":8.76}],"mode":"ffa","winner":1,"reason":"elimination","tick":2934,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","bc"],"map":"strait","seed":31,"hp":[48.72,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":27.0},"air_torpedo":{"fired":4,"hit":4,"damage":138.7}},{"gun":{"fired":30,"miss":17,"hit":13,"damage":63.0}}],"vital":[{"launches":8,"planes_lost":12,"storm":8.28},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2933,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","cv"],"map":"atoll","seed":7,"hp":[0,3.04],"armament":[{"gun":{"fired":28,"hit":17,"damage":65.0,"miss":11}},{"air_bomb":{"fired":3,"hit":3,"damage":27.0},"air_torpedo":{"fired":3,"hit":3,"damage":104.025}}],"vital":[{"storm":7.675},{"launches":8,"planes_lost":11,"storm":51.96}],"mode":"ffa","winner":1,"reason":"elimination","tick":2956,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","bc"],"map":"atoll","seed":7,"hp":[17.4,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":27.0},"air_torpedo":{"fired":3,"hit":3,"damage":104.025}},{"gun":{"fired":28,"hit":17,"damage":48.0,"miss":11}}],"vital":[{"launches":8,"planes_lost":11,"storm":54.6},{"storm":7.675}],"mode":"ffa","winner":0,"reason":"elimination","tick":2981,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bc","cv"],"map":"atoll","seed":31,"hp":[0,12.2],"armament":[{"gun":{"fired":28,"hit":15,"damage":55.0,"miss":13}},{"air_bomb":{"fired":3,"hit":3,"damage":27.0},"air_torpedo":{"fired":3,"hit":3,"damage":104.025}}],"vital":[{"storm":7.675},{"launches":8,"planes_lost":11,"storm":52.8}],"mode":"ffa","winner":1,"reason":"elimination","tick":2963,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","bc"],"map":"atoll","seed":31,"hp":[6.6,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":27.0},"air_torpedo":{"fired":3,"hit":3,"damage":104.025}},{"gun":{"fired":28,"hit":17,"damage":60.0,"miss":11}}],"vital":[{"launches":8,"planes_lost":11,"storm":53.4},{"storm":7.675}],"mode":"ffa","winner":0,"reason":"elimination","tick":2970,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","bb"],"map":"strait","seed":7,"hp":[0,17.2],"armament":[{"gun":{"fired":36,"hit":13,"damage":157.0,"miss":20,"pending":3}},{"gun":{"fired":36,"miss":16,"hit":17,"damage":213.0,"pending":3}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":3257,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bb","bb"],"map":"strait","seed":31,"hp":[0,22.2],"armament":[{"gun":{"fired":36,"miss":18,"hit":12,"damage":152.0,"pending":6}},{"gun":{"fired":36,"miss":16,"hit":18,"damage":222.0,"pending":2}}],"vital":[{},{}],"mode":"ffa","winner":1,"reason":"elimination","tick":3256,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["bb","bb"],"map":"atoll","seed":7,"hp":[7.592,0],"armament":[{"gun":{"fired":33,"miss":18,"hit":15,"damage":129.0}},{"gun":{"fired":33,"miss":21,"hit":12,"damage":114.0}}],"vital":[{"storm":52.6084},{"storm":45.2}],"mode":"ffa","winner":0,"reason":"elimination","tick":3207,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","bb"],"map":"atoll","seed":31,"hp":[10.012,0],"armament":[{"gun":{"fired":33,"miss":18,"hit":15,"damage":139.0}},{"gun":{"fired":33,"miss":21,"hit":12,"damage":129.0}}],"vital":[{"storm":35.1884},{"storm":35.2}],"mode":"ffa","winner":0,"reason":"elimination","tick":3129,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","cve"],"map":"strait","seed":7,"hp":[0,15.3],"armament":[{"gun":{"fired":39,"miss":30,"hit":9,"damage":55.0}},{"air_bomb":{"fired":3,"hit":3,"damage":24.0},"air_torpedo":{"fired":4,"hit":4,"damage":174.2}}],"vital":[{},{"launches":8,"planes_lost":17}],"mode":"ffa","winner":1,"reason":"elimination","tick":3118,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","bb"],"map":"strait","seed":7,"hp":[25.3,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":24.0},"air_torpedo":{"fired":4,"hit":4,"damage":174.2}},{"gun":{"fired":39,"miss":32,"hit":7,"damage":45.0}}],"vital":[{"launches":8,"planes_lost":17},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":3118,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","cve"],"map":"strait","seed":31,"hp":[0,46.3],"armament":[{"gun":{"fired":39,"miss":35,"hit":4,"damage":24.0}},{"air_bomb":{"fired":3,"hit":3,"damage":24.0},"air_torpedo":{"fired":4,"hit":4,"damage":174.2}}],"vital":[{},{"launches":8,"planes_lost":17}],"mode":"ffa","winner":1,"reason":"elimination","tick":3118,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","bb"],"map":"strait","seed":31,"hp":[22.3,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":24.0},"air_torpedo":{"fired":4,"hit":4,"damage":174.2}},{"gun":{"fired":39,"miss":31,"hit":8,"damage":48.0}}],"vital":[{"launches":8,"planes_lost":17},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":3118,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","cve"],"map":"atoll","seed":7,"hp":[0,17.575],"armament":[{"gun":{"fired":36,"miss":36}},{"air_bomb":{"fired":4,"hit":4,"damage":32.0},"air_torpedo":{"fired":3,"hit":3,"damage":130.65}}],"vital":[{"storm":11.55},{"launches":8,"planes_lost":14,"storm":52.725}],"mode":"ffa","winner":1,"reason":"elimination","tick":3206,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","bb"],"map":"atoll","seed":7,"hp":[18.208,0],"armament":[{"air_bomb":{"fired":4,"hit":4,"damage":32.0},"air_torpedo":{"fired":3,"hit":3,"damage":130.65}},{"gun":{"fired":36,"miss":36}}],"vital":[{"launches":8,"planes_lost":14,"storm":52.0923},{"storm":11.55}],"mode":"ffa","winner":0,"reason":"elimination","tick":3197,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","cve"],"map":"atoll","seed":31,"hp":[0,17.575],"armament":[{"gun":{"fired":36,"miss":36}},{"air_bomb":{"fired":4,"hit":4,"damage":32.0},"air_torpedo":{"fired":3,"hit":3,"damage":130.65}}],"vital":[{"storm":11.55},{"launches":8,"planes_lost":14,"storm":52.725}],"mode":"ffa","winner":1,"reason":"elimination","tick":3206,"scores":[0.0,1.0],"kills":[0,0],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cve","bb"],"map":"atoll","seed":31,"hp":[18.208,0],"armament":[{"air_bomb":{"fired":4,"hit":4,"damage":32.0},"air_torpedo":{"fired":3,"hit":3,"damage":130.65}},{"gun":{"fired":36,"miss":36}}],"vital":[{"launches":8,"planes_lost":14,"storm":52.0923},{"storm":11.55}],"mode":"ffa","winner":0,"reason":"elimination","tick":3197,"scores":[1.0,0.0],"kills":[0,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","cv"],"map":"strait","seed":7,"hp":[0,70.0],"armament":[{"gun":{"fired":42,"miss":20,"hit":19,"damage":50.0,"pending":3}},{"air_bomb":{"fired":2,"hit":2,"damage":16.0},"air_torpedo":{"fired":4,"hit":4,"damage":174.2}}],"vital":[{},{"launches":7,"planes_lost":10}],"mode":"ffa","winner":1,"reason":"elimination","tick":2558,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","bb"],"map":"strait","seed":7,"hp":[88.0,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":16.0},"air_torpedo":{"fired":4,"hit":4,"damage":174.2}},{"gun":{"fired":42,"miss":27,"hit":12,"damage":32.0,"pending":3}}],"vital":[{"launches":7,"planes_lost":10},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2556,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","cv"],"map":"strait","seed":31,"hp":[0,85.0],"armament":[{"gun":{"fired":42,"miss":24,"hit":15,"damage":35.0,"pending":3}},{"air_bomb":{"fired":2,"hit":2,"damage":16.0},"air_torpedo":{"fired":4,"hit":4,"damage":174.2}}],"vital":[{},{"launches":7,"planes_lost":10}],"mode":"ffa","winner":1,"reason":"elimination","tick":2555,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","bb"],"map":"strait","seed":31,"hp":[56.0,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":16.0},"air_torpedo":{"fired":4,"hit":4,"damage":174.2}},{"gun":{"fired":42,"miss":20,"hit":19,"damage":64.0,"pending":3}}],"vital":[{"launches":7,"planes_lost":10},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2562,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","cv"],"map":"atoll","seed":7,"hp":[0,87.84],"armament":[{"gun":{"fired":18,"miss":17,"hit":1,"damage":6.0}},{"air_bomb":{"fired":2,"hit":2,"damage":16.0},"air_torpedo":{"fired":4,"hit":4,"damage":174.2}}],"vital":[{},{"launches":7,"planes_lost":10,"storm":26.16}],"mode":"ffa","winner":1,"reason":"elimination","tick":2594,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","bb"],"map":"atoll","seed":7,"hp":[82.08,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":16.0},"air_torpedo":{"fired":4,"hit":4,"damage":174.2}},{"gun":{"fired":18,"miss":16,"hit":2,"damage":12.0}}],"vital":[{"launches":7,"planes_lost":10,"storm":25.92},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2592,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["bb","cv"],"map":"atoll","seed":31,"hp":[0,94.08],"armament":[{"gun":{"fired":18,"miss":18}},{"air_bomb":{"fired":2,"hit":2,"damage":16.0},"air_torpedo":{"fired":4,"hit":4,"damage":174.2}}],"vital":[{},{"launches":7,"planes_lost":10,"storm":25.92}],"mode":"ffa","winner":1,"reason":"elimination","tick":2593,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","bb"],"map":"atoll","seed":31,"hp":[82.08,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":16.0},"air_torpedo":{"fired":4,"hit":4,"damage":174.2}},{"gun":{"fired":18,"miss":16,"hit":2,"damage":12.0}}],"vital":[{"launches":7,"planes_lost":10,"storm":25.92},{}],"mode":"ffa","winner":0,"reason":"elimination","tick":2592,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cve","cve"],"map":"strait","seed":7,"hp":[0,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":3,"hit":2,"damage":35.15,"pending":1}},{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":3,"hit":2,"damage":35.15,"pending":1}}],"vital":[{"launches":8,"planes_lost":18,"storm":2.15},{"launches":8,"planes_lost":18,"storm":2.15}],"mode":"ffa","winner":0,"reason":"elimination","tick":2903,"scores":[0.5,0.5],"kills":[0,0],"ranks":[1,2],"survival_points":[0.5,0.5]},
+    {"kinds":["cve","cve"],"map":"strait","seed":31,"hp":[0,0],"armament":[{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":3,"hit":2,"damage":35.15,"pending":1}},{"air_bomb":{"fired":3,"hit":3,"damage":33.0},"air_torpedo":{"fired":3,"hit":2,"damage":35.15,"pending":1}}],"vital":[{"launches":8,"planes_lost":18,"storm":2.15},{"launches":8,"planes_lost":18,"storm":2.15}],"mode":"ffa","winner":1,"reason":"elimination","tick":2903,"scores":[0.5,0.5],"kills":[0,0],"ranks":[2,1],"survival_points":[0.5,0.5]},
+    {"kinds":["cve","cve"],"map":"atoll","seed":7,"hp":[0,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":22.0},"air_torpedo":{"fired":3,"hit":3,"damage":52.725}},{"air_bomb":{"fired":2,"hit":2,"damage":22.0},"air_torpedo":{"fired":3,"hit":3,"damage":52.725}}],"vital":[{"launches":7,"planes_lost":18},{"launches":7,"planes_lost":18}],"mode":"ffa","winner":0,"reason":"elimination","tick":2446,"scores":[2.5,2.5],"kills":[1,1],"ranks":[1,2],"survival_points":[0.5,0.5]},
+    {"kinds":["cve","cve"],"map":"atoll","seed":31,"hp":[0,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":22.0},"air_torpedo":{"fired":3,"hit":3,"damage":52.725}},{"air_bomb":{"fired":2,"hit":2,"damage":22.0},"air_torpedo":{"fired":3,"hit":3,"damage":52.725}}],"vital":[{"launches":7,"planes_lost":18},{"launches":7,"planes_lost":18}],"mode":"ffa","winner":1,"reason":"elimination","tick":2446,"scores":[2.5,2.5],"kills":[1,1],"ranks":[2,1],"survival_points":[0.5,0.5]},
+    {"kinds":["cve","cv"],"map":"strait","seed":7,"hp":[0,72.08],"armament":[{"air_bomb":{"fired":1,"hit":1,"damage":10.0},"air_torpedo":{"fired":1,"hit":1,"damage":30.0}},{"air_bomb":{"fired":5,"hit":5,"damage":55.0},"air_torpedo":{"fired":1,"hit":1,"damage":17.575}}],"vital":[{"launches":3,"planes_lost":18},{"launches":8,"planes_lost":12,"storm":7.92}],"mode":"ffa","winner":1,"reason":"elimination","tick":2642,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","cve"],"map":"strait","seed":7,"hp":[72.08,0],"armament":[{"air_bomb":{"fired":5,"hit":5,"damage":55.0},"air_torpedo":{"fired":1,"hit":1,"damage":17.575}},{"air_bomb":{"fired":1,"hit":1,"damage":10.0},"air_torpedo":{"fired":1,"hit":1,"damage":30.0}}],"vital":[{"launches":8,"planes_lost":12,"storm":7.92},{"launches":3,"planes_lost":18}],"mode":"ffa","winner":0,"reason":"elimination","tick":2642,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cve","cv"],"map":"strait","seed":31,"hp":[0,72.08],"armament":[{"air_bomb":{"fired":1,"hit":1,"damage":10.0},"air_torpedo":{"fired":1,"hit":1,"damage":30.0}},{"air_bomb":{"fired":5,"hit":5,"damage":55.0},"air_torpedo":{"fired":1,"hit":1,"damage":17.575}}],"vital":[{"launches":3,"planes_lost":18},{"launches":8,"planes_lost":12,"storm":7.92}],"mode":"ffa","winner":1,"reason":"elimination","tick":2642,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","cve"],"map":"strait","seed":31,"hp":[72.08,0],"armament":[{"air_bomb":{"fired":5,"hit":5,"damage":55.0},"air_torpedo":{"fired":1,"hit":1,"damage":17.575}},{"air_bomb":{"fired":1,"hit":1,"damage":10.0},"air_torpedo":{"fired":1,"hit":1,"damage":30.0}}],"vital":[{"launches":8,"planes_lost":12,"storm":7.92},{"launches":3,"planes_lost":18}],"mode":"ffa","winner":0,"reason":"elimination","tick":2642,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cve","cv"],"map":"atoll","seed":7,"hp":[0,31.76],"armament":[{"air_bomb":{"fired":1,"hit":1,"damage":10.0},"air_torpedo":{"fired":1,"hit":1,"damage":30.0}},{"air_bomb":{"fired":4,"hit":4,"damage":44.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.15}}],"vital":[{"launches":3,"planes_lost":18},{"launches":8,"planes_lost":11,"storm":48.24}],"mode":"ffa","winner":1,"reason":"elimination","tick":2840,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","cve"],"map":"atoll","seed":7,"hp":[31.76,0],"armament":[{"air_bomb":{"fired":4,"hit":4,"damage":44.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.15}},{"air_bomb":{"fired":1,"hit":1,"damage":10.0},"air_torpedo":{"fired":1,"hit":1,"damage":30.0}}],"vital":[{"launches":8,"planes_lost":11,"storm":48.24},{"launches":3,"planes_lost":18}],"mode":"ffa","winner":0,"reason":"elimination","tick":2840,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cve","cv"],"map":"atoll","seed":31,"hp":[0,31.76],"armament":[{"air_bomb":{"fired":1,"hit":1,"damage":10.0},"air_torpedo":{"fired":1,"hit":1,"damage":30.0}},{"air_bomb":{"fired":4,"hit":4,"damage":44.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.15}}],"vital":[{"launches":3,"planes_lost":18},{"launches":8,"planes_lost":11,"storm":48.24}],"mode":"ffa","winner":1,"reason":"elimination","tick":2840,"scores":[0.0,3.0],"kills":[0,1],"ranks":[2,1],"survival_points":[0.0,1.0]},
+    {"kinds":["cv","cve"],"map":"atoll","seed":31,"hp":[31.76,0],"armament":[{"air_bomb":{"fired":4,"hit":4,"damage":44.0},"air_torpedo":{"fired":2,"hit":2,"damage":35.15}},{"air_bomb":{"fired":1,"hit":1,"damage":10.0},"air_torpedo":{"fired":1,"hit":1,"damage":30.0}}],"vital":[{"launches":8,"planes_lost":11,"storm":48.24},{"launches":3,"planes_lost":18}],"mode":"ffa","winner":0,"reason":"elimination","tick":2840,"scores":[3.0,0.0],"kills":[1,0],"ranks":[1,2],"survival_points":[1.0,0.0]},
+    {"kinds":["cv","cv"],"map":"strait","seed":7,"hp":[0,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":4,"hit":4,"damage":120.0}},{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":4,"hit":4,"damage":120.0}}],"vital":[{"launches":9,"planes_lost":22},{"launches":9,"planes_lost":22}],"mode":"ffa","winner":0,"reason":"elimination","tick":3258,"scores":[2.5,2.5],"kills":[1,1],"ranks":[1,2],"survival_points":[0.5,0.5]},
+    {"kinds":["cv","cv"],"map":"strait","seed":31,"hp":[0,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":4,"hit":4,"damage":120.0}},{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":4,"hit":4,"damage":120.0}}],"vital":[{"launches":9,"planes_lost":22},{"launches":9,"planes_lost":22}],"mode":"ffa","winner":1,"reason":"elimination","tick":3258,"scores":[2.5,2.5],"kills":[1,1],"ranks":[2,1],"survival_points":[0.5,0.5]},
+    {"kinds":["cv","cv"],"map":"atoll","seed":7,"hp":[0,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":3,"hit":3,"damage":90.0}},{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":3,"hit":3,"damage":90.0}}],"vital":[{"launches":8,"planes_lost":23,"storm":10.0},{"launches":8,"planes_lost":23,"storm":10.0}],"mode":"ffa","winner":0,"reason":"elimination","tick":2956,"scores":[0.5,0.5],"kills":[0,0],"ranks":[1,2],"survival_points":[0.5,0.5]},
+    {"kinds":["cv","cv"],"map":"atoll","seed":31,"hp":[0,0],"armament":[{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":3,"hit":3,"damage":90.0}},{"air_bomb":{"fired":2,"hit":2,"damage":20.0},"air_torpedo":{"fired":3,"hit":3,"damage":90.0}}],"vital":[{"launches":8,"planes_lost":23,"storm":10.0},{"launches":8,"planes_lost":23,"storm":10.0}],"mode":"ffa","winner":1,"reason":"elimination","tick":2956,"scores":[0.5,0.5],"kills":[0,0],"ranks":[2,1],"survival_points":[0.5,0.5]}
+  ]
+}

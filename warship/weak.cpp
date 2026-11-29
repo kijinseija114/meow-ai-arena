@@ -28,6 +28,10 @@ struct Weak {
                 if (m.remaining || distance > m.range) continue;
                 a.weapon = m.id;
                 a.ammo = m.kind == "torpedo" ? "TORP" : "HE";
+                if (game.rules_version >= 6 && m.kind != "torpedo") {
+                    const int he = m.kind == "small" ? 3 : (m.kind == "medium" ? 5 : 8);
+                    if (o.enemy.armor >= he) a.ammo = "AP";
+                }
                 a.target_x = o.enemy.x; a.target_y = o.enemy.y;
                 break;
             }

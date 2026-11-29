@@ -14,7 +14,7 @@ else:
 DT = 1 / HZ
 CENTER = SIZE // 2
 MAX_TICKS = 180 * HZ
-MAX_INSET = 47_000
+MAX_INSET = (SIZE - 6_000) // 2
 
 
 @dataclass(frozen=True)
@@ -34,9 +34,9 @@ class Hull:
 
 
 HULLS = {
-    "dd": Hull(20, 1, 400, 10, 50, 45, 1, 500, 125, 26, 30_000, 0.70),
-    "ca": Hull(50, 2, 550, 20, 25, 20, 3, 400, 1200/7, 17, 37_000, 0.85),
-    "bb": Hull(85, 4, 700, 40, 15, 10, 7, 320, 2240/11, 11, 45_000, 1.00),
+    "dd": Hull(20, 1, 400, 10, 50, 45, 1, 1_000, 125, 26, 30_000, 0.70),
+    "ca": Hull(50, 2, 550, 20, 25, 20, 3, 800, 1200/7, 17, 37_000, 0.85),
+    "bb": Hull(85, 4, 700, 40, 15, 10, 7, 640, 2240/11, 11, 45_000, 1.00),
 }
 
 
@@ -74,17 +74,17 @@ def paired_map(name, title, spawn, rocks):
 
 MAPS = {
     m.name: m for m in (
-        paired_map("strait", "双礁海峡", (29_000, 50_000, 0), (
-            (37_000, 39_500, 4_300), (47_000, 58_000, 3_400),
-            (27_500, 68_500, 5_800), (19_000, 26_000, 4_200))),
-        paired_map("atoll", "环礁水道", (27_000, 32_000, 38), (
-            (36_000, 50_000, 3_500), (48_000, 35_500, 4_000),
-            (40_000, 60_000, 2_600), (21_000, 73_000, 4_200),
-            (30_500, 23_500, 3_200))),
-        paired_map("narrows", "斜门群岛", (24_000, 61_000, 337), (
-            (33_000, 46_500, 6_000), (43_000, 60_000, 4_200),
-            (32_000, 73_000, 3_000), (19_000, 37_000, 4_500),
-            (45_000, 32_000, 2_800))),
+        paired_map("strait", "双礁海峡", (5_000, 30_000, 0), (
+            (21_000, 23_000, 2_700), (28_000, 35_000, 2_000),
+            (16_000, 41_000, 3_700), (12_000, 15_000, 2_600))),
+        paired_map("atoll", "环礁水道", (10_000, 15_000, 37), (
+            (21_600, 30_000, 2_100), (28_800, 21_300, 2_400),
+            (24_000, 36_000, 1_600), (12_600, 43_800, 2_500),
+            (18_300, 14_100, 1_900))),
+        paired_map("narrows", "斜门群岛", (6_000, 37_000, 344), (
+            (19_800, 27_900, 3_600), (25_800, 36_000, 2_500),
+            (19_200, 43_800, 1_800), (11_400, 22_200, 2_700),
+            (27_000, 19_200, 1_700))),
     )
 }
 
@@ -171,7 +171,7 @@ class Game:
         self.ships = [Ship(i, k, self.map.spawns[i]) for i, k in enumerate(kinds)]
         self.detection = tuple(round(observer.hull.search * self.ships[1-i].hull.signature)
                                for i, observer in enumerate(self.ships))
-        self.arsenal = Arsenal(tuple(kinds))
+        self.arsenal = Arsenal(tuple(kinds), seed=seed)
         self.tick = 0
         self.result = None
         self.events = []
@@ -188,6 +188,7 @@ class Game:
 
     def metadata(self):
         return {
+            "rules_version": 2,
             "map": {"name": self.map.name, "title": self.map.title, "size": SIZE,
                     "islands": [asdict(i) for i in self.map.islands],
                     "spawns": [asdict(s) for s in self.map.spawns]},

@@ -76,8 +76,8 @@
   class SeaScene {
     constructor(canvas) { this.canvas = canvas; this.key = ""; }
     point(x,y,z=0) {
-      const [u,v] = flat(x-this.map.size/2,y-this.map.size/2,z);
-      return [this.w/2 + u*this.scale, this.h*.51 + v*this.scale];
+      const [u,v] = flat(x-this.centerX,y-this.centerY,z);
+      return [this.w/2 + u*this.scale, this.h*this.anchorY + v*this.scale];
     }
     corners(inset, z=0) {
       const high = this.map.size-inset;
@@ -122,9 +122,6 @@
     }
     background(ctx) {
       const {w,h,map,scale} = this;
-      const sky = ctx.createLinearGradient(0,0,w*.3,h);
-      sky.addColorStop(0,"#DEF0EA"); sky.addColorStop(.55,"#D9E9E5"); sky.addColorStop(1,"#BFD8D9");
-      ctx.fillStyle=sky; ctx.fillRect(0,0,w,h);
       const deck=this.corners(0), base=this.corners(0,-2300), crust=this.corners(0,-1450);
       ctx.save(); ctx.shadowColor="#3C727759"; ctx.shadowBlur=w*.027; ctx.shadowOffsetY=h*.023;
       polygon(ctx,base,"#8AB9B6"); ctx.restore();
@@ -141,59 +138,135 @@
           this.ring(ctx,i.x,i.y,i.radius*factor,fill,0);
         }
       }
-      for (let i=0; i<2400; i++) {
+      for (let i=0; i<1100; i++) {
         const x=noise(i,19)*map.size,y=noise(i,85)*map.size;
-        const [sx,sy]=this.point(x,y), dx=(110+noise(i,4)*780)*scale;
-        line(ctx,[sx,sy],[sx+dx,sy+dx*.08],i%4 ? "#E6F9E737" : "#4D9DA83B", Math.max(.7,200*scale));
+        const [sx,sy]=this.point(x,y), dx=(.001+noise(i,4)*.007)*map.size*scale;
+        line(ctx,[sx,sy],[sx+dx,sy+dx*.08],i%4 ? "#E6F9E72B" : "#4D9DA833", Math.max(.45,.001*map.size*scale));
       }
       for (let g=10000;g<map.size;g+=10000) {
         line(ctx,this.point(0,g),this.point(map.size,g),"#F4FFED31",1);
         line(ctx,this.point(g,0),this.point(g,map.size),"#F4FFED31",1);
       }
       ctx.restore();
-      // The engraved scale bar stays in screen space; its length uses map metres.
-      const length=10000*scale, sx=16, sy=h-19;
+    }
+    scaleBar(ctx) {
+      // Keep the scale legible as a follow camera moves between overview and close-up.
+      const metres=[1000,2000,5000,10000].filter(m=>m*this.scale<this.w*.18).at(-1) || 1000;
+      const length=metres*this.scale, sx=16, sy=this.h-19;
+      ctx.save();
+      ctx.fillStyle="#F1FAF1E3"; ctx.fillRect(sx-5,sy-20,length+10,25);
       line(ctx,[sx,sy],[sx+length,sy],"#477177",1.5);
       for (const x of [sx,sx+length]) line(ctx,[x,sy-4],[x,sy+1],"#477177",1.5);
-      ctx.fillStyle="#365D63"; ctx.font="10px Consolas, monospace"; ctx.fillText("10 km",sx,sy-7);
+      ctx.fillStyle="#365D63"; ctx.font="10px Consolas, monospace"; ctx.fillText(metres/1000+" km",sx,sy-7);
+      ctx.restore();
     }
-    prepare(map) {
+    prepare(map,focus,zoom) {
       const {ctx,w,h,dpr} = canvasSize(this.canvas);
       this.w=w; this.h=h; this.map=map;
+      this.centerX=this.centerY=map.size/2; this.anchorY=.51;
       this.scale=Math.min((w*.95)/(map.size*(sa+ca)),(h*.83)/(map.size*(sa+ca)*sp));
-      const key=[map.name,w,h,dpr].join("/");
+      const key=[map.name,map.size,w,h,dpr].join("/");
       if (this.key!==key) {
         this.key=key;
+        this.sky=ctx.createLinearGradient(0,0,w*.3,h);
+        this.sky.addColorStop(0,"#DEF0EA"); this.sky.addColorStop(.55,"#D9E9E5"); this.sky.addColorStop(1,"#BFD8D9");
         this.back=document.createElement("canvas");
         this.back.width=this.canvas.width; this.back.height=this.canvas.height;
         const b=this.back.getContext("2d"); b.scale(dpr,dpr); this.background(b);
+        this.waves=Array.from({length:280},(_,i)=>({
+          x:noise(i,5)*map.size, y:noise(i,7)*map.size, width:(.004+noise(i,13)*.014)*map.size,
+          phase:noise(i,22), rate:.17+noise(i,34)*.14,
+        }));
         // Islands never move. Cache their RGBA sprites for depth sorting with ships.
         this.islands=map.islands.map((island,i)=>{
           const [x,y]=this.point(island.x,island.y);
           const pad=Math.ceil(island.radius*this.scale*2.2+5);
-          const sprite=document.createElement("canvas"); sprite.width=sprite.height=Math.ceil(pad*2*dpr);
-          const ic=sprite.getContext("2d"); ic.scale(dpr,dpr); ic.translate(pad-x,pad-y);
+          const detail=Math.min(3,dpr*1.75);
+          const sprite=document.createElement("canvas"); sprite.width=sprite.height=Math.ceil(pad*2*detail);
+          const ic=sprite.getContext("2d"); ic.scale(detail,detail); ic.translate(pad-x,pad-y);
           this.drawIsland(ic,island,i);
-          return {x:island.x,y:island.y,draw:()=>ctx.drawImage(sprite,x-pad,y-pad,pad*2,pad*2)};
+          return {x:island.x,y:island.y,draw:()=>{
+            const [sx,sy]=this.point(island.x,island.y), span=pad*this.zoom;
+            if (sx+span>=0 && sx-span<=this.w && sy+span>=0 && sy-span<=this.h) {
+              ctx.drawImage(sprite,sx-span,sy-span,span*2,span*2);
+            }
+          }};
         });
+      }
+      this.zoom=zoom;
+      if (focus) {
+        this.centerX=focus.x; this.centerY=focus.y; this.anchorY=.62; this.scale*=zoom;
       }
       return ctx;
     }
-    ship(ctx,s,ghost,tick) {
-      const [x,y]=this.point(s.x,s.y);
-      const unit=this.scale*640;
-      const angle=s.heading*Math.PI/180;
-      const moving=Math.hypot(s.vx,s.vy)>18;
-      if (!ghost && moving) {
-        for (let i=0;i<5;i++) {
-          const d=800+i*620;
-          this.ring(ctx,s.x-Math.cos(angle)*d,s.y-Math.sin(angle)*d,750+i*190,"#E1F3E5A0",1);
+    surface(ctx,seconds) {
+      ctx.save(); polygon(ctx,this.corners(0)); ctx.clip();
+      ctx.lineCap="round";
+      for (const wave of this.waves) {
+        const phase=(seconds*wave.rate+wave.phase)%1;
+        const crest=Math.sin(phase*Math.PI);
+        const [x,y]=this.point(wave.x+phase*wave.width*.8,wave.y+phase*wave.width*.22);
+        const length=wave.width*this.scale*(.4+.6*crest);
+        if (x+length<0 || x-length>this.w || y+length<0 || y-length>this.h) continue;
+        ctx.globalAlpha=crest*crest*.55;
+        ctx.beginPath(); ctx.moveTo(x-length*.5,y);
+        ctx.bezierCurveTo(x-length*.27,y-length*.17,x+length*.16,y+length*.02,x+length*.5,y-length*.12);
+        ctx.lineWidth=Math.max(.7,length*.06); ctx.strokeStyle="#EFFFF3"; ctx.stroke();
+        line(ctx,[x-length*.23,y+length*.08],[x+length*.05,y+length*.05],"#519EA68C",ctx.lineWidth);
+      }
+      // Surf breaks along each shoal and dissolves before the next crest arrives.
+      for (const [i,island] of this.map.islands.entries()) {
+        const [x,y]=this.point(island.x,island.y);
+        for (let n=0;n<3;n++) {
+          const phase=(seconds*.2+i*.31+n/3)%1;
+          const r=island.radius*this.scale*(1.03+phase*.38);
+          ctx.globalAlpha=Math.sin(phase*Math.PI)*.60;
+          ctx.beginPath(); ctx.ellipse(x,y,r,r*sp,0,Math.PI*(.05+.17*n),Math.PI*(.92+.13*n));
+          ctx.strokeStyle="#EDFFF4"; ctx.lineWidth=Math.max(.8,r*.023); ctx.stroke();
         }
       }
+      ctx.restore();
+    }
+    wake(ctx,trail,seconds) {
+      if (trail.length<2) return;
+      const speed=Math.hypot(trail[0].vx,trail[0].vy);
+      if (speed<20) return;
+      const sides=[[],[]];
+      let distance=0;
+      for (let i=0;i<trail.length;i++) {
+        const s=trail[i], v=Math.hypot(s.vx,s.vy);
+        if (v<15) break;
+        if (i) distance+=Math.hypot(s.x-trail[i-1].x,s.y-trail[i-1].y);
+        const dx=s.vx/v, dy=s.vy/v;
+        const half=s.radius*.75+distance*.19;
+        for (let side=0;side<2;side++) {
+          const offset=(side?1:-1)*half;
+          sides[side].push(this.point(s.x-dy*offset,s.y+dx*offset));
+        }
+      }
+      if (sides[0].length<2) return;
+      ctx.save();
+      for (let i=1;i<sides[0].length;i++) {
+        const strength=1-i/(sides[0].length+1);
+        const l=sides[0][i], r=sides[1][i];
+        ctx.globalAlpha=strength*.35;
+        polygon(ctx,[sides[0][i-1],l,r,sides[1][i-1]],"#DDF6EF");
+        ctx.globalAlpha=strength*(.6+.22*Math.sin(i*2-seconds*3));
+        for (const points of sides) line(ctx,points[i-1],points[i],"#E9FFF3",Math.max(1,this.scale*78));
+        const drift=.5+.31*Math.sin(i*3.1+seconds*1.6);
+        const px=l[0]+(r[0]-l[0])*drift, py=l[1]+(r[1]-l[1])*drift;
+        const width=Math.max(1,this.scale*185);
+        line(ctx,[px,py],[px+width,py-width*.15],"#F4FFF3",Math.max(.8,width*.38));
+      }
+      ctx.restore();
+    }
+    ship(ctx,s,ghost,seconds) {
+      const [x,y]=this.point(s.x,s.y);
+      const unit=this.scale*this.map.size*.0058;
       this.ring(ctx,s.x,s.y,unit/this.scale*8,ghost?"#DDEAE685":"#236D752A",0);
       ctx.save();
       if (ghost) ctx.globalAlpha=.43;
-      const bob = ghost ? 0 : Math.sin(tick*.024+s.seat)*unit*.3;
+      const bob = ghost ? 0 : Math.sin(seconds*1.25+s.seat)*unit*.3;
       model(ctx,s.kind,s.seat,x,y+bob,unit,s.heading);
       ctx.restore();
       const label=(s.seat===0?"A":"B") + " · " + s.kind.toUpperCase() + (ghost?" 虚影":"");
@@ -202,13 +275,21 @@
       ctx.fillStyle=ghost?"#5E7375":team[s.seat]; ctx.fillRect(x-ww/2,top,ww,16);
       ctx.fillStyle="#FFFFFF"; ctx.textAlign="center"; ctx.fillText(label,x,top+12); ctx.restore();
     }
-    projectile(ctx,p) {
+    projectile(ctx,p,seconds) {
       const dir=Math.atan2(p.vy,p.vx), torp=p.ammo==="TORP";
       const speed=Math.max(1,Math.hypot(p.vx,p.vy)), vzRatio=p.vz/speed;
       const end=this.point(p.x,p.y,p.z);
-      const tail=torp?1900:1200, dx=Math.cos(dir)*tail,dy=Math.sin(dir)*tail;
+      const tail=torp?2200:1200, dx=Math.cos(dir)*tail,dy=Math.sin(dir)*tail;
       if (torp) {
-        for (let i=1;i<=5;i++) this.ring(ctx,p.x-dx*i/5,p.y-dy*i/5,125+i*35,"#F5FFEE",1.3);
+        ctx.save();
+        for (let i=0;i<9;i++) {
+          const age=(i/9+seconds*.52+p.id*.11)%1;
+          const spread=Math.sin(i*3.8+p.id)*age*150;
+          const x=p.x-dx*age-Math.sin(dir)*spread, y=p.y-dy*age+Math.cos(dir)*spread;
+          ctx.globalAlpha=1-age;
+          this.ring(ctx,x,y,65+age*100,"#F3FFF3",Math.max(.9,this.scale*36));
+        }
+        ctx.restore();
       } else {
         const start=this.point(p.x-dx,p.y-dy,Math.max(0,p.z-tail*vzRatio));
         line(ctx,start,end,p.ammo==="HE"?"#F75F3F":"#FCFFF4",3);
@@ -238,9 +319,12 @@
       ctx.fillStyle="#355D7552"; ctx.fill("evenodd");
       polygon(ctx,boundary,null,"#B3ECE1",1.4); ctx.restore();
     }
-    render(replay,frame,ships,shots,view,effects) {
-      const ctx=this.prepare(replay.map);
-      ctx.drawImage(this.back,0,0,this.w,this.h);
+    render(replay,frame,contacts,shots,view,effects,trails,seconds,focus,zoom) {
+      const ctx=this.prepare(replay.map,focus,zoom);
+      ctx.fillStyle=this.sky; ctx.fillRect(0,0,this.w,this.h);
+      const [cx,cy]=this.point(replay.map.size/2,replay.map.size/2);
+      ctx.drawImage(this.back,cx-this.w*.5*zoom,cy-this.h*.51*zoom,this.w*zoom,this.h*zoom);
+      this.surface(ctx,seconds);
       if (frame.zone>0) {
         ctx.save(); polygon(ctx,this.corners(0)); ctx.clip();
         ctx.beginPath();
@@ -251,15 +335,16 @@
         ctx.setLineDash([5,4]); polygon(ctx,this.corners(frame.zone),null,"#FFF3C9",1.5); ctx.restore();
       }
       if (view>=0 && Number.isFinite(replay.detection?.[view])) {
-        this.drawVisibility(ctx,ships[view],replay.detection[view]);
+        this.drawVisibility(ctx,contacts[view],replay.detection[view]);
       }
+      for (const trail of trails) this.wake(ctx,trail,seconds);
       const objects=[...this.islands];
       for (let i=0;i<2;i++) {
         const ghost=view>=0 && i!==view && !frame.visible[view];
-        const s=ghost?frame.ghosts[view]:ships[i];
-        if (s && s.hp>0) objects.push({x:s.x,y:s.y,draw:()=>this.ship(ctx,s,ghost,frame.tick)});
+        const s=contacts[i];
+        if (s && s.hp>0) objects.push({x:s.x,y:s.y,draw:()=>this.ship(ctx,s,ghost,seconds)});
       }
-      for (const p of shots) objects.push({x:p.x,y:p.y,z:p.z,draw:()=>this.projectile(ctx,p)});
+      for (const p of shots) objects.push({x:p.x,y:p.y,z:p.z,draw:()=>this.projectile(ctx,p,seconds)});
       objects.sort((a,b)=>flat(a.x,a.y,a.z)[2]-flat(b.x,b.y,b.z)[2]);
       for (const obj of objects) obj.draw();
       for (const {event,age} of effects) {
@@ -268,6 +353,7 @@
         this.ring(ctx,event.x,event.y,350+age*2100,event.type==="hit"?"#FFDA8E":"#ECFBF5",2);
         ctx.restore();
       }
+      this.scaleBar(ctx);
     }
   }
   window.WarshipScene={SeaScene,portrait};

@@ -59,24 +59,59 @@ def framing(frame, chart, camera):
     return target, yaw, 35, width, size
 
 
-def water(chart, frame, geom, sl):
+def water(chart, frame, seconds, geom, sl):
     import bpy
 
     size = chart["size"]/KM
-    # One continuous sea across the playable square. Long noise bands and short
-    # pale ripples distinguish the surface from the flat navigation chart.
+    # Sample world space so a wave keeps its place when the follow camera moves.
+    # Independent phases come from replay time, including when seeking backwards.
     mat = bpy.data.materials.new("Tidal water")
     nb = sl.NB(mat)
     p = nb.out(nb.geo(), "Position")
     mapping = nb.node("ShaderNodeVectorMath", operation="MULTIPLY")
     nb.link(p, mapping.inputs[0])
-    mapping.inputs[1].default_value = (0.5, 1.7, 0.01)
-    bands = nb.noise(mapping.outputs[0], 0.4, 1.0)
-    color = nb.mix(bands, nb.rgb(sl.hexc("#277C91")), nb.rgb(sl.hexc("#71C9C4")))
-    ripple = nb.noise(mapping.outputs[0], 3.1, 1.0)
-    color = nb.mix(nb.math("MULTIPLY", nb.smooth(ripple, 0.67, 0.76), 0.26),
-                   color, nb.rgb(sl.hexc("#C1EDE2")))
-    nb.output(nb.principled(color, rough=0.72, spec=0.16, emission=color, emis_strength=0.09))
+    mapping.inputs[1].default_value = (0.55, 1.45, 0.0)
+    uv = mapping.outputs[0]
+    bands = nb.noise(uv, 0.33, 1.2)
+    color = nb.mix(bands, nb.rgb(sl.hexc("#226D87")), nb.rgb(sl.hexc("#5CB5B5")))
+
+    # Distance to the nearest collision shore gives each island its own shallow shelf.
+    shore = None
+    for island in chart["islands"]:
+        distance = nb.node("ShaderNodeVectorMath", operation="DISTANCE")
+        nb.link(p, distance.inputs[0])
+        distance.inputs[1].default_value = (island["x"]/KM, island["y"]/KM, 0)
+        edge = nb.math("SUBTRACT", distance.outputs["Value"], island["radius"]/KM)
+        shore = edge if shore is None else nb.math("MINIMUM", shore, edge)
+    if shore is not None:
+        shelf = nb.smooth(shore, 2.0, 0.0)
+        color = nb.mix(shelf, color, nb.rgb(sl.hexc("#83D6C1")))
+
+    def wind_wave(direction, frequency, distortion, phase):
+        wave = nb.node("ShaderNodeTexWave", wave_type="BANDS", bands_direction=direction)
+        nb.link(uv, wave.inputs["Vector"])
+        wave.inputs["Scale"].default_value = frequency
+        wave.inputs["Distortion"].default_value = distortion
+        wave.inputs["Detail Scale"].default_value = 0.8
+        wave.inputs["Phase Offset"].default_value = phase
+        return wave.outputs["Fac"]
+
+    swell = wind_wave("Y", 0.32, 7.0, -seconds * 0.85)
+    ripple = wind_wave("DIAGONAL", 0.94, 4.0, seconds * 1.15)
+    height = nb.math("ADD", swell, nb.math("MULTIPLY", ripple, 0.24))
+    color = nb.mix(nb.math("MULTIPLY", swell, 0.075), color, nb.rgb(sl.hexc("#A6D3CF")))
+    # Break long crests into irregular foam streaks using a separate gust field.
+    caps = nb.smooth(swell, 0.96, 0.995)
+    gusts = nb.smooth(nb.noise(uv, 1.8, 1.5), 0.48, 0.70)
+    coverage = nb.math("MULTIPLY", caps, gusts)
+    color = nb.mix(nb.math("MULTIPLY", coverage, 0.44), color, nb.rgb(sl.hexc("#C8EEE1")))
+    shader = nb.principled(color, rough=0.43, spec=0.27, emission=color, emis_strength=0.06)
+    bump = nb.node("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.28
+    bump.inputs["Distance"].default_value = 0.055
+    nb.link(height, bump.inputs["Height"])
+    nb.link(bump.outputs["Normal"], shader.inputs["Normal"])
+    nb.output(shader)
     margin = size*2
     plane = geom.MeshBuilder()
     plane.add([(-margin, -margin, 0), (size+margin, -margin, 0),
@@ -225,7 +260,7 @@ def render(args):
     sl.setup_world(strength=0.8)
     sl.add_sun(azimuth_deg=235, elevation_deg=55, energy=2.5, angle_deg=7)
     sl.setup_render(1280, 720, samples=16)
-    water(chart, frame, geom, sl)
+    water(chart, frame, frame["tick"] / replay.get("hz", 20), geom, sl)
     terrain(chart, geom, sl)
     recent = [f for f in frames[max(0,index-11):index+1] if frame["tick"]-f["tick"] < 12]
     wakes(frame, recent, scale, geom, sl)

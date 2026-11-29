@@ -20,7 +20,7 @@ button:hover,select:hover { border-color:#779497 }
 button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid #338899; outline-offset:3px }
 .primary { background:var(--accent); color:white; border-color:var(--accent) }
 .primary:hover { background:#124d54 }
-button:disabled { opacity:.46; cursor:default }
+button:disabled,select:disabled { opacity:.46; cursor:default }
 .title-row { gap:20px; flex-wrap:wrap; margin:clamp(20px,3vh,38px) 0 19px; align-items:baseline }
 h1,h2,p { margin:0 }
 h1 { font-size:clamp(32px,3.2vw,54px); line-height:1.2; letter-spacing:-.045em; font-weight:700 }
@@ -31,6 +31,7 @@ h1 { font-size:clamp(32px,3.2vw,54px); line-height:1.2; letter-spacing:-.045em; 
 .stage { position:relative; height:clamp(345px,61vh,700px); background:#c9dfe1; isolation:isolate }
 #sea { display:block; width:100%; height:100% }
 .stage-top { position:absolute; inset:14px 16px auto; justify-content:space-between; pointer-events:none }
+#camera-note { position:absolute; top:50px; left:16px; pointer-events:none }
 .readout,.legend { font-size:12px; color:#204e55; background:#f6faf1e8; border:1px solid #fff9; border-radius:5px; padding:5px 9px }
 .legend { position:absolute; right:14px; bottom:12px; gap:12px; font-size:11px; padding:5px 8px }
 .legend>span { display:flex; align-items:center; gap:5px }
@@ -40,7 +41,8 @@ h1 { font-size:clamp(32px,3.2vw,54px); line-height:1.2; letter-spacing:-.045em; 
 .progress { gap:12px; color:var(--muted); font:12px var(--mono); font-variant-numeric:tabular-nums }
 #now { color:var(--ink) }
 input[type=range] { min-width:24px; accent-color:var(--accent); flex:1; cursor:pointer }
-.tools { justify-content:space-between; gap:12px; margin-top:12px }
+.tools { justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:12px }
+.view-tools { display:flex; flex-wrap:wrap; gap:10px }
 .tools label { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px }
 .step { padding:5px 10px; font-size:18px; line-height:1; min-width:34px }
 #play { min-width:64px }
@@ -70,6 +72,8 @@ h2 { font-size:17px; letter-spacing:.025em }
   .layout { display:block }.stage { height:clamp(260px,65vw,400px) }.transport { padding:12px }
   .actions { gap:4px }.tools { flex-wrap:wrap }.tools label { gap:4px }.tools button,.tools select { min-height:34px }
   .legend { right:8px; bottom:6px }.stage-top { inset:7px 8px auto }
+  #camera-note { top:40px; left:8px }
+  .view-tools { gap:6px }.view-tools select { padding:5px 6px }
   aside { margin-top:18px } #fleet { display:grid; grid-template-columns:1fr 1fr; gap:16px }
   .portrait { width:48px; height:53px }.identity strong { font-size:14px }.seat-title { gap:6px }.seat-health { font-size:11px }.contact { font-size:11px }
   .brand { font-size:13px; gap:4px }.emblem { width:25px; height:25px; font-size:24px }

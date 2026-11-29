@@ -30,6 +30,7 @@
         <div class="stage">
           <canvas id="sea" role="img" aria-label="立体海图，显示舰船、岛屿、弹道与安全海域"></canvas>
           <div class="stage-top"><span class="readout" id="scene-label">全域观战</span><span class="readout" id="safe-width"></span></div>
+          <span id="camera-note" class="readout" role="status" hidden></span>
           <div class="legend"><span><i class="he"></i>高爆弹</span><span><i class="ap"></i>穿甲弹</span><span><i class="torp"></i>鱼雷</span></div>
         </div>
         <div class="transport">
@@ -41,7 +42,11 @@
               <button id="next" class="step" type="button" aria-label="下一记录帧" title="下一记录帧（右方向键）">▸</button>
               <select id="speed" aria-label="播放倍速"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
             </div>
-            <label>视角 <select id="perspective"><option value="-1">全域观战</option><option value="0">A 席视野</option><option value="1">B 席视野</option></select></label>
+            <div class="view-tools">
+              <label>镜头 <select id="camera"><option value="-1">全图</option><option value="0">跟随 A</option><option value="1">跟随 B</option></select></label>
+              <label>景别 <select id="zoom"><option value="1.65">远景</option><option value="2.4" selected>中景</option><option value="3.4">近景</option></select></label>
+              <label>视野 <select id="perspective"><option value="-1">全域观战</option><option value="0">A 席视野</option><option value="1">B 席视野</option></select></label>
+            </div>
           </div>
         </div>
       </section>

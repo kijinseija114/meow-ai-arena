@@ -50,6 +50,37 @@
     if (heading) s.heading=a.heading+(((b.heading-a.heading+540)%360)-180)*u;
     return s;
   }
+  function seatContact(frame,next,u,view,seat) {
+    const observingEnemy=view>=0 && view!==seat;
+    if (observingEnemy && !frame.visible[view]) return frame.ghosts[view];
+    const ship=frame.ships[seat];
+    if (observingEnemy && !next.visible[view]) return ship;
+    return tween(ship,next.ships[seat],u,true);
+  }
+  function wakeTrail(seat,view) {
+    const trail=[];
+    // Sample the recorded path in game seconds, even when the viewer seeks backwards.
+    // Stop at a hidden frame so a reappearing contact leaves no trail through fog.
+    const end=time-replay.hz*8;
+    const observingEnemy=view>=0 && view!==seat;
+    let newer=findFrame(time);
+    for (let t=time;t>=Math.max(0,end);t-=replay.hz*.65) {
+      const index=findFrame(t), f=replay.frames[index], g=replay.frames[index+1] || f;
+      if (observingEnemy) {
+        let hidden=false;
+        for (let j=index;j<=newer;j++) if (!replay.frames[j].visible[view]) { hidden=true; break; }
+        if (hidden) break;
+      }
+      const u=f===g?0:(t-f.tick)/(g.tick-f.tick);
+      const s=seatContact(f,g,u,view,seat);
+      if (!s || s.hp<=0) break;
+      const tail=trail.at(-1);
+      if (tail && Math.hypot(s.x-tail.x,s.y-tail.y)<15) break;
+      trail.push(s);
+      newer=index;
+    }
+    return trail;
+  }
   function describe(e) {
     const owner=seatName(e.owner),target=seatName(e.target);
     switch (e.type) {
@@ -66,7 +97,7 @@
     if (playing) animation=requestAnimationFrame(loop);
   }
   function controls() {
-    for (const id of ["play","prev","next","speed","timeline","perspective"]) $(id).disabled=!replay;
+    for (const id of ["play","prev","next","speed","timeline","perspective","camera","zoom"]) $(id).disabled=!replay;
   }
   function makeFleet() {
     const fleet=$("fleet"); fleet.replaceChildren();
@@ -116,7 +147,18 @@
     if (!replay) return;
     const index=findFrame(time), f=replay.frames[index], g=replay.frames[index+1] || f;
     const u=g===f?0:(time-f.tick)/(g.tick-f.tick), view=Number($("perspective").value);
-    const ships=f.ships.map((s,i)=>view>=0 && i!==view && !g.visible[view]?s:tween(s,g.ships[i],u,true));
+    const contacts=[0,1].map(i=>seatContact(f,g,u,view,i));
+    const trails=[0,1].map(i=>wakeTrail(i,view));
+    const camera=Number($("camera").value);
+    const focus=contacts[camera] || null;
+    const zoom=focus?Number($("zoom").value):1;
+    $("zoom").disabled=!focus;
+    const note=$("camera-note");
+    const unknown=camera>=0 && !focus;
+    const ghost=focus && view>=0 && view!==camera && !f.visible[view];
+    note.hidden=!unknown && !ghost;
+    if (unknown) note.textContent="等待发现 "+seatName(camera)+" 席 · 显示全图";
+    if (ghost) note.textContent="镜头停在 "+seatName(camera)+" 席最后目击位置";
     const future=new Map(g.projectiles.map(p=>[p.id,p]));
     const shots=f.projectiles.map(p=>future.has(p.id)?tween(p,future.get(p.id),u):p);
     const effects=[];
@@ -125,7 +167,7 @@
       if (age>=1) break;
       for (const event of at.events) if (visibleEvent(event,at,view)) effects.push({event,age});
     }
-    scene.render(replay,f,ships,shots,view,effects); panel(f,view);
+    scene.render(replay,f,contacts,shots,view,effects,trails,time/replay.hz,focus,zoom); panel(f,view);
     $("timeline").value=Math.floor(time); $("timeline").setAttribute("aria-valuetext",stamp(time));
     $("now").textContent=stamp(time);
     $("prev").disabled=index===0 && time===0;
@@ -134,7 +176,7 @@
     $("scene-label").textContent=$("perspective").selectedOptions[0].textContent+
       (range?" · 探测 "+Number((range/1000).toFixed(2))+" km":"");
   }
-  function load(r) {
+  function load(r, camera=-1) {
     if (!validReplay(r)) throw new Error("文件格式不匹配。请选择 match.py 生成的 Warship JSON 回放。");
     setPlay(false); replay=r; time=0; lastPanel=""; scene.key="";
     reports=[]; const storm=[-Infinity,-Infinity];
@@ -153,7 +195,8 @@
     const duration=r.frames.at(-1).tick;
     $("timeline").max=duration; $("end").textContent=stamp(duration);
     $("map-title").textContent=r.map.title+" · "+r.map.size/1000+" × "+r.map.size/1000+" km · "+r.hz+" Hz";
-    $("feedback").hidden=true; $("perspective").value="-1"; makeFleet(); controls();
+    $("feedback").hidden=true; $("perspective").value="-1"; $("camera").value=String(camera);
+    $("zoom").value="2.4"; makeFleet(); controls();
     render(); setPlay(false);
   }
   function message(s) { $("feedback").textContent=s; $("feedback").hidden=false; }
@@ -186,12 +229,14 @@
   function example() {
     loadId++;
     if (!window.WARSHIP_SAMPLE) { message("请打开 match.py 生成的 JSON 回放。"); return; }
-    try { load(window.WARSHIP_SAMPLE); } catch (e) { message(e.message); }
+    const sample=window.WARSHIP_SAMPLE;
+    try { load(sample,sample.rules_version===2?0:-1); } catch (e) { message(e.message); }
   }
   $("demo").onclick=example; $("open").onclick=()=>$("file").click();
   $("file").onchange=e=>{ openFile(e.target.files[0]); e.target.value=""; };
   $("timeline").oninput=e=>{ time=Number(e.target.value); setPlay(false); render(); };
-  $("perspective").onchange=render; $("play").onclick=play;
+  for (const id of ["perspective","camera","zoom"]) $(id).onchange=render;
+  $("play").onclick=play;
   $("prev").onclick=()=>step(-1); $("next").onclick=()=>step(1);
   document.addEventListener("dragover",e=>e.preventDefault());
   document.addEventListener("drop",e=>{ e.preventDefault(); openFile(e.dataTransfer.files[0]); });

@@ -20,7 +20,7 @@ else:
     from build import KIT, compile_cpp
     from protocol import intro, observation, read_action
     from simulation import Game, MAPS
-BUILTINS = {"template": KIT / "template.cpp", "sparring": KIT / "sparring.cpp"}
+BUILTINS = {name: KIT / f"{name}.cpp" for name in ("template", "sparring", "baseline")}
 
 
 def resolve_player(spec):
@@ -183,7 +183,7 @@ def main():
     subs = parser.add_subparsers(dest="command", required=True)
     play = subs.add_parser("play", help="play one duel and save every tick")
     play.add_argument("a", nargs="?", default="template")
-    play.add_argument("b", nargs="?", default="sparring")
+    play.add_argument("b", nargs="?", default="baseline")
     play.add_argument("--ships", nargs=2, choices=("dd", "ca", "bb"), default=("dd", "ca"))
     play.add_argument("--map", choices=MAPS, default="strait")
     play.add_argument("--speed", type=float, default=0, help="wall-clock speed multiplier; 0 = unlimited")
@@ -192,9 +192,10 @@ def main():
     output.add_argument("--no-replay", action="store_true")
     check = subs.add_parser("check", help="test a submission on all three hulls and maps")
     check.add_argument("player", nargs="?", default="template")
+    check.add_argument("--opponent", default="baseline", help="benchmark opponent (default: baseline)")
     for command in (play, check):
         command.add_argument("--step-ms", type=int, default=250, help="wall-clock response budget per turn")
-        command.add_argument("--seed", type=int, help="reproducible tiebreak seed; default: draw a fresh seed")
+        command.add_argument("--seed", type=int, help="seed for shell dispersion and tiebreaks (default: fresh seed)")
     args = parser.parse_args()
     if args.step_ms < 1:
         parser.error("--step-ms must be positive")
@@ -210,7 +211,7 @@ def main():
             return int(bool(result.get("faults")))
         failed = False
         for i, (chart, hulls) in enumerate(zip(MAPS, (("dd", "ca"), ("bb", "ca"), ("bb", "dd")))):
-            specs = ("sparring", args.player) if i == 1 else (args.player, "sparring")
+            specs = (args.opponent, args.player) if i == 1 else (args.player, args.opponent)
             header, result = duel(specs, hulls, chart, step_ms=args.step_ms, seed=args.seed)
             summary(header, result)
             failed |= bool(result.get("faults"))

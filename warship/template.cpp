@@ -4,7 +4,7 @@
 #include <cmath>
 
 struct Bot {
-    int center = 50000;
+    int center = 0;  // filled from this match's chart in init()
     void init(const warship::GameInfo& game) { center = game.size / 2; }
 
     warship::Action decide(const warship::Obs& o) {

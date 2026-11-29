@@ -1,13 +1,15 @@
 """Fixed-step, two-seat Warship referee. World distances are integer metres."""
 
 from collections import deque
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from math import cos, hypot, radians, sin
 from random import Random
 
 if __package__:
+    from .aviation import AIR_DETECTION, Aviation
     from .weapons import Arsenal, MAP_SIZE as SIZE, TICKS_PER_SECOND as HZ
 else:
+    from aviation import AIR_DETECTION, Aviation
     from weapons import Arsenal, MAP_SIZE as SIZE, TICKS_PER_SECOND as HZ
 
 
@@ -34,10 +36,12 @@ class Hull:
 
 
 HULLS = {
-    "dd": Hull(20, 1, 400, 10, 50, 45, 1, 1_000, 125, 26, 30_000, 0.70),
-    "ca": Hull(50, 2, 550, 20, 25, 20, 3, 800, 1200/7, 17, 37_000, 0.85),
-    "bb": Hull(85, 4, 700, 40, 15, 10, 7, 640, 2240/11, 11, 45_000, 1.00),
+    "dd": Hull(40, 1, 400, 10, 50, 45, 1, 1_000, 125, 26, 30_000, 0.70),
+    "ca": Hull(100, 2, 550, 20, 25, 20, 3, 800, 1200/7, 17, 37_000, 0.85),
+    "bb": Hull(170, 4, 700, 40, 15, 10, 7, 640, 2240/11, 11, 45_000, 1.00),
 }
+HULLS["cve"] = replace(HULLS["ca"], hp=70, armor=1)
+HULLS["cv"] = replace(HULLS["bb"], hp=120, armor=2)
 
 
 @dataclass(frozen=True)
@@ -125,7 +129,7 @@ class Ship:
             "armor": self.armor, "radius": self.radius,
         }
 
-    def move(self, throttle, rudder, islands):
+    def move(self, throttle, rudder, islands, map_size=SIZE):
         hull = self.hull
         self.prev_x, self.prev_y = self.x, self.y
         self.throttle = approach(self.throttle, max(-100, min(100, throttle)), hull.throttle_rate * DT)
@@ -149,7 +153,7 @@ class Ship:
         self.x += round(dx)
         self.y += round(dy)
         r = self.radius
-        if (not (r <= self.x <= SIZE-r and r <= self.y <= SIZE-r)
+        if (not (r <= self.x <= map_size-r and r <= self.y <= map_size-r)
                 or any(segment_hits_circle(self.prev_x, self.prev_y, self.x, self.y,
                                            island.x, island.y, island.radius+r) for island in islands)):
             self.stop_at_previous_position()
@@ -164,7 +168,7 @@ class Game:
         if map_name not in MAPS:
             raise ValueError("Unknown map: " + str(map_name))
         if len(kinds) != 2 or any(kind not in HULLS for kind in kinds):
-            raise ValueError("Choose two ship classes from dd, ca and bb")
+            raise ValueError("Choose two ship classes from " + ", ".join(HULLS))
         self.map = MAPS[map_name]
         self.seed = seed
         self.lot_winner = Random(seed).randrange(2)
@@ -172,6 +176,7 @@ class Game:
         self.detection = tuple(round(observer.hull.search * self.ships[1-i].hull.signature)
                                for i, observer in enumerate(self.ships))
         self.arsenal = Arsenal(tuple(kinds), seed=seed)
+        self.aviation = Aviation(kinds)
         self.tick = 0
         self.result = None
         self.events = []
@@ -188,7 +193,7 @@ class Game:
 
     def metadata(self):
         return {
-            "rules_version": 2,
+            "rules_version": 3, "air_detection": AIR_DETECTION,
             "map": {"name": self.map.name, "title": self.map.title, "size": SIZE,
                     "islands": [asdict(i) for i in self.map.islands],
                     "spawns": [asdict(s) for s in self.map.spawns]},
@@ -203,7 +208,7 @@ class Game:
                         for island in self.map.islands)
         for seat, detection in enumerate(self.detection):
             target = self.ships[1-seat]
-            self.visible[seat] = clear and distance2 <= detection**2
+            self.visible[seat] = (clear and distance2 <= detection**2) or self.aviation.spots(seat, target)
             if self.visible[seat]:
                 self.last_seen[seat] = self.tick
                 self.contacts[seat] = target.snapshot()
@@ -216,6 +221,8 @@ class Game:
             "enemy": self.contacts[seat].copy() if self.contacts[seat] is not None else None,
             "visible": self.visible[seat], "last_seen": self.last_seen[seat],
             "mounts": self.arsenal.mounts(seat, self.tick), "projectiles": self.arsenal.projectiles(),
+            "hangar": self.aviation.hangar(seat), "launch_cd": self.aviation.launch_cd(seat, self.tick),
+            "aircraft": self.aviation.aircraft(),
         }
 
     def frame(self):
@@ -224,6 +231,8 @@ class Game:
             "visible": self.visible.copy(), "last_seen": self.last_seen.copy(),
             "ghosts": [c.copy() if c is not None and not v else None for c, v in zip(self.contacts, self.visible)],
             "projectiles": self.arsenal.projectiles(), "events": self.events.copy(),
+            "aircraft": self.aviation.aircraft(), "hangars": [self.aviation.hangar(i) for i in (0, 1)],
+            "launch_cd": [self.aviation.launch_cd(i, self.tick) for i in (0, 1)],
         }
 
     def step(self, actions):
@@ -235,6 +244,7 @@ class Game:
         for seat, order in enumerate(actions):
             self.orders[seat].append(dict(order))
             applied.append(self.orders[seat].popleft())
+        self.events = self.aviation.begin_tick(self.tick, self.ships, applied, actions, self.arsenal)
         # Both shots originate at this boundary, before either ship moves or takes damage.
         for seat, cmd in enumerate(applied):
             weapon = cmd.get("weapon", -1)
@@ -251,7 +261,8 @@ class Game:
                 ship.stop_at_previous_position()
 
         self.tick += 1
-        self.events = self.arsenal.advance(self.tick, self.ships, self.map.islands)
+        self.events.extend(self.aviation.advance(self.tick, self.ships))
+        self.events.extend(self.arsenal.advance(self.tick, self.ships, self.map.islands))
         lo, hi = self.zone, SIZE-self.zone
         for ship in self.ships:
             if ship.hp > 0 and not (lo <= ship.x <= hi and lo <= ship.y <= hi):

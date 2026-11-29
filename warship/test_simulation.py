@@ -83,7 +83,7 @@ class SimulationTests(unittest.TestCase):
                     self.assertFalse(segment_hits_circle(start.x, start.y, end.x, end.y,
                                                          island.x, island.y, island.radius + margin))
                 meta = Game(name, seed=3).metadata()
-                self.assertEqual((meta["rules_version"], meta["map"]["size"]), (2, SIZE))
+                self.assertEqual((meta["rules_version"], meta["map"]["size"]), (3, SIZE))
                 self.assertEqual(Game(name, seed=42).metadata()["map"], meta["map"])
 
     def test_doubled_cruise_speeds_in_open_water(self):

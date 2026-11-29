@@ -35,10 +35,12 @@ def compile_cpp(source):
     cxx = compiler()
     sdk = (KIT / "warship.hpp").read_bytes()
     code = source.read_bytes()
+    # The strong trainer extends the published baseline. Include that dependency in the cache key.
+    strategy = (KIT / "baseline.cpp").read_bytes() if b'#include "baseline.cpp"' in code else b""
     flags = ["-std=c++17", "-O2"]
     if os.name == "nt":
         flags.append("-static")
-    key = hashlib.sha256(b"\0".join([code, sdk, str(cxx).encode(), str(flags).encode(),
+    key = hashlib.sha256(b"\0".join([code, sdk, strategy, str(cxx).encode(), str(flags).encode(),
                                      str(cxx.stat().st_mtime_ns).encode()])).hexdigest()[:20]
     cached = BUILD / (key + SUFFIX)
     if cached.is_file():
@@ -48,6 +50,8 @@ def compile_cpp(source):
         work = Path(tmp)
         (work / "player.cpp").write_bytes(code)
         (work / "warship.hpp").write_bytes(sdk)
+        if strategy:
+            (work / "baseline.cpp").write_bytes(strategy)
         target = "bot" + SUFFIX
         env = dict(os.environ, PATH=str(cxx.parent) + os.pathsep + os.environ.get("PATH", ""))
         job = subprocess.run([str(cxx), *flags, "player.cpp", "-o", target], cwd=work, env=env,

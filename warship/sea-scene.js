@@ -3,7 +3,8 @@
   "use strict";
   const az = 0.25, pitch = 0.62;
   const ca = Math.cos(az), sa = Math.sin(az), sp = Math.sin(pitch), cp = Math.cos(pitch);
-  const team = ["#087083", "#aa4937"];
+  const team = ["#087083","#aa4937","#6C5B98","#526F3F","#A76B2F","#476DA2","#A65383","#487A67",
+                "#7B604B","#4C6073","#967853","#804E63","#3B698B","#7C762F","#9B564C","#626296"];
   const shadeCache = new Map();
 
   function shade(hex, brightness) {
@@ -30,23 +31,27 @@
     ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]);
     ctx.strokeStyle = color; ctx.lineWidth = width; ctx.stroke();
   }
-  function model(ctx, kind, seat, x, y, scale, heading) {
-    const mesh = window.WARSHIP_MODELS[kind][seat];
+  function model(ctx, kind, seat, x, y, scale, heading, tilt=0, roll=0) {
+    const mesh = window.WARSHIP_MODELS[kind][seat%2];
     const rad = (heading + 90) * Math.PI / 180, co = Math.cos(rad), si = Math.sin(rad);
+    const ct=Math.cos(tilt),st=Math.sin(tilt),cr=Math.cos(roll),sr=Math.sin(roll);
+    const basis=[[co*cr-si*st*sr,si*cr+co*st*sr,-ct*sr],[-si*ct,co*ct,st],
+                 [co*sr+si*st*cr,si*sr-co*st*cr,ct*cr]];
     const faces = [];
     // Depth and lighting use the same rigid transform as the waterline anchor.
     for (const [dir, plane, u, v, w, h, ci] of mesh.quads) {
       const axis = Math.floor(dir / 2), sign = dir % 2 === 0 ? 1 : -1;
-      const nx = axis === 0 ? co*sign : axis === 1 ? -si*sign : 0;
-      const ny = axis === 0 ? si*sign : axis === 1 ? co*sign : 0;
-      const nz = axis === 2 ? sign : 0;
+      const [nx,ny,nz]=basis[axis].map(v=>v*sign);
       if (sa*cp*nx - ca*cp*ny + sp*nz <= 0.0001) continue;
       const verts = [[u,v],[u+w,v],[u+w,v+h],[u,v+h]].map(([a,b]) => {
         const [lx,ly,z] = axis === 0 ? [plane,a,b] : axis === 1 ? [a,plane,b] : [a,b,plane];
-        return flat(lx*co - ly*si, lx*si + ly*co, z);
+        const world=basis[0].map((v,i)=>v*lx+basis[1][i]*ly+basis[2][i]*z);
+        return flat(...world);
       });
       const light = .85 + .24 * Math.max(0, -.45*nx - .55*ny + .7*nz);
-      faces.push({depth:verts.reduce((s,p)=>s+p[2],0), verts, color:shade(mesh.palette[ci], light)});
+      const paint=mesh.palette[ci];
+      const accent=seat>1 && ["#157786","#207889","#CD6546","#C45341"].includes(paint);
+      faces.push({depth:verts.reduce((s,p)=>s+p[2],0), verts, color:shade(accent?team[seat%team.length]:paint, light)});
     }
     faces.sort((a,b)=>a.depth-b.depth);
     ctx.save(); ctx.translate(x,y); ctx.scale(scale,scale);
@@ -74,7 +79,7 @@
     model(ctx,kind,seat,w*.5,h*.83,Math.min(w/27,h/21),-65);
   }
   class SeaScene {
-    constructor(canvas) { this.canvas = canvas; this.key = ""; }
+    constructor(canvas) { this.canvas = canvas; this.key = ""; this.planeSprites=new Map(); }
     point(x,y,z=0) {
       const [u,v] = flat(x-this.centerX,y-this.centerY,z);
       return [this.w/2 + u*this.scale, this.h*this.anchorY + v*this.scale];
@@ -262,17 +267,18 @@
     }
     ship(ctx,s,ghost,seconds) {
       const [x,y]=this.point(s.x,s.y);
-      const unit=this.scale*this.map.size*.0058;
+      const proportion=this.wingFocus ? .004 : this.overview ? .0031 : this.multiplayer ? .0044 : .0058;
+      const unit=this.scale*Math.min(100000,this.map.size)*proportion;
       this.ring(ctx,s.x,s.y,unit/this.scale*8,ghost?"#DDEAE685":"#236D752A",0);
       ctx.save();
       if (ghost) ctx.globalAlpha=.43;
       const bob = ghost ? 0 : Math.sin(seconds*1.25+s.seat)*unit*.3;
-      model(ctx,s.kind,s.seat,x,y+bob,unit,s.heading);
+      model(ctx,s.kind,this.teamOf(s.seat),x,y+bob,unit,s.heading);
       ctx.restore();
-      const label=(s.seat===0?"A":"B") + " · " + s.kind.toUpperCase() + (ghost?" 虚影":"");
+      const label=this.names[s.seat]+(this.overview?"":" · "+s.kind.toUpperCase())+(ghost?" 虚影":"");
       ctx.save(); ctx.font="600 11px Consolas, sans-serif";
       const ww=ctx.measureText(label).width+10, top=y-unit*17-17;
-      ctx.fillStyle=ghost?"#5E7375":team[s.seat]; ctx.fillRect(x-ww/2,top,ww,16);
+      ctx.fillStyle=ghost?"#5E7375":team[this.teamOf(s.seat)%team.length]; ctx.fillRect(x-ww/2,top,ww,16);
       ctx.fillStyle="#FFFFFF"; ctx.textAlign="center"; ctx.fillText(label,x,top+12); ctx.restore();
     }
     projectile(ctx,p,seconds) {
@@ -295,9 +301,103 @@
         line(ctx,start,end,p.ammo==="HE"?"#F75F3F":"#FCFFF4",3);
       }
       const r=Math.max(130,1.35/this.scale);
-      this.cube(ctx,p.x-r,p.y-r,p.z,2*r,2*r,r*1.6,torp?"#365A60":p.ammo==="HE"?"#E19A53":"#8F9EA2");
+      const hull=this.multiplayer?this.sourceColor(p.owner):torp?"#365A60":p.ammo==="HE"?"#E19A53":"#8F9EA2";
+      this.cube(ctx,p.x-r,p.y-r,p.z,2*r,2*r,r*1.6,hull);
     }
-    drawVisibility(ctx, observer, radius) {
+    planeUnit() { return Math.max(this.map.size*(this.wingFocus ? .00165 : .00115),.62/this.scale); }
+    planePosition(group, slot) {
+      const [lateral,forward]=window.WARSHIP_AIR_FORMATION[slot];
+      const angle=group.heading*Math.PI/180, spacing=this.planeUnit()*15;
+      return {x:group.x+spacing*(Math.cos(angle)*forward-Math.sin(angle)*lateral),
+              y:group.y+spacing*(Math.sin(angle)*forward+Math.cos(angle)*lateral),z:group.z*2};
+    }
+    plane(ctx,kind,owner,pos,heading,tilt=0,roll=0) {
+      // Reuse one raster of the oriented voxel mesh for all six wingmates.
+      const size=this.planeUnit()*this.scale, yaw=Math.round(heading/3)*3;
+      const pitch=Math.round(tilt*18)/18, bank=Math.round(roll*12)/12;
+      const dpr=Math.min(window.devicePixelRatio || 1,2);
+      const key=[kind,this.teamOf(owner),size.toFixed(2),dpr,yaw,pitch,bank].join("/");
+      let sprite=this.planeSprites.get(key);
+      const pad=Math.ceil(size*10+2);
+      if (!sprite) {
+        sprite=document.createElement("canvas"); sprite.width=sprite.height=Math.ceil(2*pad*dpr);
+        const pc=sprite.getContext("2d"); pc.scale(dpr,dpr);
+        model(pc,"air-"+kind,this.teamOf(owner),pad,pad,size,yaw,pitch,bank);
+        if (this.planeSprites.size>=120) this.planeSprites.delete(this.planeSprites.keys().next().value);
+        this.planeSprites.set(key,sprite);
+      }
+      const [x,y]=this.point(pos.x,pos.y,pos.z);
+      ctx.drawImage(sprite,x-pad,y-pad,pad*2,pad*2);
+    }
+    airGroups(ctx,groups,objects) {
+      for (const group of groups) {
+        const diving=group.state==="dive";
+        for (let i=0;i<group.count;i++) {
+          const pos=this.planePosition(group,i);
+          this.ring(ctx,pos.x,pos.y,this.planeUnit()*3.5,"#254F603B",0);
+          objects.push({...pos,draw:()=>this.plane(ctx,group.kind,group.owner,pos,group.heading,diving ? .63 : 0)});
+        }
+      }
+    }
+    airEffect(ctx,{event:e,age,elapsed,heading,remaining},objects) {
+      if (e.type==="plane_down") {
+        for (let i=0;i<e.count && remaining+i<6;i++) {
+          const pos=this.planePosition({...e,heading},remaining+i);
+          const a=Math.min(1,age/.78), drift=this.planeUnit()*11*a;
+          pos.x+=drift*Math.cos(heading*Math.PI/180); pos.y+=drift*Math.sin(heading*Math.PI/180);
+          pos.z=Math.max(0,pos.z*(1-a*a));
+          if (e.reason==="carrier_sunk" && age<.35) {
+            const [x,y]=this.point(pos.x,pos.y,pos.z);
+            const r=Math.max(6,this.planeUnit()*this.scale*6)*(1+age*3);
+            ctx.save(); ctx.globalAlpha=1-age/.35;
+            for (let j=0;j<6;j++) {
+              const angle=j*Math.PI/3+i;
+              line(ctx,[x,y],[x+r*Math.cos(angle),y+r*Math.sin(angle)],j%2?"#FFBB55":"#FF7749",2.7);
+            }
+            ctx.restore();
+          }
+          if (age<.78) {
+            objects.push({...pos,draw:()=>{
+              this.plane(ctx,e.kind,e.owner,pos,heading+a*34,a*1.1,a*2.7);
+              const p=this.point(pos.x,pos.y,pos.z);
+              line(ctx,[p[0]-2,p[1]-4],[p[0],p[1]],"#DB8B4F",2.4);
+            }});
+          } else {
+            this.ring(ctx,pos.x,pos.y,this.planeUnit()*(2+(age-.78)*34),"#EBFFF5",2);
+          }
+        }
+      } else if (e.type==="aa_tracer" || e.type==="aa_flak") {
+        const from=this.point(e.x,e.y,e.z*2), to=this.point(e.target_x,e.target_y,e.target_z*2);
+        const fuse=Math.max(1,e.burst_tick-e.tick);
+        if (elapsed<fuse || e.type==="aa_tracer" && elapsed===fuse) {
+          const u=Math.max(.035,Math.min(1,elapsed/fuse));
+          const step=k=>[from[0]+(to[0]-from[0])*k,from[1]+(to[1]-from[1])*k];
+          line(ctx,step(Math.max(0,u-.42)),step(u),e.type==="aa_tracer"?"#FFF19A":"#DDCAB0",2.7);
+          line(ctx,step(Math.max(0,u-.09)),step(u),this.sourceColor(e.owner),2);
+        } else if (e.type==="aa_flak") {
+          ctx.save(); ctx.globalAlpha=(1-age)*.83;
+          const radius=Math.max(5,Math.min(14,500*this.scale))*(.6+age);
+          for (let i=0;i<5;i++) {
+            const angle=i*2.4+e.target_group;
+            ctx.beginPath(); ctx.fillStyle=i%2?"#3C4347":"#222B30";
+            ctx.arc(to[0]+radius*.65*Math.cos(angle),to[1]+radius*.45*Math.sin(angle)-age*6,radius*.5,0,Math.PI*2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+      } else if (e.type==="aa" && !this.multiplayer || e.type==="fire" && e.group!==undefined) {
+        const aa=e.type==="aa", z=(e.z ?? (aa?800:160))*2;
+        const [x,y]=this.point(e.x,e.y,z), r=Math.max(4,this.planeUnit()*this.scale*7)*(1+age);
+        ctx.save(); ctx.globalAlpha=1-age;
+        for (let i=0;i<5;i++) {
+          const a=i*Math.PI*.4;
+          line(ctx,[x+r*.5*Math.cos(a),y+r*.5*Math.sin(a)],
+            [x+r*Math.cos(a),y+r*Math.sin(a)],aa?"#B67948":(e.ammo==="TORP"?"#C9FFF0":"#FFAC68"),2);
+        }
+        ctx.restore();
+      }
+    }
+    sightPolygon(observer,radius) {
       const boundary=[];
       for (let i=0;i<240;i++) {
         const angle=2*Math.PI*i/240, dx=Math.cos(angle), dy=Math.sin(angle);
@@ -311,20 +411,58 @@
         }
         boundary.push(this.point(observer.x+distance*dx,observer.y+distance*dy));
       }
-      ctx.save(); polygon(ctx,this.corners(0)); ctx.clip();
-      ctx.beginPath();
-      for (const points of [this.corners(0),boundary]) {
-        points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.closePath();
-      }
-      ctx.fillStyle="#355D7552"; ctx.fill("evenodd");
-      polygon(ctx,boundary,null,"#B3ECE1",1.4); ctx.restore();
+      return boundary;
     }
-    render(replay,frame,contacts,shots,view,effects,trails,seconds,focus,zoom) {
+    drawVisibility(ctx, bounds, scouts, airRadius) {
+      ctx.save(); polygon(ctx,this.corners(0)); ctx.clip();
+      for (const boundary of bounds) {
+        ctx.beginPath(); ctx.rect(0,0,this.w,this.h);
+        boundary.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y)); ctx.closePath(); ctx.clip("evenodd");
+      }
+      for (const group of scouts) {
+        const [x,y]=this.point(group.x,group.y), r=airRadius*this.scale;
+        ctx.beginPath(); ctx.rect(0,0,this.w,this.h); ctx.moveTo(x+r,y);
+        ctx.ellipse(x,y,r,r*sp,0,0,Math.PI*2); ctx.clip("evenodd");
+      }
+      ctx.fillStyle="#355D7552"; ctx.fillRect(0,0,this.w,this.h); ctx.restore();
+      ctx.save(); polygon(ctx,this.corners(0)); ctx.clip();
+      for (const boundary of bounds) polygon(ctx,boundary,null,"#B3ECE1",.9);
+      for (const g of scouts) this.ring(ctx,g.x,g.y,airRadius,"#BBECDD",1);
+      ctx.restore();
+    }
+    objectives(ctx,points,seconds) {
+      if (seconds<5 && this.map.deployment?.length) {
+        ctx.save(); ctx.setLineDash([4,4]); ctx.globalAlpha=Math.min(1,5-seconds);
+        for (const b of this.map.deployment) {
+          const corners=[[b.x0,b.y0],[b.x1,b.y0],[b.x1,b.y1],[b.x0,b.y1]].map(p=>this.point(...p));
+          const color=team[b.team%team.length];
+          polygon(ctx,corners,color+"18",color,1.2);
+        }
+        ctx.restore();
+      }
+      for (const p of points || []) {
+        const color=p.contested?"#D79A3F":p.owner<0?"#E6ECD9":team[p.owner%team.length];
+        this.ring(ctx,p.x,p.y,p.radius,color+"45",0); this.ring(ctx,p.x,p.y,p.radius,color,2);
+        const [x,y]=this.point(p.x,p.y);
+        ctx.save(); ctx.fillStyle=p.owner<0?"#435D62":team[p.owner%team.length];
+        ctx.beginPath(); ctx.arc(x,y,9,0,Math.PI*2); ctx.fill(); ctx.fillStyle="white";
+        ctx.font="bold 11px sans-serif"; ctx.textAlign="center"; ctx.fillText(String.fromCharCode(65+p.id),x,y+3.5);
+        ctx.restore();
+      }
+    }
+    render(replay,frame,contacts,shots,view,effects,trails,seconds,focus,zoom,aircraft,ghosts,names) {
+      this.wingFocus=focus?.owner!==undefined;
+      this.overview=!focus && replay.rules_version>=4;
+      this.names=names; this.multiplayer=replay.rules_version>=4;
+      this.teamOf=seat=>replay.teams?.[seat] ?? seat;
+      this.sourceColor=seat=>view<0?team[this.teamOf(seat)%team.length]:
+        this.teamOf(view)===this.teamOf(seat)?"#127580":"#BC5843";
       const ctx=this.prepare(replay.map,focus,zoom);
       ctx.fillStyle=this.sky; ctx.fillRect(0,0,this.w,this.h);
       const [cx,cy]=this.point(replay.map.size/2,replay.map.size/2);
       ctx.drawImage(this.back,cx-this.w*.5*zoom,cy-this.h*.51*zoom,this.w*zoom,this.h*zoom);
       this.surface(ctx,seconds);
+      this.objectives(ctx,frame.points,seconds);
       if (frame.zone>0) {
         ctx.save(); polygon(ctx,this.corners(0)); ctx.clip();
         ctx.beginPath();
@@ -334,17 +472,27 @@
         ctx.fillStyle="#667C9F50"; ctx.fill("evenodd");
         ctx.setLineDash([5,4]); polygon(ctx,this.corners(frame.zone),null,"#FFF3C9",1.5); ctx.restore();
       }
-      if (view>=0 && Number.isFinite(replay.detection?.[view])) {
-        this.drawVisibility(ctx,contacts[view],replay.detection[view]);
+      if (view>=0 && replay.detection) {
+        const bounds=[];
+        contacts.forEach((s,i)=>{
+          if (!s || s.hp<=0 || this.teamOf(i)!==this.teamOf(view)) return;
+          const d=replay.detection[i];
+          const radius=Array.isArray(d)?Math.max(0,...d.filter((_,j)=>this.teamOf(i)!==this.teamOf(j))):d;
+          if (radius>0) bounds.push(this.sightPolygon(s,radius));
+        });
+        const scouts=aircraft.filter(g=>this.teamOf(g.owner)===this.teamOf(view) && replay.air_detection>0);
+        this.drawVisibility(ctx,bounds,scouts,replay.air_detection);
       }
       for (const trail of trails) this.wake(ctx,trail,seconds);
       const objects=[...this.islands];
-      for (let i=0;i<2;i++) {
-        const ghost=view>=0 && i!==view && !frame.visible[view];
+      for (let i=0;i<contacts.length;i++) {
+        const ghost=ghosts[i];
         const s=contacts[i];
         if (s && s.hp>0) objects.push({x:s.x,y:s.y,draw:()=>this.ship(ctx,s,ghost,seconds)});
       }
       for (const p of shots) objects.push({x:p.x,y:p.y,z:p.z,draw:()=>this.projectile(ctx,p,seconds)});
+      this.airGroups(ctx,aircraft,objects);
+      for (const fx of effects) this.airEffect(ctx,fx,objects);
       objects.sort((a,b)=>flat(a.x,a.y,a.z)[2]-flat(b.x,b.y,b.z)[2]);
       for (const obj of objects) obj.draw();
       for (const {event,age} of effects) {
@@ -356,5 +504,5 @@
       this.scaleBar(ctx);
     }
   }
-  window.WarshipScene={SeaScene,portrait};
+  window.WarshipScene={SeaScene,portrait,colors:team};
 })();

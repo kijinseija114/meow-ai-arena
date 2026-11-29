@@ -25,13 +25,14 @@
       <p id="map-title">等待载入回放</p>
     </div>
     <p id="feedback" role="status" hidden></p>
+    <div id="objectives" class="objectives" aria-label="战局积分与据点" hidden></div>
     <div class="layout">
       <section class="theater" aria-label="回放战场">
         <div class="stage">
-          <canvas id="sea" role="img" aria-label="立体海图，显示舰船、岛屿、弹道与安全海域"></canvas>
+          <canvas id="sea" role="img" aria-label="立体海图，显示舰船、航空编队、弹道与安全海域"></canvas>
           <div class="stage-top"><span class="readout" id="scene-label">全域观战</span><span class="readout" id="safe-width"></span></div>
-          <span id="camera-note" class="readout" role="status" hidden></span>
-          <div class="legend"><span><i class="he"></i>高爆弹</span><span><i class="ap"></i>穿甲弹</span><span><i class="torp"></i>鱼雷</span></div>
+          <span id="camera-note" class="readout" hidden></span>
+          <div class="legend"><span><i class="he"></i>高爆弹</span><span><i class="ap"></i>穿甲弹</span><span><i class="torp"></i>鱼雷</span><span id="origin-key" hidden></span></div>
         </div>
         <div class="transport">
           <div class="progress"><span id="now">00:00.00</span><input id="timeline" type="range" min="0" max="1" value="0" step="1" aria-label="回放时间"><span id="end">00:00.00</span></div>
@@ -51,7 +52,7 @@
         </div>
       </section>
       <aside aria-label="舰队状态与对局记录">
-        <h2>参赛舰船</h2>
+        <h2 id="roster-title">参赛舰船</h2>
         <div id="fleet"></div>
         <div class="record-head"><h2>对局记录</h2><span id="tick"></span></div>
         <ul id="log"></ul>

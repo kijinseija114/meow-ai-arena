@@ -53,6 +53,53 @@ WARSHIP_MAIN(Bot)
             self.assertEqual(result["winner"], 0)
             self.assertEqual(result["faults"], {1: "response timed out"})
 
+    def test_legacy_and_air_sdk_can_play_the_same_game(self):
+        with tempfile.TemporaryDirectory() as temp:
+            legacy = Path(temp, "legacy.cpp")
+            legacy.write_text('''
+#include <iostream>
+#include <sstream>
+#include <string>
+int main() {
+    std::string line, tag;
+    if (!std::getline(std::cin, line) || line.rfind("WARSHIP/1 ", 0) != 0) return 1;
+    while (std::getline(std::cin, line)) {
+        std::istringstream in(line);
+        int tick;
+        if (!(in >> tag >> tick) || tag != "T") return 2;
+        std::cout << tick << " 0 0 -1 HE 0 0" << std::endl;
+    }
+}
+''', encoding="utf-8")
+            pilot = Path(temp, "pilot.cpp")
+            pilot.write_text('''
+#include "warship.hpp"
+struct Bot {
+    warship::Action decide(const warship::Obs& o) {
+        warship::Action a;
+        if (o.tick == 0 && o.hangar.size() == 3) a.launch = o.hangar[0].id;
+        for (const auto& g : o.aircraft) {
+            if (g.owner != o.self.seat) continue;
+            a.group = g.id;
+            a.air_order = "PILOT";
+            a.air_throttle = -80;
+            a.air_rudder = 16;
+            if (g.throttle == -80 && g.rudder == 16) a.throttle = 100;
+        }
+        return a;
+    }
+};
+WARSHIP_MAIN(Bot)
+''', encoding="utf-8")
+            checks = []
+            def inspect(game):
+                if game.tick == 50:
+                    g, = game.aviation.aircraft()
+                    checks.append((g["state"], g["throttle"], g["rudder"], game.ships[0].throttle > 0))
+            _, result = duel((pilot, legacy), ("cve", "dd"), "strait", seed=3, on_tick=inspect)
+            self.assertNotIn("faults", result)
+            self.assertEqual(checks, [("pilot", -80, 16, True)])
+
 
 if __name__ == "__main__":
     unittest.main()

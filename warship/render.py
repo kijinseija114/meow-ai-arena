@@ -4,6 +4,7 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -11,16 +12,24 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 KM = 1000
+TEAM_COLORS = ("#087083","#AA4937","#6C5B98","#526F3F","#A76B2F","#476DA2",
+               "#A65383","#487A67","#7B604B","#4C6073","#967853","#804E63",
+               "#3B698B","#7C762F","#9B564C","#626296")
 
 
 def arguments(argv):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("replay", type=Path)
     parser.add_argument("--tick", type=int, help="default: first frame with projectiles, or tick 0")
-    parser.add_argument("--camera", choices=("duel", "map", "0", "1"), default="duel")
+    parser.add_argument("--camera", default="duel", help="duel, map, a seat number, or air:SEAT:HANGAR_ID")
+    parser.add_argument("--view", default="all", help="all or a seat number for its team's visibility")
     parser.add_argument("-o", "--output", type=Path, default=Path("warship.png"))
     parser.add_argument("--blender", help="Blender executable (or set DART_BLENDER)")
     args = parser.parse_args(argv)
+    if args.camera not in ("duel", "map") and not re.fullmatch(r"[0-9]+|air:[0-9]+:[0-9]+", args.camera):
+        parser.error("camera must be duel, map, a seat number, or air:SEAT:HANGAR_ID")
+    if args.view!="all" and not args.view.isdecimal():
+        parser.error("view must be all or a seat number")
     if not args.output.suffix:
         args.output = args.output.with_suffix(".png")
     if args.output.suffix.lower() != ".png":
@@ -39,17 +48,32 @@ def blender_executable(arg):
     raise ValueError("Blender executable not found. Set DART_BLENDER or pass --blender.")
 
 
-def framing(frame, chart, camera):
+def framing(frame, chart, camera, recent=()):
     """World positions are displayed as km; figure size grows with camera distance."""
-    a, b = frame["ships"]
+    if camera.startswith("air:"):
+        _, owner, group_id = camera.split(":")
+        wing = next((g for g in frame.get("aircraft", []) if (g["owner"],g["id"])==(int(owner),int(group_id))), None)
+        if wing:
+            return (wing["x"]/KM, wing["y"]/KM, wing["z"]*1.6/KM), 10-wing["heading"], 48, 10.5, 1.25
+        for past in reversed(recent):
+            loss=next((e for e in past["events"] if e["type"]=="plane_down" and
+                       (e["owner"],e["id"])==(int(owner),int(group_id))),None)
+            if loss and not any((g["owner"],g["id"])==(int(owner),int(group_id)) for g in past.get("aircraft",())):
+                return (loss["x"]/KM,loss["y"]/KM,loss["z"]*1.6/KM),10,48,10.5,1.25
+        camera = "map"
+    if camera.isdecimal() and frame["ships"][int(camera)] is None:
+        camera = "map"
+    elif camera=="duel" and (len(frame["ships"])!=2 or any(s is None for s in frame["ships"])):
+        camera = "map"
     if camera == "map":
         width = chart["size"] / KM
         return (width/2, width/2, 0), 0, 57, width*1.62, 2.5
-    if camera in ("0", "1"):
+    if camera.isdecimal():
         ship = frame["ships"][int(camera)]
         # From just off the bow, so both the face and the side rig are visible.
         yaw = -90 - ship["heading"] + 28
         return (ship["x"]/KM, ship["y"]/KM, 0.85), yaw, 24, 8.0, 1.85
+    a,b=frame["ships"]
     dx, dy = (b["x"]-a["x"])/KM, (b["y"]-a["y"])/KM
     distance = math.hypot(dx, dy)
     width = max(5.5, distance * 1.34)
@@ -57,6 +81,55 @@ def framing(frame, chart, camera):
     yaw = 20 - math.degrees(math.atan2(dy, dx))
     size = min(max(width*0.097, 0.96), max(0.65, distance*0.39))
     return target, yaw, 35, width, size
+
+
+def observed(frame, view):
+    if view=="all":
+        return frame
+    seat=int(view)
+    if "plane_visibility" in frame:
+        visible=frame["visible"][seat]
+        wings={(w["owner"],w["id"]) for w in frame["plane_visibility"][seat]}
+        friendly=lambda i: frame["ships"][i]["team"]==frame["ships"][seat]["team"]
+        def can_see_wing(i,g):
+            return friendly(i) or (i,g) in wings
+        def observed_wing(i,g,x,y):
+            if can_see_wing(i,g):
+                return True
+            # A friendly source can confirm the group it just destroyed even
+            # though the post-damage snapshot no longer lists it in the air.
+            if any(a["type"] in ("aa_flak","aa_tracer") and friendly(a["owner"]) and
+                   (a["target"],a["target_group"])==(i,g) for a in frame["events"]):
+                return True
+            return (any(friendly(s["seat"]) and s["hp"]>0 and math.hypot(x-s["x"],y-s["y"])<=15000
+                        for s in frame["ships"]) or
+                    any(friendly(a["owner"]) and math.hypot(x-a["x"],y-a["y"])<=8000 for a in frame["aircraft"]))
+        def can_see_event(e):
+            kind=e["type"]
+            if kind in ("sink","score"): return True
+            if kind in ("aa_tracer","aa_flak"):
+                source=visible[e["owner"]] if e["group"]<0 else can_see_wing(e["owner"],e["group"])
+                return source and observed_wing(e["target"],e["target_group"],e["target_x"],e["target_y"])
+            if kind in ("aa","plane_down","dive"): return observed_wing(e["owner"],e["id"],e["x"],e["y"])
+            if kind=="fire" and "group" in e: return can_see_wing(e["owner"],e["group"])
+            return all(i<0 or visible[i] for i in (e.get("owner",-1),e.get("target",-1)))
+        ships=[]
+        for i,s in enumerate(frame["ships"]):
+            ghost=frame["ghosts"][seat][i]
+            ships.append(s if visible[i] or friendly(i) else
+                         (dict(ghost,ghost=True) if ghost and frame["alive"][i] else None))
+        return dict(frame,ships=ships,aircraft=[g for g in frame["aircraft"] if can_see_wing(g["owner"],g["id"])],
+                    events=[e for e in frame["events"] if can_see_event(e)])
+    if frame["visible"][seat]:
+        return frame
+    ghost=frame["ghosts"][seat]
+    ships=list(frame["ships"])
+    ships[1-seat]=dict(ghost, ghost=True) if ghost else None
+    def public(event):
+        if event["type"] in ("aa", "plane_down", "dive") or event["type"]=="fire" and "group" in event:
+            return True
+        return all(event.get(key,seat)==seat for key in ("owner","target"))
+    return dict(frame,ships=ships,events=[e for e in frame["events"] if public(e)])
 
 
 def water(chart, frame, seconds, geom, sl):
@@ -158,21 +231,39 @@ def terrain(chart, geom, sl):
     greenery.build("Pines", [sl.mat_vcol("Needles")])
 
 
-def sailor(ship, tick, scale, bpy, vox, models):
+def faction_model(model_builder, kind, faction):
+    model=model_builder(kind,faction%2)
+    if faction>1:
+        accents={"#157786","#207889","#CD6546","#C45341"}
+        color=TEAM_COLORS[faction%len(TEAM_COLORS)]
+        for part in model.parts.values():
+            for material in (part.vox,part.paint):
+                for key,old in material.items():
+                    if old in accents: material[key]=color
+            part.slabs=[(*slab[:-1],color if slab[-1] in accents else slab[-1]) for slab in part.slabs]
+    return model
+
+
+def sailor(ship, tick, scale, bpy, vox, models, sl):
     root = bpy.data.objects.new("Sailor %s" % ship["seat"], None)
     coll = bpy.context.scene.collection
     coll.objects.link(root)
-    root.location = (ship["x"]/KM, ship["y"]/KM, scale*(0.045+0.025*math.sin(tick*0.12+ship["seat"])))
+    bob = 0 if ship.get("ghost") else 0.025*math.sin(tick*0.12+ship["seat"])
+    root.location = (ship["x"]/KM, ship["y"]/KM, scale*(0.045+bob))
     root.rotation_euler[2] = math.radians(ship["heading"]+90)
     if not ship["hp"]:
         root.rotation_euler[0] = math.radians(35)
         root.location.z -= scale*0.58
     root.scale = (scale,)*3
-    model = models.build(ship["kind"], ship["seat"])
+    model = faction_model(models.build,ship["kind"],ship.get("team",ship["seat"]))
     for name, part in model.parts.items():
         if name not in ("face_tight", "face_happy"):
             mesh = vox.build_part(part, coll, name)
             mesh.parent = root
+            if ship.get("ghost"):
+                mat=sl.mat_emit_alpha("Last surface contact", "#B3D8D1", use_vcol=False, alpha=.43, alpha_from_vcol=False)
+                for index in range(len(mesh.data.materials)):
+                    mesh.data.materials[index]=mat
 
 
 def wakes(frame, recent, scale, geom, sl):
@@ -189,6 +280,8 @@ def wakes(frame, recent, scale, geom, sl):
         foam.add(vertices, faces, color=sl.hexc("#D1F2E6"), smooth=False)
 
     for ship in frame["ships"]:
+        if not ship or ship.get("ghost"):
+            continue
         x, y = ship["x"]/KM, ship["y"]/KM
         bearing = math.radians(ship["heading"])
         arc(x, y, scale*0.60, bearing-1.35, 2.7, scale*0.022)
@@ -201,13 +294,15 @@ def wakes(frame, recent, scale, geom, sl):
     for old in recent:
         age = frame["tick"]-old["tick"]
         for event in old["events"]:
-            if event["type"] in ("hit", "splash"):
+            if age<12 and event["type"] in ("hit", "splash"):
                 arc(event["x"]/KM, event["y"]/KM, scale*(0.16+age*0.035),
                     0, math.tau, scale*0.025*(1-age/12))
+            if age<10 and event["type"]=="fire" and "group" in event:
+                arc(event["x"]/KM, event["y"]/KM, scale*(.2+age*.04), 0, math.tau, scale*.025)
     foam.build("Surface wakes and impact rings", [sl.mat_vcol("Foam", emis=0.22)])
 
 
-def ammunition(frame, scale, geom, sl):
+def ammunition(frame, scale, geom, sl, teams, view):
     import numpy as np
 
     bodies, trails = geom.MeshBuilder(), geom.MeshBuilder()
@@ -222,7 +317,12 @@ def ammunition(frame, scale, geom, sl):
         pitch = -math.atan2(direction[2], math.hypot(*direction[:2]))
         rotation = geom.rot_matrix(ry=pitch, rz=yaw)
         verts = geom.transform(corners, scale=(unit*2,unit,unit), R=rotation, loc=position)
-        bodies.add(verts, faces, color=sl.hexc("#394658"), smooth=False)
+        color="#394658"
+        if teams:
+            faction=teams[p["owner"]]
+            color=TEAM_COLORS[faction%len(TEAM_COLORS)] if view=="all" else (
+                "#127580" if teams[int(view)]==faction else "#BC5843")
+        bodies.add(verts, faces, color=sl.hexc(color), smooth=False)
         color = "#FE6754" if p["ammo"] == "HE" else "#F0F6FF"
         for j in range(4):
             v = unit*(1-j*0.13)
@@ -232,6 +332,160 @@ def ammunition(frame, scale, geom, sl):
     if bodies.n:
         bodies.build("Projectiles", [sl.mat_vcol("Ammunition", emis=0.12)])
         trails.build("Glowing tails and torpedo foam", [sl.mat_vcol("Tracers", emis=0.8)])
+
+
+def air_wings(frame, recent, scale, hz, bpy, vox, models, geom, sl, teams):
+    from mathutils import Euler
+    coll=bpy.context.scene.collection
+    unit=max(.8,scale*.62)
+    templates={}
+    foam=geom.MeshBuilder()
+    flashes=geom.MeshBuilder()
+    def location(slot, x, y, z, heading):
+        side,forward=models.AIR_FORMATION[slot]
+        angle=math.radians(heading)
+        spacing=unit*.07*15
+        return (x/KM+spacing*(forward*math.cos(angle)-side*math.sin(angle)),
+                y/KM+spacing*(forward*math.sin(angle)+side*math.cos(angle)), z*2/KM)
+
+    def place(kind, owner, pos, heading, tilt=0.0, bank=0.0):
+        faction=teams[owner] if teams else owner
+        key=kind,faction
+        if key not in templates:
+            part=faction_model(models.aircraft,kind,faction).parts["airframe"]
+            templates[key]=vox.build_part(part,coll,kind+" template")
+            templates[key].hide_render=True
+        ob=templates[key].copy()
+        ob.hide_render=False
+        coll.objects.link(ob)
+        angle=math.radians(heading)
+        ob.location=pos
+        ob.scale=(unit,)*3
+        ob.rotation_euler=Euler((tilt,bank,angle+math.pi/2),"YXZ")
+
+    for wing in frame.get("aircraft", []):
+        for slot in range(wing["count"]):
+            pos=location(slot,wing["x"],wing["y"],wing["z"],wing["heading"])
+            place(wing["kind"],wing["owner"],pos,wing["heading"],
+                  .63 if wing["state"]=="dive" else 0)
+    for index,old in enumerate(recent):
+        elapsed=(frame["tick"]-old["tick"])/hz
+        if elapsed>=1.4:
+            continue
+        for event in old["events"]:
+            if event["type"]!="plane_down":
+                continue
+            def group_at(f):
+                return next((g for g in f.get("aircraft",[]) if (g["owner"],g["id"])==(event["owner"],event["id"])), None)
+            remaining=group_at(old)
+            prior=remaining or (group_at(recent[index-1]) if index else None)
+            heading=prior["heading"] if prior else 0
+            count=remaining["count"] if remaining else 0
+            t=min(1,elapsed/1.1)
+            for slot in range(count,min(6,count+event["count"])):
+                x=event["x"]+math.cos(math.radians(heading))*unit*600*t
+                y=event["y"]+math.sin(math.radians(heading))*unit*600*t
+                pos=location(slot,x,y,event["z"]*(1-t*t),heading)
+                if event.get("reason")=="carrier_sunk" and elapsed<.38:
+                    verts,faces=geom.icosphere(0)
+                    r=unit*(.31+.22*elapsed)
+                    flashes.add(geom.transform(verts,scale=(r,r,r),loc=pos),faces,color=sl.hexc("#FF9E40"))
+                if t<1:
+                    place(event["kind"],event["owner"],pos,heading+t*34,t*1.1,t*2.7)
+                else:
+                    r=unit*(.15+(elapsed-1.1)*1.7)
+                    vertices,faces=geom.lathe([(r*.87,.045),(r,.045)],seg=24,close_top=False,close_bottom=False)
+                    foam.add(geom.transform(vertices,loc=pos),faces,color=sl.hexc("#DBFFEE"))
+    if foam.n:
+        foam.build("Aircraft water impacts",[sl.mat_vcol("Crash foam",emis=.26)])
+    if flashes.n:
+        flashes.build("Air group self-destruct",[sl.mat_vcol("Flash",emis=1.6)])
+
+
+def fleet_effects(frame, recent, scale, geom, sl):
+    import numpy as np
+    tracer, smoke, rings = geom.MeshBuilder(), geom.MeshBuilder(), geom.MeshBuilder()
+    verts, faces = geom.icosphere(1)
+    for old in recent:
+        for e in old["events"]:
+            if e["type"] not in ("aa_tracer","aa_flak"):
+                continue
+            age=frame["tick"]-e["tick"]
+            fuse=max(1,e["burst_tick"]-e["tick"])
+            src=np.array([e["x"],e["y"],e["z"]*2],dtype=float)/KM
+            dst=np.array([e["target_x"],e["target_y"],e["target_z"]*2],dtype=float)/KM
+            if age<fuse or e["type"]=="aa_tracer" and age==fuse:
+                delta=dst-src
+                head=max(.045,age/fuse)
+                tail=max(0,head-.38)
+                pos=src+delta*(head+tail)/2
+                width=scale*.038
+                length=max(width*2,np.linalg.norm(delta)*(head-tail)/2)
+                rotation=geom.rot_matrix(ry=-math.atan2(delta[2],math.hypot(*delta[:2])),
+                                         rz=math.atan2(delta[1],delta[0]))
+                color="#FFE88B" if e["type"]=="aa_tracer" else "#DECEBA"
+                tracer.add(geom.transform(verts,scale=(length,width,width),R=rotation,loc=pos),
+                           faces,color=sl.hexc(color))
+            elif e["type"]=="aa_flak":
+                fraction=(age-fuse)/24
+                for j in range(5):
+                    a=j*2.4+e["target_group"]
+                    radius=scale*(.1+.18*fraction)*(1-.6*fraction)
+                    offset=scale*np.array([.15*math.cos(a),.15*math.sin(a),fraction*.28+.04*j])
+                    smoke.add(geom.transform(verts,scale=(radius,)*3,loc=dst+offset),
+                              faces,color=sl.hexc("#323A40" if j%2 else "#22282D"))
+    for p in frame["points"]:
+        r=p["radius"]/KM
+        v,f=geom.lathe([(r-.05,.04),(r+.05,.04)],seg=64,close_top=False,close_bottom=False)
+        color="#E2AB57" if p["contested"] else "#E5EDDB" if p["owner"]<0 else TEAM_COLORS[p["owner"]]
+        rings.add(geom.transform(v,loc=(p["x"]/KM,p["y"]/KM,0)),f,color=sl.hexc(color))
+    for mesh,name,emission in [(tracer,"Anti-air tracers",1.4),(smoke,"Timed flak smoke",.03),(rings,"Capture zones",.35)]:
+        if mesh.n:
+            mesh.build(name,[sl.mat_vcol(name,emis=emission)])
+
+
+def fleet_hud(replay,frame,cam,width,bpy,sl):
+    team_mode=replay["mode"]=="team"
+    final=frame["tick"]==replay["result"]["tick"]
+    if team_mode:
+        title="BLUE   %s    /    ORANGE   %s" % tuple(frame["scores"])
+        points=[]
+        for p in frame["points"]:
+            status="CONTESTED" if p["contested"] else {-1:"OPEN",0:"BLUE",1:"ORANGE"}[p["owner"]]
+            points.append(chr(65+p["id"])+"  "+status)
+        detail="     ".join(points)
+    else:
+        alive=sum(frame["alive"])
+        title=f"FREE FOR ALL     {alive}/{len(frame['ships'])} AFLOAT"
+        order=sorted(range(len(frame["ships"])),key=lambda i:replay["result"]["ranks"][i] if final else -frame["scores"][i])
+        detail="     ".join(f"P{i+1}  {frame['scores'][i]:g}" for i in order)
+    if final:
+        winner=replay["result"]["winner"]
+        victor=("BLUE","ORANGE")[winner] if team_mode and winner>=0 else f"P{winner+1}"
+        title+="     DRAW" if winner<0 else f"     {victor} WINS"
+    def label(text,y,size,material):
+        data=bpy.data.curves.new("Score lettering","FONT")
+        data.body=text
+        data.size=size
+        obj=bpy.data.objects.new("Scoreboard",data)
+        bpy.context.scene.collection.objects.link(obj)
+        obj.parent=cam
+        obj.location=(-width*.462,y,-1.1)
+        obj.data.materials.append(material)
+    ink=sl.mat_emit_alpha("Scoreboard ink","#FFFFFF",use_vcol=False)
+    panel=sl.mat_emit_alpha("Scoreboard background","#26434D",use_vcol=False)
+    bpy.ops.mesh.primitive_plane_add(size=2)
+    bg=bpy.context.object
+    bg.name="Scoreboard backing"
+    bg.parent=cam
+    title_width=len(title)*.012
+    detail_width=min(len(detail)*.0078,.9)
+    half_width=width*min(.475,max(title_width,detail_width)/2+.025)
+    bg.location=(-width*.475+half_width,width*.236,-1.16)
+    bg.scale=(half_width,width*.034,1)
+    bg.data.materials.append(panel)
+    label(title,width*.24,width*.018,ink)
+    label(detail,width*.214,min(width*.013,width*1.12/max(1,len(detail))),ink)
 
 
 def render(args):
@@ -246,30 +500,61 @@ def render(args):
     if replay.get("version") != 1 or not replay.get("frames"):
         raise ValueError("Expected a Warship version 1 replay with recorded ticks")
     frames = replay["frames"]
+    count=len(frames[0]["ships"])
+    indices=[int(value) for value in (args.view,args.camera) if value.isdecimal()]
+    if args.camera.startswith("air:"):
+        indices.append(int(args.camera.split(":")[1]))
+    if any(i>=count for i in indices):
+        raise ValueError(f"This replay contains seats 0 through {count-1}.")
     if args.tick is None:
-        index = next((i for i, f in enumerate(frames) if f["projectiles"]), 0)
+        if args.camera.startswith("air:"):
+            _,owner,group=args.camera.split(":")
+            index=next((i for i,f in enumerate(frames) if any(
+                g["owner"]==int(owner) and g["id"]==int(group) for g in f.get("aircraft",[]))),0)
+        else:
+            index = next((i for i, f in enumerate(frames) if f["projectiles"]), 0)
     else:
         index = next((i for i, f in enumerate(frames) if f["tick"] == args.tick), None)
         if index is None:
             raise ValueError("Tick %d is absent; recorded range %d..%d" %
                              (args.tick, frames[0]["tick"], frames[-1]["tick"]))
-    frame = frames[index]
+    frame = observed(frames[index], args.view)
     chart = replay["map"]
-    target, yaw, pitch, width, scale = framing(frame, chart, args.camera)
+    hz=replay.get("hz",20)
+    recent=[observed(f,args.view) for f in frames[max(0,index-math.ceil(1.4*hz)-1):index+1]
+            if frame["tick"]-f["tick"]<1.4*hz]
+    target, yaw, pitch, width, scale = framing(frame,chart,args.camera,recent)
     sl.clear_scene()
     sl.setup_world(strength=0.8)
     sl.add_sun(azimuth_deg=235, elevation_deg=55, energy=2.5, angle_deg=7)
     sl.setup_render(1280, 720, samples=16)
     water(chart, frame, frame["tick"] / replay.get("hz", 20), geom, sl)
     terrain(chart, geom, sl)
-    recent = [f for f in frames[max(0,index-11):index+1] if frame["tick"]-f["tick"] < 12]
     wakes(frame, recent, scale, geom, sl)
     for ship in frame["ships"]:
-        sailor(ship, frame["tick"], scale, bpy, chars_voxel, voxel_models)
-    ammunition(frame, scale, geom, sl)
+        if ship:
+            sailor(ship, frame["tick"], scale, bpy, chars_voxel, voxel_models, sl)
+    teams=replay.get("teams")
+    air_wings(frame,recent,scale,hz,bpy,chars_voxel,voxel_models,geom,sl,teams)
+    ammunition(frame,scale,geom,sl,teams,args.view)
+    if teams:
+        fleet_effects(frame,recent,scale,geom,sl)
     cam = sl.add_camera(target, yaw_deg=yaw, pitch_deg=pitch, dist=max(25, width*1.3))
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = width
+    if teams:
+        fleet_hud(replay,frame,cam,width,bpy,sl)
+        if args.camera in ("map","duel") and frame.get("points"):
+            ink=sl.mat_emit_alpha("Capture point labels","#284F58",use_vcol=False)
+            for p in frame["points"]:
+                data=bpy.data.curves.new("Capture point name","FONT")
+                data.body=chr(65+p["id"])
+                data.align_x=data.align_y="CENTER"
+                data.size=p["radius"]/KM*.65
+                marker=bpy.data.objects.new(data.body,data)
+                bpy.context.scene.collection.objects.link(marker)
+                marker.location=(p["x"]/KM,p["y"]/KM,.1)
+                marker.data.materials.append(ink)
     out = args.output.resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     bpy.context.scene.render.filepath = str(out)

@@ -8,6 +8,7 @@ TICKS_PER_SECOND = 20
 MAP_SIZE = 60_000
 SHELL_SPEED = 4000
 TORPEDO_SPEED = 1000 / 3
+BOMB_RELEASE_HEIGHT = 100
 # At full range one standard deviation spans one DD collision radius.
 # This is a game balance scale shared by all guns.
 FULL_RANGE_SIGMA = 400
@@ -27,18 +28,21 @@ SMALL = Weapon("small", 15_000, 4 * TICKS_PER_SECOND, 3, 6, 1)
 MEDIUM = Weapon("medium", 25_000, 15 * TICKS_PER_SECOND, 5, 12, 2)
 HEAVY = Weapon("heavy", 30_000, 30 * TICKS_PER_SECOND, 8, 18, 3)
 TORPEDO = Weapon("torpedo", 40_000, 50 * TICKS_PER_SECOND)
+BOMB = Weapon("bomb", 0, 0, he=12)
 
 # Each entry is one independently reloading, addressable mount and its barrel count.
 LOADOUTS = {
     "dd": [(TORPEDO, 5)] * 3 + [(SMALL, 1)] * 2,
     "ca": [(MEDIUM, 3)] * 4 + [(TORPEDO, 5)],
     "bb": [(HEAVY, 3)] * 3 + [(SMALL, 3)],
+    "cve": [],
+    "cv": [],
 }
 
 
 def _damage(weapon, ammo, distance, ship):
     if ammo == "TORP":
-        return 0.4 * ship.max_hp
+        return 0.25 * ship.max_hp
     if ammo == "HE":
         return max(0, weapon.he - ship.armor)
     # Test overpenetration *after* the loss at each full 30% range.
@@ -69,10 +73,16 @@ class Shot:
     dy: float
     span: float         # duration in simulation ticks, including fractional last tick
     distance: float     # horizontal travel to the sampled impact, used for AP falloff
+    group: int = -1     # carrier hangar slot; -1 for surface mounts
 
     def state(self, tick):
         """Return x,y,z,vx,vy,vz at tick. Velocity is in metres/second."""
         u = min(1.0, max(0.0, (tick - self.fired) / self.span))
+        if self.weapon == BOMB:
+            # Short game animation from the diving group to its locked water tile.
+            rate = TICKS_PER_SECOND / self.span
+            return (self.x0 + self.dx*u, self.y0 + self.dy*u, BOMB_RELEASE_HEIGHT*(1-u*u),
+                    self.dx*rate, self.dy*rate, -2*BOMB_RELEASE_HEIGHT*u*rate)
         if self.weapon == TORPEDO:
             rate = TICKS_PER_SECOND / self.span
             return (self.x0 + self.dx * u, self.y0 + self.dy * u, 0,
@@ -101,18 +111,18 @@ def _contact(x, y, dx, dy, radius):
     return t if t <= 1 else None
 
 
-def _edge_fraction(x, y, dx, dy):
+def _edge_fraction(x, y, dx, dy, map_size):
     """First crossing of the playable square along this segment, if any."""
     contacts = []
     for start, delta in ((x, dx), (y, dy)):
         end = start + delta
-        if end < 0 or end > MAP_SIZE:
-            edge = 0 if end < 0 else MAP_SIZE
-            contacts.append(max(0, (edge - start) / delta))
+        if end < 0 or end > map_size:
+            edge = 0 if end < 0 else map_size
+            contacts.append(max(0, (edge - start) / delta) if delta else 0)
     return min(contacts, default=None)
 
 
-def _torpedo_impact(shot, tick, ships, islands, fraction):
+def _torpedo_impact(shot, tick, targets, islands, fraction, map_size):
     """Sweep the last segment against islands and the simultaneously moving hull."""
     x, y = shot.state(tick - 1)[:2]
     end_x, end_y = shot.state(tick)[:2]
@@ -122,13 +132,13 @@ def _torpedo_impact(shot, tick, ships, islands, fraction):
         t = _contact(x - island.x, y - island.y, dx, dy, island.radius)
         if t is not None:
             contacts.append((t, "island", -1))
-    target = ships[1 - shot.owner]
-    t = _contact(x - target.prev_x, y - target.prev_y,
-                 dx - (target.x - target.prev_x) * fraction,
-                 dy - (target.y - target.prev_y) * fraction, target.radius)
-    if t is not None:
-        contacts.append((t, "ship", target.seat))
-    edge = _edge_fraction(x, y, dx, dy)
+    for target in targets:
+        t = _contact(x - target.prev_x, y - target.prev_y,
+                     dx - (target.x - target.prev_x) * fraction,
+                     dy - (target.y - target.prev_y) * fraction, target.radius)
+        if t is not None:
+            contacts.append((t, "ship", target.seat))
+    edge = _edge_fraction(x, y, dx, dy, map_size)
     if edge is not None:
         contacts.append((edge, "edge", -1))
     if not contacts:
@@ -138,12 +148,17 @@ def _torpedo_impact(shot, tick, ships, islands, fraction):
 
 
 class Arsenal:
-    def __init__(self, kinds, seed=1):
+    def __init__(self, kinds, seed=1, teams=None, map_size=MAP_SIZE):
         self.racks = [LOADOUTS[kind] for kind in kinds]
+        self.teams = tuple(range(len(self.racks))) if teams is None else tuple(teams)
+        if len(self.teams) != len(self.racks) or map_size <= 0:
+            raise ValueError("Expected one team per seat and a positive map size")
+        self.map_size = map_size
         # The other seat's firing rate and the tiebreak never consume this stream.
-        self.scatter = [random.Random(f"warship/scatter/{seed}/{seat}") for seat in range(2)]
+        self.scatter = [random.Random(f"warship/scatter/{seed}/{seat}") for seat in range(len(self.racks))]
         self.ready_at = [[0] * len(rack) for rack in self.racks]
         self.shots = []
+        self._projectile_views = None
         self.next_id = 0
         self.tick = 0
         self.events = []
@@ -154,21 +169,46 @@ class Arsenal:
                 for i, (weapon, barrels) in enumerate(self.racks[seat])]
 
     def projectiles(self):
-        result = []
-        for shot in self.shots:
-            x, y, z, vx, vy, vz = map(round, shot.state(self.tick))
-            result.append(dict(id=shot.id, owner=shot.owner, kind=shot.weapon.kind,
-                               ammo=shot.ammo, x=x, y=y, z=z, vx=vx, vy=vy, vz=vz))
-        return result
+        # Seats and the replay see the same trajectories at this boundary.
+        # Calculate them once; callers still receive independent observations.
+        if self._projectile_views is None:
+            views = []
+            for shot in self.shots:
+                x, y, z, vx, vy, vz = map(round, shot.state(self.tick))
+                views.append(dict(id=shot.id, owner=shot.owner, kind=shot.weapon.kind,
+                                  ammo=shot.ammo, x=x, y=y, z=z, vx=vx, vy=vy, vz=vz))
+            self._projectile_views = views
+        return [p.copy() for p in self._projectile_views]
+
+    def airdrop(self, tick, seat, group_id, kind, x, y, target_x, target_y, drop_heading):
+        """Release the single payload of an attacking squadron. AA/losses are handled by Aviation."""
+        if kind == "torpedo":
+            weapon, ammo = TORPEDO, "TORP"
+            angle = math.radians(drop_heading)
+            dx, dy = weapon.range*math.cos(angle), weapon.range*math.sin(angle)
+            span = weapon.range / TORPEDO_SPEED * TICKS_PER_SECOND
+        elif kind == "bomber":
+            weapon, ammo = BOMB, "HE"
+            dx, dy = target_x-x, target_y-y
+            span = TICKS_PER_SECOND / 4
+        else:
+            raise ValueError("Only bomber and torpedo squadrons carry a payload")
+        self.shots.append(Shot(self.next_id, seat, -1, weapon, ammo, tick, x, y,
+                               dx, dy, span, math.hypot(dx,dy), group_id))
+        self._projectile_views = None
+        self.events.append(dict(type="fire", owner=seat, weapon=-1, group=group_id,
+                                id=self.next_id, ammo=ammo, kind=weapon.kind, count=1,
+                                x=round(x), y=round(y), aim_x=target_x, aim_y=target_y))
+        self.next_id += 1
 
     def fire(self, tick, seat, ship, weapon, ammo, target_x, target_y):
         """Execute a delayed order. Rejected orders never consume the mount's reload."""
-        if not 0 <= weapon < len(self.racks[seat]) or tick < self.ready_at[seat][weapon]:
+        if ship.hp <= 0 or not 0 <= weapon < len(self.racks[seat]) or tick < self.ready_at[seat][weapon]:
             return
         spec, barrels = self.racks[seat][weapon]
         if ammo not in (("TORP",) if spec == TORPEDO else ("HE", "AP")):
             return
-        if not (0 <= target_x <= MAP_SIZE and 0 <= target_y <= MAP_SIZE):
+        if not (0 <= target_x <= self.map_size and 0 <= target_y <= self.map_size):
             return
         dx, dy = target_x - ship.x, target_y - ship.y
         distance = math.hypot(dx, dy)
@@ -176,6 +216,7 @@ class Arsenal:
             return
 
         self.ready_at[seat][weapon] = tick + spec.reload
+        self._projectile_views = None
         self.events.append(dict(type="fire", owner=seat, weapon=weapon, ammo=ammo,
                                 kind=spec.kind, x=ship.x, y=ship.y, count=barrels,
                                 aim_x=target_x, aim_y=target_y))
@@ -204,21 +245,25 @@ class Arsenal:
     def advance(self, tick, ships, islands):
         """Advance from tick-1 to tick, then apply all hits simultaneously."""
         self.tick = tick
+        self._projectile_views = None
         events, self.events = self.events, []
-        damage = [0, 0]
+        damage = [0] * len(ships)
+        targets = {team: [s for s in ships if s.hp > 0 and self.teams[s.seat] != team]
+                   for team in set(self.teams)} if self.shots else {}
         airborne = []
         for shot in self.shots:
             landing = shot.fired + shot.span
             fraction = min(1.0, landing - (tick - 1))
             impact = None
+            opponents = targets[self.teams[shot.owner]]
             if shot.weapon == TORPEDO:
-                impact = _torpedo_impact(shot, tick, ships, islands, fraction)
-            elif not (0 <= shot.x0 + shot.dx <= MAP_SIZE and 0 <= shot.y0 + shot.dy <= MAP_SIZE):
+                impact = _torpedo_impact(shot, tick, opponents, islands, fraction, self.map_size)
+            elif not (0 <= shot.x0 + shot.dx <= self.map_size and 0 <= shot.y0 + shot.dy <= self.map_size):
                 # A sampled miss can land off the map. It splashes at the edge
                 # rather than accumulating hits on a target that hugs the border.
                 x, y = shot.state(tick - 1)[:2]
                 end_x, end_y = shot.state(tick)[:2]
-                edge = _edge_fraction(x, y, end_x - x, end_y - y)
+                edge = _edge_fraction(x, y, end_x - x, end_y - y, self.map_size)
                 if edge is not None:
                     impact = "edge", -1, x + edge * (end_x - x), y + edge * (end_y - y)
             if impact is None and tick < landing:
@@ -226,18 +271,21 @@ class Arsenal:
                 continue
             if impact is None:
                 x, y = shot.state(tick)[:2]
-                target = ships[1 - shot.owner]
-                tx = target.prev_x + (target.x - target.prev_x) * fraction
-                ty = target.prev_y + (target.y - target.prev_y) * fraction
                 if any(math.hypot(x - i.x, y - i.y) <= i.radius for i in islands):
                     impact = "island", -1, x, y
-                elif math.hypot(tx - x, ty - y) <= target.radius:
-                    impact = "ship", target.seat, x, y
                 else:
                     impact = "range" if shot.weapon == TORPEDO else "water", -1, x, y
+                    for target in opponents:
+                        tx = target.prev_x + (target.x - target.prev_x) * fraction
+                        ty = target.prev_y + (target.y - target.prev_y) * fraction
+                        if math.hypot(tx - x, ty - y) <= target.radius:
+                            impact = "ship", target.seat, x, y
+                            break
             reason, seat, x, y = impact
             event = dict(id=shot.id, owner=shot.owner, weapon=shot.mount, kind=shot.weapon.kind,
                          ammo=shot.ammo, x=round(x), y=round(y))
+            if shot.group >= 0:
+                event["group"] = shot.group
             if seat >= 0:
                 hp_loss = _damage(shot.weapon, shot.ammo, shot.distance, ships[seat])
                 damage[seat] += hp_loss

@@ -26,6 +26,9 @@ h1,h2,p { margin:0 }
 h1 { font-size:clamp(32px,3.2vw,54px); line-height:1.2; letter-spacing:-.045em; font-weight:700 }
 .title-row p { font-size:14px; color:var(--muted) }
 #feedback { font-size:14px; margin:4px 0 14px; color:#9a492f }
+.objectives { display:flex; flex-wrap:wrap; align-items:center; gap:10px 24px; margin:0 0 14px; font-size:14px; color:var(--muted) }
+.objectives strong { font:700 16px var(--mono); color:var(--ink) }
+.objectives[hidden],.legend>[hidden] { display:none }
 .layout { display:grid; grid-template-columns:minmax(0,1fr) clamp(238px,18vw,290px); gap:clamp(20px,2.2vw,40px); align-items:start }
 .theater { background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden; box-shadow:0 12px 36px #244b4510 }
 .stage { position:relative; height:clamp(345px,61vh,700px); background:#c9dfe1; isolation:isolate }
@@ -59,7 +62,19 @@ h2 { font-size:17px; letter-spacing:.025em }
 .hp-track { background:#dfe6e0; height:4px; border-radius:2px; overflow:hidden }
 .hp { height:100%; width:0; background:var(--a) }
 .seat[data-seat="1"] .hp { background:var(--b) }
+.seat .hp,.seat[data-seat="1"] .hp { background:var(--flag) }
+#fleet.compact { display:flex; flex-direction:column; max-height:53vh; min-height:225px; overflow:auto; scrollbar-width:thin; padding-right:6px }
+.compact .seat { padding:7px 0 }
+.compact .portrait { width:42px; height:39px }
+.compact .identity { gap:1px; grid-template-columns:auto 1fr; align-items:baseline }
+.compact .identity small { grid-column:1/-1; color:var(--flag) }
+.compact .identity strong { font-size:13px }
+.compact .identity .bot { margin-left:5px; max-width:94px; font-size:11px }
+.compact .seat-health { margin:4px 0 2px; font-size:11px }
+.compact .contact { margin:2px 0 0; font-size:11px }
+.compact .air-status { font-size:11px; margin-top:2px }
 .contact { margin:7px 0 0; font-size:12px; color:var(--muted) }
+.air-status { margin:6px 0 0; white-space:pre-line; font-size:12px; line-height:1.5; color:var(--accent) }
 .record-head { justify-content:space-between; margin:20px 0 9px }
 #log { padding:0; margin:0; list-style:none; font-size:12px; color:var(--muted) }
 #log li { display:flex; gap:10px; padding:3px 0 }
@@ -75,6 +90,8 @@ h2 { font-size:17px; letter-spacing:.025em }
   #camera-note { top:40px; left:8px }
   .view-tools { gap:6px }.view-tools select { padding:5px 6px }
   aside { margin-top:18px } #fleet { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+  #fleet.compact { display:grid; grid-template-columns:1fr 1fr; gap:3px 12px; max-height:49vh }
+  .legend { gap:6px; font-size:10px }
   .portrait { width:48px; height:53px }.identity strong { font-size:14px }.seat-title { gap:6px }.seat-health { font-size:11px }.contact { font-size:11px }
   .brand { font-size:13px; gap:4px }.emblem { width:25px; height:25px; font-size:24px }
   header button { font-size:12px; padding:5px 8px }

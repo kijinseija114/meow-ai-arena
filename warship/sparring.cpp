@@ -13,7 +13,46 @@ struct Bot {
     void init(const GameInfo& g) {
         map = g;
         const std::string& kind = g.kinds[g.seat];
-        lag = kind == "dd" ? 10 : (kind == "ca" ? 20 : 40);
+        lag = kind == "dd" ? g.hz/2 : ((kind == "ca" || kind == "cve") ? g.hz : g.hz*2);
+    }
+
+    void carrier_order(const Obs& o, Action& a, double x, double y) const {
+        if (o.hangar.empty()) return;
+        // Rotate the first-choice hangar slot so recovered groups share the deck.
+        int n = static_cast<int>(o.hangar.size());
+        if (o.launch_cd == 0) {
+            int first = (1 + o.tick/(10*map.hz)) % n;
+            for (int i = 0; i < n; ++i) {
+                const auto& g = o.hangar[(first+i)%n];
+                if (g.state == "ready") { a.launch = g.id; break; }
+            }
+        }
+        for (const auto& g : o.aircraft) {
+            if (g.owner != map.seat || g.id != o.tick%n || g.state == "return" || g.state == "dive") continue;
+            a.group = g.id;
+            a.air_order = "MOVE";
+            if (g.kind == "fighter") {
+                double closest = 14000;
+                for (const auto& other : o.aircraft) {
+                    double d = std::hypot(g.x-other.x, g.y-other.y);
+                    if (!other.friendly && d < closest) {
+                        closest = d;
+                        x = other.x;
+                        y = other.y;
+                    }
+                }
+            } else if (o.visible && g.payload) {
+                a.air_order = "ATTACK";
+                double lead = std::min(5.0, std::hypot(x-g.x, y-g.y)/4000 + 1.0);
+                x += o.enemy.vx*lead;
+                y += o.enemy.vy*lead;
+            }
+            a.air_x = std::clamp(int(std::lround(x)), 0, map.size);
+            a.air_y = std::clamp(int(std::lround(y)), 0, map.size);
+            a.drop_heading = int(std::lround(std::atan2(a.air_y-g.y, a.air_x-g.x)*180/std::acos(-1.0)));
+            a.drop_distance = g.kind == "torpedo" ? 600 : 1000;
+            return;
+        }
     }
 
     Action decide(const Obs& o) {
@@ -48,6 +87,7 @@ struct Bot {
         const double bearing = std::atan2(dy, dx) * 180.0 / std::acos(-1.0);
         a.rudder = std::clamp(static_cast<int>(std::remainder(bearing - me.heading, 360.0) * 2), -45, 45);
         a.throttle = distance > 1500 ? 90 : 25;
+        carrier_order(o, a, x, y);
         if (!o.visible) return a;
 
         for (const Mount& m : o.mounts) {

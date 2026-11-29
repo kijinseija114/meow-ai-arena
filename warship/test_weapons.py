@@ -25,6 +25,41 @@ def impact(arena, ships, limit, islands=()):
 
 
 class WeaponsTest(unittest.TestCase):
+    def test_seat_views_are_independent_and_refresh_after_fire_drop_and_step(self):
+        arena = Arsenal(("dd", "cv"))
+        ships = [hull(0,20000,30000), hull(1,30000,30000)]
+        self.assertEqual(arena.projectiles(), [])
+        arena.fire(0, 0, ships[0], 3, "HE", 29000, 30000)
+        first = arena.projectiles()
+        first[0]["x"] = -1
+        first.clear()
+        self.assertEqual(arena.projectiles()[0]["x"], 20000)
+        arena.airdrop(0, 1, 2, "torpedo", 29900, 30000, 20000, 30000, 180)
+        self.assertEqual(len(arena.projectiles()), 2)
+        arena.advance(1, ships, ())
+        self.assertGreater(arena.projectiles()[0]["x"], 20000)
+
+    def test_fleet_salvos_ignore_allies_and_wrecks_and_cross_old_map_edge(self):
+        teams = (0, 1, 0, 1, 1)
+        ships = [hull(i, x, 80000, radius=20) for i, x in enumerate(
+            (65050, 65100, 65000, 66500, 65250))]
+        ships[1].hp = 0
+        arena = Arsenal(("dd",)*5, teams=teams, map_size=120000)
+        arena.airdrop(0, 2, 0, "torpedo", 65000, 80000, 67000, 80000, 0)
+        hit, = [e for e in impact(arena, ships, 160) if e["type"] == "hit"]
+        self.assertEqual((hit["owner"], hit["target"]), (2, 4))
+        self.assertEqual([s.hp for s in ships], [50, 0, 50, 50, 37.5])
+
+        arena.airdrop(arena.tick, 2, 1, "bomber", ships[0].x, ships[0].y,
+                      ships[0].x, ships[0].y, 0)
+        self.assertFalse(any(e["type"] == "hit" for e in impact(arena, ships, 200)))
+        ships[3].radius = 500
+        arena.fire(arena.tick, 2, ships[2], 3, "HE", ships[3].x, ships[3].y)
+        hits = [e for e in impact(arena, ships, 300) if e["type"] == "hit"]
+        self.assertEqual([(e["owner"], e["target"]) for e in hits], [(2, 3)])
+        arena.fire(arena.tick, 1, ships[1], 3, "HE", ships[3].x, ships[3].y)
+        self.assertFalse(arena.shots)
+
     def test_racks_ranges_and_independent_reload(self):
         ships = [hull(0, 30000, 50000), hull(1, 45000, 50000)]
         arena = Arsenal(("dd", "bb"))
@@ -82,7 +117,7 @@ class WeaponsTest(unittest.TestCase):
         self.assertEqual((p["vx"], p["vy"], p["vz"]), (333, 0, 0))
         events = arena.advance(1, ships, ())
         center = next(e for e in events if e.get("id") == p["id"])
-        self.assertEqual((center["type"], center["damage"]), ("hit", 34))
+        self.assertEqual((center["type"], center["damage"]), ("hit", 21.25))
         arena = Arsenal(("dd", "bb"))
         ships[1] = hull(1, 10012, 50000, hp=85, radius=1)
         arena.fire(0, 0, ships[0], 0, "TORP", 60000, 50000)
@@ -90,6 +125,19 @@ class WeaponsTest(unittest.TestCase):
         events = arena.advance(1, ships, (island,))
         self.assertEqual(sum(e.get("reason") == "island" for e in events), 5)
         self.assertEqual(ships[1].hp, 85)
+
+    def test_single_air_payloads_share_surface_hit_resolution(self):
+        ships = [hull(0, 5000, 30000), hull(1, 30000, 30000, hp=170, armor=4)]
+        for kind, target_hp in (("bomber",162), ("torpedo",127.5)):
+            with self.subTest(kind=kind):
+                ships[1].hp = 170
+                arena = Arsenal(("cve","bb"))
+                self.assertEqual(arena.mounts(0,0), [])
+                arena.airdrop(0,0,2,kind,29900,30000,30000,30000,0)
+                self.assertEqual(len(arena.shots),1)
+                events = impact(arena,ships,60)
+                hit, = [e for e in events if e["type"]=="hit"]
+                self.assertEqual((hit["owner"], hit["group"], ships[1].hp), (0,2,target_hp))
 
     def test_torpedo_range_and_simultaneous_sinking(self):
         arena = Arsenal(("dd", "bb"))

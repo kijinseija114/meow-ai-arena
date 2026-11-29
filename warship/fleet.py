@@ -1,0 +1,372 @@
+"""Fourth-edition team capture and free-for-all referees. All positions are metres."""
+from collections import defaultdict, deque
+from dataclasses import asdict
+from itertools import combinations
+import math
+from random import Random
+
+if __package__:
+    from .aviation import Aviation
+    from .simulation import HULLS, HZ, MAPS, Island, Ship, Spawn, segment_hits_circle
+    from .weapons import Arsenal
+else:
+    from aviation import Aviation
+    from simulation import HULLS, HZ, MAPS, Island, Ship, Spawn, segment_hits_circle
+    from weapons import Arsenal
+
+
+TARGET_SCORE = 1000
+POINT_AWARD = 10
+STALEMATE_TICKS = 300*HZ
+# Each team can score at most 99 ten-point awards before reaching the goal.
+TEAM_MAX_TICKS = (2*((TARGET_SCORE-1)//POINT_AWARD) + 1) * STALEMATE_TICKS
+TEAM_SIZE = 5
+DEPLOYMENT = (
+    dict(team=0, x0=2_000, y0=2_000, x1=14_000, y1=14_000),
+    dict(team=1, x0=46_000, y0=46_000, x1=58_000, y1=58_000),
+)
+OBJECTIVES = tuple(dict(id=i, x=x, y=60_000-x, radius=3_000)
+                   for i, x in enumerate((15_000, 30_000, 45_000)))
+
+
+def team_islands(chart):
+    """Keep the named chart's reefs clear of the deployment boxes and all three objectives."""
+    islands = []
+    for reef in chart.islands:
+        if any(math.hypot(p["x"]-reef.x, p["y"]-reef.y) <= p["radius"]+reef.radius
+               for p in OBJECTIVES):
+            continue
+        for box in DEPLOYMENT:
+            dx = max(box["x0"]-reef.x, 0, reef.x-box["x1"])
+            dy = max(box["y0"]-reef.y, 0, reef.y-box["y1"])
+            if math.hypot(dx, dy) <= reef.radius+700:
+                break
+        else:
+            islands.append(reef)
+    return tuple(islands)
+
+
+def team_spawns(kinds, placements, islands):
+    defaults = [Spawn(4_000+i*2_000, 12_000-i*2_000, 45) for i in range(TEAM_SIZE)]
+    defaults += [Spawn(60_000-s.x, 60_000-s.y, 225) for s in defaults]
+    if placements is None:
+        return defaults
+    if isinstance(placements, (list, tuple)) and len(placements) == len(kinds):
+        choices = enumerate(placements)
+    elif isinstance(placements, dict):
+        choices = placements.items()
+    else:
+        raise ValueError("placements must use seat keys or supply one entry per seat")
+    for seat, p in choices:
+        if type(seat) is not int or not 0 <= seat < len(kinds):
+            raise ValueError("invalid deployment seat")
+        if p is None:
+            continue
+        if not isinstance(p, dict) or not {"x", "y"} <= p.keys():
+            raise ValueError(f"seat {seat}: expected x, y and optional heading")
+        x, y, heading = p["x"], p["y"], p.get("heading", defaults[seat].heading)
+        if any(type(v) is not int for v in (x, y, heading)) or not 0 <= heading < 360:
+            raise ValueError(f"seat {seat}: deployment requires integer metres and heading 0..359")
+        box = DEPLOYMENT[seat//TEAM_SIZE]
+        if not (box["x0"] <= x <= box["x1"] and box["y0"] <= y <= box["y1"]):
+            raise ValueError(f"seat {seat}: spawn outside team deployment area")
+        defaults[seat] = Spawn(x, y, heading)
+    for i, s in enumerate(defaults):
+        radius = HULLS[kinds[i]].radius
+        if any(math.hypot(s.x-r.x, s.y-r.y) <= radius+r.radius for r in islands):
+            raise ValueError(f"seat {i}: spawn intersects an island")
+        for j, other in enumerate(defaults[:i]):
+            if math.hypot(s.x-other.x, s.y-other.y) <= radius+HULLS[kinds[j]].radius:
+                raise ValueError(f"seats {j} and {i}: deployment overlaps")
+    return defaults
+
+
+class FleetGame:
+    def __init__(self, mode, kinds, chart="strait", seed=1, placements=None):
+        self.kinds = tuple(kinds)
+        self.n = len(self.kinds)
+        if mode not in ("team", "ffa") or chart not in MAPS or any(k not in HULLS for k in self.kinds):
+            raise ValueError("invalid mode, chart or ship class")
+        self.mode, self.chart, self.seed = mode, MAPS[chart], seed
+        if mode == "team":
+            if self.n != 2*TEAM_SIZE:
+                raise ValueError("team requires exactly five ships per side")
+            self.size, self.max_ticks = 60_000, TEAM_MAX_TICKS
+            self.teams = [i//TEAM_SIZE for i in range(self.n)]
+            self.islands = team_islands(self.chart)
+            self.spawns = team_spawns(self.kinds, placements, self.islands)
+        else:
+            if not 2 <= self.n <= 16 or placements is not None:
+                raise ValueError("ffa requires 2..16 ships and uses fixed circular spawns")
+            self.size, self.max_ticks = 120_000, 180*HZ
+            self.teams = list(range(self.n))
+            center = self.size//2
+            ring = 50_000
+            self.spawns = []
+            for i in range(self.n):
+                a = math.tau*i/self.n
+                self.spawns.append(Spawn(center+round(ring*math.cos(a)), center+round(ring*math.sin(a)),
+                                         round(math.degrees(a)+180) % 360))
+            self.islands = tuple(Island(2*r.x, 2*r.y, 2*r.radius) for r in self.chart.islands
+                                 if math.hypot(2*r.x-center, 2*r.y-center)+2*r.radius+700 < ring)
+        self.ships = [Ship(i, k, self.spawns[i]) for i, k in enumerate(self.kinds)]
+        self.arsenal = Arsenal(self.kinds, seed=seed, teams=self.teams, map_size=self.size)
+        self.aviation = Aviation(self.kinds, teams=self.teams, map_size=self.size)
+        self.orders = [deque([{}]*s.hull.delay) for s in self.ships]
+        self.helm_targets = [[0, 0] for _ in self.ships]
+        self.detection = [[round(a.hull.search*b.hull.signature) for b in self.ships] for a in self.ships]
+        self.contacts = [[None]*self.n for _ in self.ships]
+        self.last_seen = [[-1]*self.n for _ in self.ships]
+        self.visible = [[False]*self.n for _ in self.ships]
+        self.points = [dict(p, owner=-1, contested=False) for p in OBJECTIVES] if mode == "team" else []
+        self.team_scores = [0, 0]
+        self.last_score_tick = 0
+        self.kills = [0]*self.n
+        self.died_at = [None]*self.n
+        self.forfeited = set()
+        rng = Random(seed)
+        # A seeded seat permutation breaks exactly equal kill contributions / individual standings.
+        self.lots = rng.sample(range(self.n), self.n)
+        self.tick = 0
+        self.events = []
+        self.pending_forfeits = []
+        self.result = None
+        self.update_contacts()
+
+    @property
+    def zone(self):
+        return 0 if self.mode == "team" else (self.size//2-3000)*self.tick//self.max_ticks
+
+    def metadata(self):
+        return dict(rules_version=4, mode=self.mode, teams=self.teams.copy(), kinds=list(self.kinds),
+                    seed=self.seed, hz=HZ, max_ticks=self.max_ticks, air_detection=self.aviation.ship_spotting,
+                    capture_goal=TARGET_SCORE if self.mode == "team" else 0,
+                    point_award=POINT_AWARD if self.mode == "team" else 0,
+                    stalemate_ticks=STALEMATE_TICKS if self.mode == "team" else 0,
+                    detection=[row.copy() for row in self.detection],
+                    map=dict(name=self.chart.name, title=self.chart.title, size=self.size,
+                             spawns=[asdict(s) for s in self.spawns], islands=[asdict(r) for r in self.islands],
+                             deployment=[b.copy() for b in DEPLOYMENT] if self.mode == "team" else [],
+                             objectives=[p.copy() for p in OBJECTIVES] if self.mode == "team" else []))
+
+    def snapshots(self):
+        return [dict(ship.snapshot(), team=self.teams[i]) for i, ship in enumerate(self.ships)]
+
+    def update_contacts(self):
+        snapshots = self.snapshots()
+        # A team's sensors first build a common picture, before any seat reads it.
+        picture = {team: set() for team in self.teams}
+        for i, a in enumerate(self.ships):
+            seen = picture[self.teams[i]]
+            seen.add(i)
+            if a.hp <= 0:
+                continue
+            for j, b in enumerate(self.ships):
+                if j in seen or self.teams[i] == self.teams[j] or b.hp <= 0:
+                    continue
+                if self.aviation.spots(i, b):
+                    seen.add(j)
+                elif (b.x-a.x)**2+(b.y-a.y)**2 <= self.detection[i][j]**2:
+                    if not any(segment_hits_circle(a.x, a.y, b.x, b.y, r.x, r.y, r.radius)
+                               for r in self.islands):
+                        seen.add(j)
+        for i, team in enumerate(self.teams):
+            self.visible[i] = [j in picture[team] for j in range(self.n)]
+            for j in picture[team]:
+                self.contacts[i][j] = snapshots[j]
+                self.last_seen[i][j] = self.tick
+
+    def survival_points(self, final=False):
+        """A tie shares the placement points it occupies; living seats bank only secured points."""
+        deaths = sorted(t for t in self.died_at if t is not None)
+        awards = {}
+        for i, t in enumerate(deaths):
+            if t not in awards:
+                awards[t] = i + (deaths.count(t)-1)/2
+        survivors = self.n-len(deaths)
+        alive_award = len(deaths) + ((survivors-1)/2 if final else 0)
+        return [alive_award if t is None else awards[t] for t in self.died_at]
+
+    def scores(self, final=False):
+        if self.mode == "team":
+            return self.team_scores.copy()
+        return [2*k+p for k, p in zip(self.kills, self.survival_points(final))]
+
+    def public_state(self):
+        return dict(tick=self.tick, zone=self.zone, scores=self.scores(self.result is not None),
+                    points=[p.copy() for p in self.points], kills=self.kills.copy(),
+                    alive=[s.hp > 0 for s in self.ships])
+
+    def observe(self, seat):
+        if not 0 <= seat < self.n:
+            raise ValueError("invalid seat")
+        return dict(self.public_state(), self=dict(self.ships[seat].snapshot(), team=self.teams[seat]),
+                    helm_target=self.helm_targets[seat].copy(),
+                    contacts=[c.copy() if c else None for c in self.contacts[seat]],
+                    visible=self.visible[seat].copy(), last_seen=self.last_seen[seat].copy(),
+                    mounts=self.arsenal.mounts(seat, self.tick), hangar=self.aviation.hangar(seat),
+                    launch_cd=self.aviation.launch_cd(seat, self.tick),
+                    aircraft=self.aviation.visible_aircraft(seat, self.ships),
+                    projectiles=[dict(p, friendly=self.teams[p["owner"]]==self.teams[seat])
+                                 for p in self.arsenal.projectiles()])
+
+    def frame(self):
+        ghosts = [[c.copy() if c and not v else None for c, v in zip(row, vis)]
+                  for row, vis in zip(self.contacts, self.visible)]
+        return dict(self.public_state(), ships=self.snapshots(), visible=[row.copy() for row in self.visible],
+                    last_seen=[row.copy() for row in self.last_seen], ghosts=ghosts, events=self.events.copy(),
+                    aircraft=self.aviation.aircraft(), projectiles=self.arsenal.projectiles(),
+                    plane_visibility=[[dict(owner=g.owner, id=g.id)
+                                       for g in self.aviation.visible_groups(i, self.ships)] for i in range(self.n)],
+                    hangars=[self.aviation.hangar(i) for i in range(self.n)],
+                    launch_cd=[self.aviation.launch_cd(i, self.tick) for i in range(self.n)])
+
+    def move_ships(self, applied, live):
+        for i in live:
+            cmd = applied[i]
+            throttle = max(-100, min(100, cmd.get("throttle", 0)))
+            rudder = max(-45, min(45, cmd.get("rudder", 0)))
+            self.helm_targets[i] = [throttle, rudder]
+            self.ships[i].move(throttle, rudder, self.islands, self.size)
+        # Rolling a ship back can block a third ship. Resolve batches until all swept paths are clear.
+        stopped = set()
+        while True:
+            blocked = set()
+            for i, j in combinations(live, 2):
+                a, b = self.ships[i], self.ships[j]
+                if segment_hits_circle(a.prev_x-b.prev_x, a.prev_y-b.prev_y, a.x-b.x, a.y-b.y,
+                                       0, 0, a.radius+b.radius):
+                    blocked.update((i, j))
+            blocked -= stopped
+            if not blocked:
+                break
+            for i in blocked:
+                self.ships[i].stop_at_previous_position()
+            stopped.update(blocked)
+
+    def score_points(self, award=True):
+        for p in self.points:
+            occupants = {self.teams[i] for i, s in enumerate(self.ships)
+                         if s.hp > 0 and (s.x-p["x"])**2 + (s.y-p["y"])**2 <= p["radius"]**2}
+            owner = next(iter(occupants)) if len(occupants) == 1 else -1
+            p.update(owner=owner, contested=len(occupants) > 1)
+            if award and self.tick % HZ == 0 and owner >= 0:
+                self.team_scores[owner] += POINT_AWARD
+                self.last_score_tick = self.tick
+                self.events.append(dict(type="score", team=owner, point=p["id"], points=POINT_AWARD,
+                                        x=p["x"], y=p["y"]))
+
+    def step(self, actions):
+        if self.result is not None or len(actions) != self.n:
+            raise ValueError("expected one command per seat of a running game")
+        live = [i for i, s in enumerate(self.ships) if s.hp > 0]
+        applied = [{} for _ in self.ships]
+        for i in live:
+            self.orders[i].append(dict(actions[i]))
+            applied[i] = self.orders[i].popleft()
+        self.events = self.pending_forfeits + self.aviation.begin_tick(self.tick, self.ships, applied, actions,
+                                                                     self.arsenal)
+        self.pending_forfeits = []
+        for i in live:
+            cmd = applied[i]
+            if cmd.get("weapon", -1) >= 0:
+                self.arsenal.fire(self.tick, i, self.ships[i], cmd["weapon"], cmd.get("ammo", "HE"),
+                                  cmd.get("target_x", 0), cmd.get("target_y", 0))
+        self.move_ships(applied, live)
+        self.tick += 1
+        self.events.extend(self.aviation.advance(self.tick, self.ships))
+        self.events.extend(self.arsenal.advance(self.tick, self.ships, self.islands))
+        damage = defaultdict(lambda: defaultdict(float))
+        for event in self.events:
+            if event["type"] == "hit" and event["damage"] > 0:
+                damage[event["target"]][event["owner"]] += event["damage"]
+        for i in live:
+            ship = self.ships[i]
+            hit_sank = ship.hp <= 0
+            lo, hi = self.zone, self.size-self.zone
+            if ship.hp > 0 and not (lo <= ship.x <= hi and lo <= ship.y <= hi):
+                loss = min(ship.hp, ship.max_hp*0.02/HZ)
+                ship.hp -= loss
+                self.events.append(dict(type="storm", target=i, damage=round(loss, 6), x=ship.x, y=ship.y))
+            ship.hp = max(0, round(ship.hp, 6))
+            if not ship.hp:
+                sources = damage[i]
+                killer = max(sources, key=lambda k: (sources[k], self.lots[k])) if sources and hit_sank else -1
+                self.sink(i, killer, "weapon" if hit_sank else "storm")
+        self.events.extend(self.aviation.remove_sunk(self.ships))
+        self.score_points()
+        self.update_contacts()
+        self.judge()
+
+    def sink(self, seat, killer, cause):
+        ship = self.ships[seat]
+        self.died_at[seat] = self.tick
+        ship.vx = ship.vy = 0
+        if killer >= 0:
+            self.kills[killer] += 1
+        self.events.append(dict(type="sink", target=seat, owner=killer, cause=cause, x=ship.x, y=ship.y))
+
+    def forfeit(self, losers):
+        seats = set(losers)
+        if self.result is not None or not seats or any(type(i) is not int or not 0 <= i < self.n for i in seats):
+            raise ValueError("invalid forfeiting seats")
+        start = len(self.events)
+        for i in sorted(seats):
+            if self.ships[i].hp > 0:
+                self.forfeited.add(i)
+                self.ships[i].hp = 0
+                self.sink(i, -1, "forfeit")
+        self.events.extend(self.aviation.remove_sunk(self.ships))
+        self.pending_forfeits.extend(self.events[start:])
+        self.score_points(award=False)
+        self.update_contacts()
+        self.judge()
+        self.events[start:] = self.pending_forfeits if self.result else []
+
+    def judge(self):
+        alive = [s.hp > 0 for s in self.ships]
+        teams_left = {team for team, living in zip(self.teams, alive) if living}
+        surrendered = set()
+        if self.mode == "team" and self.forfeited:
+            surrendered = {team for team in (0, 1)
+                           if all(s.seat in self.forfeited for s in self.ships if self.teams[s.seat] == team)}
+        if surrendered:
+            reason = "team_forfeit"
+        elif self.mode == "team" and len(teams_left) == 1:
+            reason = "elimination"
+        elif self.mode == "team" and max(self.team_scores) >= TARGET_SCORE:
+            reason = "capture"
+        elif self.mode == "team" and not teams_left:
+            reason = "all_sunk"
+        elif self.mode == "team" and self.tick-self.last_score_tick >= STALEMATE_TICKS:
+            reason = "stalemate"
+        elif self.mode == "ffa" and len(teams_left) <= 1:
+            reason = "elimination"
+        elif self.mode == "ffa" and self.tick >= self.max_ticks:
+            reason = "time"
+        else:
+            return
+        scores = self.scores(final=True)
+        if self.mode == "team":
+            winner = -1
+            if len(surrendered) == 1:
+                winner = 1-next(iter(surrendered))
+            elif reason == "elimination":
+                winner = next(iter(teams_left))
+            elif reason == "capture" and scores[0] != scores[1]:
+                winner = 0 if scores[0] > scores[1] else 1
+            ranks = [1 if winner == -1 or team == winner else 2 for team in self.teams]
+        else:
+            def seat_key(i):
+                death = self.died_at[i] if self.died_at[i] is not None else self.max_ticks+1
+                return (i not in self.forfeited, scores[i], death, self.ships[i].hp/self.ships[i].max_hp,
+                        self.lots[i])
+            order = sorted(range(self.n), key=seat_key, reverse=True)
+            winner = order[0]
+            ranks = [order.index(i)+1 for i in range(self.n)]
+        if len(self.forfeited) == self.n:
+            winner, reason = -1, "all_forfeit"
+            ranks = [1]*self.n
+        self.result = dict(mode=self.mode, winner=winner, reason=reason, tick=self.tick, scores=scores,
+                           kills=self.kills.copy(), ranks=ranks,
+                           survival_points=self.survival_points(True) if self.mode == "ffa" else [])

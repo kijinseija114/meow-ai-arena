@@ -1,4 +1,4 @@
-// A public benchmark for the 1v1 game. All decisions use warship.hpp observations.
+// Public benchmark. One independent instance controls each ship.
 #include "warship.hpp"
 #include <algorithm>
 #include <cmath>
@@ -25,6 +25,16 @@ Point direction(double degrees) {
 double bearing(Point a) { return std::atan2(a.y, a.x) * 180 / pi; }
 Point position(const Ship& s) { return {double(s.x), double(s.y)}; }
 Point velocity(const Ship& s) { return {s.vx, s.vy}; }
+Point unit(Point a) { return a * (1 / std::max(1.0, length(a))); }
+
+bool carrier(const std::string& kind) { return kind == "cve" || kind == "cv"; }
+
+double gun_range(const std::string& kind) {
+    if (kind == "dd") return 15000;
+    if (kind == "ca") return 25000;
+    if (kind == "bb") return 30000;
+    return 0;
+}
 
 double segment_distance(Point a, Point b, Point obstacle) {
     Point segment = b-a;
@@ -42,24 +52,78 @@ struct Bot {
     void init(const GameInfo& info) {
         game = info;
         const std::string& kind = game.kinds[game.seat];
-        delay = kind == "dd" ? info.hz/2 : (kind == "ca" ? info.hz : info.hz*2);
-        cruise = kind == "dd" ? 1000 : (kind == "ca" ? 800 : 640);
+        bool medium = kind == "ca" || kind == "cve";
+        delay = kind == "dd" ? info.hz/2 : (medium ? info.hz : info.hz*2);
+        cruise = kind == "dd" ? 1000 : (medium ? 800 : 640);
         previous_heading = game.spawns[game.seat].heading;
+    }
+
+    Point keep_in_zone(Point p, double margin) const {
+        return {std::clamp(p.x, margin, game.size-margin), std::clamp(p.y, margin, game.size-margin)};
+    }
+
+    Point contest(const Obs& o, double margin) const {
+        Point me = position(o.self), enemy = position(o.enemy);
+        Point away = unit(me-enemy);
+        double threat = gun_range(o.enemy.kind);
+        double reach = gun_range(o.self.kind);
+        double distance = length(me-enemy);
+        bool deck = carrier(o.self.kind);
+        // The scoreboard rewards preserving a late lead; a trailing ship must
+        // stay within scoring distance. A carrier can maintain contact by air.
+        double lead = o.self.hp/o.self.max_hp - o.enemy.hp/o.enemy.max_hp;
+        double urgency = double(o.tick)/game.max_ticks;
+        double preferred = deck ? std::max(21000.0, threat+2200) : reach*0.66;
+        if (!deck && reach > threat) preferred = std::max(preferred, threat+2300);
+        preferred += 3800*lead*urgency;
+        if (!deck) preferred = std::min(preferred, game.detection[game.seat]*0.82);
+        Point side{-away.y, away.x};
+        double best = -std::numeric_limits<double>::infinity();
+        Point goal = me;
+        // Compare stepping in, holding and opening the gap. For each location
+        // score a continuation of observed motion and the worse of two replies
+        // (opponent pushes closer or backs away). Reconsider on the next tick.
+        for (double change : {-4500.0, 0.0, 4500.0}) {
+            for (int sign : {1, -1}) {
+                Point candidate = keep_in_zone(enemy + away*(preferred+change) + side*(sign*4600), margin);
+                Point hop = candidate-me;
+                Point future = me + unit(hop)*std::min(length(hop), cruise*6.0);
+                auto utility = [&](Point reply) {
+                    double separation = length(future-reply);
+                    double score = -std::abs(separation-preferred);
+                    if (!deck) score -= 1.5*std::max(0.0, separation-reach+500);
+                    if (deck) score -= 1.8*std::max(0.0, threat-separation);
+                    return score;
+                };
+                double observed = utility(enemy + velocity(o.enemy)*6);
+                double worst = std::min(utility(enemy+away*3900), utility(enemy-away*3900));
+                double score = 0.7*observed + 0.3*worst;
+                score -= 3*std::abs(std::remainder(bearing(hop)-o.self.heading, 360.0));
+                // Favor keeping a course over turning to the opposite side on
+                // a nearly tied decision. At long range favor making contact.
+                if (!deck && distance > reach) score -= 0.04*length(candidate-enemy);
+                if (score > best) { best = score; goal = candidate; }
+            }
+        }
+        return goal;
     }
 
     Point destination(const Obs& o) const {
         Point me = position(o.self);
         Point center{game.size*0.5, game.size*0.5};
         Point goal = center;
+        if (!o.points.empty()) {
+            // Spread the five independent controllers over the three scoring circles.
+            int slot = 0;
+            for (int i = 0; i < game.seat; ++i) if (game.friendly(i)) ++slot;
+            int index = slot % int(o.points.size());
+            if (game.teams[game.seat]) index = int(o.points.size())-1-index;
+            return station(o.points[index], slot);
+        }
+        double margin = std::min(o.zone + cruise*3.5, game.size*0.5 - 600);
         if (o.visible) {
-            Point enemy = position(o.enemy);
-            Point radial = (me-enemy) * (1/std::max(1.0, length(me-enemy)));
-            // Approach a useful range, then travel sideways instead of parking.
-            double range = o.self.kind == "dd" ? 6000 : (o.self.kind == "ca" ? 12000 : 17000);
-            range = std::min(range, game.detection[game.seat]*0.80);
-            Point side{-radial.y, radial.x};
-            goal = enemy + radial*range + side*5000;
-        } else if (o.last_seen >= 0 && o.tick-o.last_seen < game.hz*6) {
+            return contest(o, margin);
+        } else if (!carrier(o.self.kind) && o.last_seen >= 0 && o.tick-o.last_seen < game.hz*6) {
             goal = position(o.enemy); // the SDK freezes this position when sight is lost
         } else if (length(me-center) < 3500) {
             // Keep searching if an island divides the two seats' sightlines.
@@ -67,10 +131,12 @@ struct Bot {
             goal = center + offset*5500;
         }
         // Aim inside the future safe square so heavy ships have time to turn.
-        double margin = std::min(o.zone + cruise*3.5, game.size*0.5 - 600);
-        goal.x = std::clamp(goal.x, margin, game.size-margin);
-        goal.y = std::clamp(goal.y, margin, game.size-margin);
-        return goal;
+        return keep_in_zone(goal, margin);
+    }
+
+    Point station(const Objective& p, int slot) const {
+        double angle = slot*137.5 + game.teams[game.seat]*180;
+        return Point{double(p.x), double(p.y)} + direction(angle)*(p.radius*0.44);
     }
 
     void steer(const Obs& o, Point goal, Action& action) {
@@ -98,7 +164,7 @@ struct Bot {
             double edge = std::min({end.x, end.y, game.size-end.x, game.size-end.y});
             score -= std::max(0.0, o.zone+self.radius+1000-edge)*3;
             for (const Projectile& p : o.projectiles) {
-                if (p.owner == game.seat || p.ammo != "TORP") continue;
+                if (p.friendly || p.ammo != "TORP") continue;
                 Point track{double(p.x), double(p.y)};
                 Point movement{p.vx, p.vy};
                 double clearance = segment_distance(start-track, end-track-movement*horizon, {0,0});
@@ -112,6 +178,12 @@ struct Bot {
         double error = std::remainder(pick-self.heading-turning*(lag+1.0), 360.0);
         action.rudder = std::clamp(int(std::lround(error*1.6)), -45, 45);
         action.throttle = std::abs(error) > 65 ? 62 : 95;
+        if (!o.points.empty()) {
+            double remaining = length(goal-me);
+            if (remaining < 1800 && dot(velocity(self), unit(goal-me)) > remaining/3.0)
+                action.throttle = -45;
+            else if (remaining < 900) action.throttle = 0;
+        }
     }
 
     void fire(const Obs& o, Action& action) {
@@ -163,12 +235,124 @@ struct Bot {
         if (action.weapon >= 0) pending_until[action.weapon] = o.tick + delay + 1;
     }
 
+    Point search_point(const Obs& o) const {
+        Point center{game.size*0.5, game.size*0.5};
+        int other = (game.seat+1) % int(game.spawns.size());
+        while (game.friendly(other)) other = (other+1) % int(game.spawns.size());
+        const auto& spawn = game.spawns[other];
+        Point contact = spawn.x >= 0 ? Point{double(spawn.x), double(spawn.y)} : center;
+        if (!o.points.empty()) contact = destination(o);
+        if (o.last_seen >= 0) contact = position(o.enemy);
+        double age = double(o.tick-std::max(0,o.last_seen))/game.hz;
+        // Search the route from public spawn (or the frozen contact) toward
+        // the shrinking zone. Sweep around the centre if this box was empty.
+        Point predicted = contact + unit(center-contact)*std::min(length(center-contact), age*430);
+        if (age > 18) predicted = predicted + direction(age*16+spawn.heading)*3200;
+        return keep_in_zone(predicted, o.zone);
+    }
+
+    int launch_choice(const Obs& o) const {
+        if (o.launch_cd > 0) return -1;
+        bool fighter_up = false, deck_threat = false;
+        for (const auto& air : o.aircraft) {
+            if (air.owner == game.seat && air.kind == "fighter") fighter_up = true;
+            if (!air.friendly && air.payload &&
+                length(Point{double(air.x),double(air.y)}-position(o.self)) < 18000) deck_threat = true;
+        }
+        int best = -1;
+        double high = -1;
+        for (const auto& group : o.hangar) {
+            if (group.state != "ready") continue;
+            double score = group.count;
+            if (group.kind == "fighter") {
+                bool enemy_deck = false;
+                for (int i = 0; i < int(game.kinds.size()); ++i)
+                    if (!game.friendly(i) && carrier(game.kinds[i])) enemy_deck = true;
+                if (!fighter_up && (deck_threat || enemy_deck)) score += 25;
+            } else {
+                bool favor_torpedo = o.visible && o.enemy.max_hp >= 100;
+                score += 12 + ((group.kind == "torpedo") == favor_torpedo ? 2 : 0);
+            }
+            if (score > high) { best = group.id; high = score; }
+        }
+        return best;
+    }
+
+    Point fighter_goal(const Obs& o, Point plane) const {
+        Point fallback = o.visible ? position(o.enemy) : search_point(o);
+        double best = std::numeric_limits<double>::infinity();
+        for (const auto& other : o.aircraft) {
+            if (other.friendly) continue;
+            Point here{double(other.x), double(other.y)};
+            double score = length(here-plane) + length(here-position(o.self))*0.45;
+            if (other.payload && other.kind != "fighter") score -= 6500;
+            if (score < best) {
+                best = score;
+                fallback = here + Point{other.vx, other.vy}*0.22;
+            }
+        }
+        return fallback;
+    }
+
+    void fly(const Obs& o, Action& action) const {
+        if (o.hangar.empty()) return;
+        action.launch = launch_choice(o);
+        // The protocol addresses one group per tick, so cycle through active
+        // groups. Returning groups and committed dives finish automatically.
+        std::vector<const Aircraft*> available;
+        for (const auto& air : o.aircraft) {
+            if (air.owner == game.seat && air.state != "return" && air.state != "dive")
+                available.push_back(&air);
+        }
+        if (available.empty()) return;
+        const auto& air = *available[o.tick % available.size()];
+        Point plane{double(air.x), double(air.y)};
+        Point goal;
+        action.group = air.id;
+        action.air_order = "MOVE";
+        if (air.kind == "fighter") {
+            goal = fighter_goal(o, plane);
+        } else if (!o.visible || !air.payload) {
+            if (!air.payload) action.air_order = "RETURN";
+            goal = search_point(o);
+        } else {
+            Point enemy = position(o.enemy);
+            double distance = length(enemy-plane);
+            if (air.state == "attack" && distance < 2800) {
+                action.air_order = "NONE"; // allow the chosen release point to be reached
+                return;
+            }
+            bool torpedo = air.kind == "torpedo";
+            double speed = length(velocity(o.enemy));
+            int drop = torpedo ? int(std::clamp(1250-speed, 300.0, 1250.0))
+                               : int(std::clamp(1700-speed*0.65, 900.0, 1700.0));
+            double after_release = torpedo ? drop/333.0 : 1.0;
+            double lead = std::clamp((distance-drop)/4000 + after_release, 0.0, 7.0);
+            goal = keep_in_zone(enemy + velocity(o.enemy)*lead, 0);
+            // A predicted contact cannot pass through a disk; target the last
+            // open-water square if its observed velocity points into an island.
+            for (const auto& island : game.islands) {
+                Point rock{double(island.x), double(island.y)};
+                if (segment_distance(enemy,goal,rock) <= island.radius+o.enemy.radius) goal = enemy;
+            }
+            action.air_order = "ATTACK";
+            action.drop_distance = drop;
+            action.drop_heading = (int(std::lround(bearing(goal-plane)))+360)%360;
+        }
+        goal = keep_in_zone(goal, 0);
+        action.air_x = int(std::lround(goal.x));
+        action.air_y = int(std::lround(goal.y));
+    }
+
     Action decide(const Obs& o) {
         Action action;
         steer(o, destination(o), action);
         fire(o, action);
+        fly(o, action);
         return action;
     }
 };
 
+#ifndef WARSHIP_REUSE_BASELINE
 WARSHIP_MAIN(Bot)
+#endif

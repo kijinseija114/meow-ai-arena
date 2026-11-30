@@ -63,7 +63,7 @@ def play(case, expected, exe):
     if result.get("faults"):
         raise RuntimeError(f"{case}: controller fault {result['faults']}")
     if (header["designs"] != ships or header["spend"] != [BUDGET, BUDGET] or
-            header["capture_required"] != 400 or header["air_detection"] != 1000):
+            header["capture_required"] != 400 or header["air_detection"] != 3000):
         raise RuntimeError(f"{case}: admitted designs, budgets or rules differ from the experiment")
     if [team["points"] for team in record.teams] != result["scores"]:
         raise RuntimeError(f"{case}: recorded control points differ from the referee")

@@ -76,8 +76,8 @@ class VisibilityTests(unittest.TestCase):
 struct Intel {
     warship::Action decide(const warship::Obs& o) {
         const auto& g = warship::info();
-        if (g.ship_air_detection != 3750 || g.plane_air_detection != 2000 ||
-            g.air_detection != 1000 || g.detection[4] != 7500) std::exit(1);
+        if (g.ship_air_detection != 3750 || g.plane_air_detection != 6000 ||
+            g.air_detection != 3000 || g.detection[4] != 7500) std::exit(1);
         const auto& target = o.contacts.at(9);
         if (o.tick == 0) {
             if (target.ship.seat != -1 || o.enemy.seat != -1) std::exit(2);
@@ -98,20 +98,41 @@ WARSHIP_MAIN(Intel)
         game = FleetGame("team", ["cve", "dd", "dd", "dd", "dd"]*2, rules_version=6)
         game.islands = []
         scout, enemy = game.aviation.groups[0][0], game.aviation.groups[5][0]
-        scout.state = enemy.state = "hold"
-        scout.x, scout.y = 30000, 30000
+        enemy.state = "hold"
         target = game.ships[5]
-        for offset in (1001, 1000):
-            target.x, target.y = scout.x+offset, scout.y
-            game.update_contacts()
-            self.assertEqual(game.observe(1)["visible"][5], offset == 1000)
-        for sensor, radius in ((game.ships[0], 3750), (scout, 2000)):
+        for group in game.aviation.groups[0]:
+            with self.subTest(kind=group.kind):
+                group.state, group.x, group.y = "hold", 30000, 30000
+                for offset in (3000, 3001):
+                    target.x, target.y = group.x+offset, group.y
+                    game.update_contacts()
+                    self.assertEqual(game.observe(1)["visible"][5], offset == 3000)
+                for offset in (6000, 6001):
+                    enemy.x, enemy.y = group.x+offset, group.y
+                    self.assertEqual(any(g["owner"] == 5 for g in game.observe(1)["aircraft"]), offset == 6000)
+                group.state = "ready"
+        scout.state = "hold"
+        for sensor, radius in ((game.ships[0], 3750), (scout, 6000)):
             for offset in (radius+1, radius):
                 # No other friendly hull is closer than sensor 0 on this bearing.
                 enemy.x, enemy.y = sensor.x-offset, sensor.y
                 owners = [g["owner"] for g in game.observe(1)["aircraft"]]
                 self.assertEqual(5 in owners, offset == radius)
                 self.assertEqual(owners, [g["owner"] for g in game.frame()["plane_visibility"][1]])
+
+    def test_replay_sensor_ranges_in_both_modes_and_legacy_rules(self):
+        for mode, size in (("team", 10), ("ffa", 2)):
+            for version in (4, 5, 6):
+                with self.subTest(mode=mode, version=version):
+                    game = FleetGame(mode, ["dd"] * size, rules_version=version)
+                    meta = game.metadata()
+                    if version == 6:
+                        self.assertEqual(meta["air_detection"], 3000)
+                        self.assertEqual(meta["air_sight"], {"from_ship": 3750, "from_plane": 6000})
+                    else:
+                        self.assertEqual(meta["air_detection"], 4000)
+                        self.assertEqual((game.aviation.ship_air_range, game.aviation.plane_air_range),
+                                         (15000, 8000))
 
     def test_remote_aa_still_damages_without_revealing_an_enemy_wing(self):
         game = FleetGame("ffa", ["bb", "cve"], rules_version=6)

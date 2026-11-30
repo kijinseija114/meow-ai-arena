@@ -456,6 +456,17 @@ struct Bot {
 
     Point fighter_goal(const Obs& o, Point plane) const {
         Point fallback = o.visible ? position(o.enemy) : search_point(o);
+        if (game.rules_version >= 6 && game.mode == "team") {
+            Point escort = position(o.self);
+            double closest = length(escort-fallback);
+            for (const auto& mate : o.contacts) {
+                int seat = mate.ship.seat;
+                if (!mate.alive || !game.friendly(seat) || air_only(seat)) continue;
+                double distance = length(position(mate.ship)-fallback);
+                if (distance < closest) { closest = distance; escort = position(mate.ship); }
+            }
+            fallback = escort + unit(fallback-escort)*std::min(closest, 1200.0);
+        }
         double best = std::numeric_limits<double>::infinity();
         for (const auto& other : o.aircraft) {
             if (other.friendly) continue;
@@ -489,6 +500,10 @@ struct Bot {
         if (air.kind == "fighter") {
             goal = fighter_goal(o, plane);
         } else if (!o.visible || !air.payload) {
+            if (game.rules_version >= 6 && air.payload && air.state == "attack") {
+                action.air_order = "NONE";  // complete the last committed approach through a brief loss of contact
+                return;
+            }
             if (!air.payload) action.air_order = "RETURN";
             goal = search_point(o);
         } else {
@@ -503,7 +518,16 @@ struct Bot {
             int drop = torpedo ? int(std::clamp(1250-speed, 300.0, 1250.0))
                                : int(std::clamp(1700-speed*0.65, 900.0, 1700.0));
             double after_release = torpedo ? drop/333.0 : 1.0;
+            if (game.rules_version >= 6) {
+                if (torpedo) drop = air_torpedo_arming_distance_v6 + o.enemy.radius + 500;
+                after_release = torpedo ? drop/(1000.0/3) : 1.25;
+            }
             double lead = std::clamp((distance-drop)/4000 + after_release, 0.0, 7.0);
+            if (torpedo && game.rules_version >= 6) {
+                double locked = double(air_torpedo_dive_ticks_v6)/game.hz + after_release;
+                double approach = std::max(0.0, distance-drop-air_torpedo_approach_radius_v6);
+                lead = std::min(12.0, locked + approach/4000);
+            }
             goal = keep_in_zone(enemy + velocity(o.enemy)*lead, 0);
             // A predicted contact cannot pass through a disk; target the last
             // open-water square if its observed velocity points into an island.

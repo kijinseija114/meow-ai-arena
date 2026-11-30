@@ -4,14 +4,16 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>舰船设计 · Warship Arena</title>
   <link rel="stylesheet" href="viewer.css"><link rel="stylesheet" href="shipyard.css">
+  <link rel="stylesheet" href="arena-ui.css"><script defer src="arena-nav.js"></script>
   <script defer src="voxel-models.js"></script><script defer src="sea-scene.js"></script><script defer src="shipyard.js"></script>
 </head>
 <body><main>
-  <header><div class="brand"><span class="emblem" aria-hidden="true">≋</span> WARSHIP<span>ARENA</span></div>
-    <div class="actions"><a href="viewer.html">对战回放</a><button id="import" type="button">导入蓝图</button><button id="save" type="button" class="primary" disabled>导出蓝图</button></div>
+  <div id="arena-nav" data-page="shipyard.html"></div>
+  <div class="arena-pagehead"><div class="title-row"><h1>舰船编辑器</h1></div>
+    <div class="actions"><button id="import" type="button">导入蓝图</button><button id="save" type="button" disabled>导出 JSON</button><button id="store-design" type="button" class="primary" disabled>保存到蓝图库</button></div>
     <input id="file" type="file" accept=".json,application/json" hidden>
-  </header>
-  <div class="title-row"><h1>舰船设计</h1><p>选择底盘、配备装备，按造价组建舰队。</p></div>
+  </div>
+  <div class="library-row" id="saved-row" hidden><label>我的蓝图<select id="saved-design"></select></label><a href="battle.html" class="arena-textlink">前往编队</a></div>
   <p id="status" role="status" aria-live="polite">正在读取船厂价目表…</p>
   <div class="yard-layout">
     <form id="blueprint" novalidate>

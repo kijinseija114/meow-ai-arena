@@ -27,13 +27,19 @@ python warship/match.py ffa strong --ships cl bc --map narrows --seed 17
 
 工具会编译选手、给每舰启动一个独立实例，并打印胜者、得分、各队或各舰的实际支出与回放路径。默认回放为 `warship/replays/latest.json`，下一场完成后会覆盖。固定 `--seed` 可以重现确定性选手的炮弹散布和比赛结果。`play` 与 `ffa` 等价。
 
-### 从船厂蓝图到参赛舰队
+### 在 Web UI 编辑舰船、开战和看回放
 
-在仓库根目录运行本地船厂服务，再用浏览器打开终端打印的地址（默认 `http://127.0.0.1:8765/`）。选定预设后可增减装备，修改动力、雷达、操控、隔舱和护甲。报价同步显示武器重量占比、射速和结构耐久的奖惩。打开「武器占比怎样影响舰船？」可查整条曲线。点击「导出蓝图」可保存本舰的 JSON。
+在仓库根目录运行以下命令，打开[本地竞技场](http://127.0.0.1:8765/)。使用 `serve --port 端口号` 可以更换端口。
 
 ```sh
 python warship/shipyard.py serve
 ```
+
+1. 在「舰船编辑器」从预设或导入的 JSON 开始改装。裁判核价通过后，点「保存到蓝图库」供同一浏览器的自定义战斗选用。点「导出 JSON」可以备份或转移蓝图。
+2. 在「自定义战斗」设置海图、预算、种子和赛制，逐席选择蓝图与控制器。占点赛每队五舰，可选出生位置。死斗支持 2–16 席。自己的选手可放在 `warship/player.cpp`，或放在 `warship/players/` 后刷新页面。
+3. 点击「开始战斗」后，由本机裁判运行各席 AI。结束后点「查看本局回放」。在「查看回放」的「对战历史」可重新打开或下载已完成的对局。比赛记录保存在 `warship/replays/web/`，独立 JSON 也可以拖进查看器。
+
+第六版三种舰载机都向队友共享 **3 km 对舰视野和 6 km 对机视野**。舰艇发现敌机仍为 3.75 km。旧回放按开局记录的探测距离重现。
 
 也可以直接导出和编辑一份标准蓝图。下面三条命令分别生成 CA 蓝图、核算该舰的造价与性能，以及列出当期装备价重、预设报价和默认预算。
 
@@ -61,9 +67,9 @@ python warship/match.py team strong --vs weak --designs warship/designs/seven-pr
 python warship/match.py team weak baseline strong baseline strong --vs strong --ships-a dd dd ca bb cv --ships-b dd ca bb cve cv --deployment warship/deployment.json --seed 41
 ```
 
-查看器的「七舰实战」按钮播放第六版样例。环礁水道上，青、橙两队分别花费 28,000、28,459 金币。35 秒后已有飞机损失，65 秒附近可以同时看到受损舰船和不足六架的机群。「三点全占」按钮另有一场 40∶0 时即判胜的第五版实录。[跳到空战片段](viewer.html#tick=1302) · [三点全占终帧](viewer.html#domination&tick=717)
+查看器的「七舰实战」播放采用三倍飞机视野的新局。雪岬峡湾上，青、橙两队分别花费 27,938、27,114 金币，橙队在第 134.15 秒拿下全部三点。「三点全占」按钮另有一场 40∶0 时即判胜的第五版实录。[跳到投雷俯冲](viewer.html#tick=1102&view=-1) · [三点全占终帧](viewer.html#domination&tick=717)
 
-在查看器中点「打开回放」或把文件拖入页面。空格控制播放，左右方向键按记录帧前后跳转。镜头可跟随舰船或升空编队。现行第六版回放默认显示首席的实际视野，在「视野」中可切换到其他席位或全域观战。多人模式默认每 10 刻和每个事件刻记录一帧，`--replay-every 1` 保存每刻。浏览器也能打开历史回放。两份示例可用 `python warship/pack_examples.py warship/replays/capture-vision-v6.json warship/replays/domination-v5.json` 重新打包。
+在查看器中点「打开回放」或把文件拖入页面。「七舰实战」内置雪岬峡湾的强陪练 5v5，可直接离线播放。点「全屏海图」展开战场，Esc 退出。空格控制播放，左右方向键按记录帧前后跳转。镜头可跟随舰船或升空编队，在「视野」中可切换席位或全域观战。多人模式默认每 10 刻和每个事件刻记录一帧，`--replay-every 1` 保存每刻。历史回放仍可打开。两份示例可用 `python warship/pack_examples.py warship/replays/fjord-air-search-v6.json warship/replays/domination-v5.json` 重新打包。
 
 编译器可以放在 PATH 中，也可以用 `CXX` 指定可执行文件。Windows 支持仓库根目录的 `tools/w64devkit/bin/g++.exe`。编译结果缓存在 `warship/build/`，修改源码、SDK 或编译参数会触发重编。
 
@@ -159,6 +165,10 @@ python -m unittest discover -s warship -v
 
 浏览器查看器使用预先导出的体素网格，双击即可离线观看。七种舰型共用 Boomerang 的体素人物积木，航母另有飞行甲板舰装。舰船头上的血条显示剩余耐久，每个飞行编队上方的六格条显示仍在编队的飞机数量。返航补给只恢复弹药，损失的飞机不会再生。舰船脚底是水面锚点，画面会放大角色和弹药以便看清，命中范围由裁判的碰撞半径决定。
 
+战斗机到达航点后围绕编队坐标倾斜盘旋，转弯时侧倾。编队剩余 15 HP 或更少时，可见尾机拖出黑烟。暂停、逐帧与倒拖使用回放时间，系统开启减少动态效果时会简化盘旋和烟迹。点位、防空与侦察采用裁判记录的坐标。
+
+在峡湾示例中切到「全域观战」，从 **00:55.10** 跟随青 5 的 5 号鱼雷编队，可逐帧查看实际高度、血条和俯冲倒计时。
+
 安装 Blender 后也可以用同一组模型、Boomerang 场景材质和灯光渲染静帧。`--camera map` 显示全图，`--camera 7` 跟随 7 号席位，`--view 7` 限制在该席的团队视野。
 
 ```sh
@@ -168,6 +178,8 @@ python warship/render.py warship/replays/latest.json --tick 600 -o warship/repla
 还可用 `--camera air:0:1` 跟随 A 席 1 号编队，选择该组已升空的刻。
 
 ## 历史版本与平衡实验
+
+采用 HE 10% 保底、空投雷三秒俯冲与新图的测试见[三种机型的同预算实验](AIR-WINGS-V6.md)和[水面战术循环赛](SURFACE-ROTATION-V6.md)。雪岬峡湾与碎屿群岛使用原创对称布局，设计参考了《战争雷霆》在同图设置连片岩岬、岛间掩体和宽阔水道的做法。[北海海图介绍](https://warthunder.com/en/news/5137-development-north-sea-navy-test-schedule-en)
 
 「叠甲」在 5、6、7、8、10 甲下，对纯中炮队及重炮鱼雷队的逐档承伤、炮伤、胜率和造价结论见[装甲断点同预算实测](ARMOR-BREAKPOINTS-V6.md)。
 

@@ -14,7 +14,7 @@ from .fleet import FleetGame, HZ
 from .match import Player, resolve_player
 from .protocol import fleet_intro, fleet_observation, point_observation
 from .simulation import HULLS
-from .weapons import BOMB, HEAVY, MEDIUM, SMALL, TORPEDO, V6_GUNS, _damage
+from .weapons import V6_BOMB, HEAVY, MEDIUM, SMALL, TORPEDO, V6_GUNS, _damage
 
 
 def team_fixture(blue, *, distance=None, enemy=None):
@@ -108,7 +108,7 @@ def armor_damage(blue, distance=6000):
             "per_hit": {
                 **{w.kind: {a: _damage(V6_GUNS[w], a, distance, ship) for a in ("AP", "HE")}
                    for w in (SMALL, MEDIUM, HEAVY)},
-                "bomb": _damage(BOMB, "HE", distance, ship),
+                "bomb": _damage(V6_BOMB, "HE", distance, ship),
                 "torpedo": _damage(TORPEDO, "TORP", distance, ship)}}
 
 
@@ -133,10 +133,9 @@ def partial_air_group(blue, enemy, count):
     group.hp, group.payload = count*5, 1
     group.x, group.y = target.x-1200, target.y
     group.aim, group.goal, group.drop_heading = (target.x, target.y), (group.x, group.y), 0
+    group.state, group.dive_elapsed = "dive", group.dive_ticks
     if group.kind == "bomber":
-        group.state, group.dive_elapsed = "dive", HZ
-    else:
-        group.state = "attack"
+        group.x, group.y = group.aim
     fires, hits = [], []
     for _ in range(5*HZ):
         game.step([{} for _ in range(10)])

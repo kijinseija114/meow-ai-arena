@@ -29,6 +29,22 @@ def advance(game):
 
 
 class CollisionDamageTests(unittest.TestCase):
+    def test_touch_each_chart_edge_lights_only_the_contact_and_preserves_hp(self):
+        for mode in ("team","ffa"):
+            for side, dx, dy in (("west",-1,0),("east",1,0),("south",0,-1),("north",0,1)):
+                with self.subTest(mode=mode,side=side):
+                    game=FleetGame(mode,["dd"]*(10 if mode=="team" else 2),rules_version=6)
+                    ship=game.ships[0]
+                    def coordinate(d):
+                        return game.size//2 if d==0 else ship.radius+1 if d<0 else game.size-ship.radius-1
+                    ship.x,ship.y=coordinate(dx),coordinate(dy)
+                    ship.vx,ship.vy=dx*300,dy*300
+                    game.step([{} for _ in game.ships])
+                    event,=[e for e in game.frame()["events"] if e["type"]=="boundary"]
+                    self.assertEqual(event,dict(type="boundary",owner=0,side=side,
+                                                x=(dx+1)*game.size//2,y=(dy+1)*game.size//2))
+                    self.assertEqual((ship.vx,ship.vy,ship.hp),(0,0,ship.max_hp))
+
     def test_closing_speed_sets_each_hulls_percentage_and_caps_at_twenty_percent(self):
         fractions = {}
         for name, speeds, lateral in (

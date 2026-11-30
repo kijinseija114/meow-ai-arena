@@ -15,12 +15,15 @@ AA_BASE = 5
 AIR_DETECTION = 8_000
 FLEET_SHIP_SPOTTING = 4_000
 V6_VISION_DIVISOR = 4
+V6_AIRCRAFT_SIGHT_MULTIPLIER = 3
 FIGHTER_AMMO = 30
 SHIP_AA = {"dd": 0.1, "ca": 0.3, "bb": 0.4, "cve": 0.05, "cv": 0.1, "cl": 0.20, "bc": 0.35}
 AIR_SPEED = {"fighter": 5_000, "bomber": 4_000, "torpedo": 4_000}
 AIR_KINDS = ("fighter", "bomber", "torpedo")
 FLIGHT_HEIGHT = 800
 DIVE_TICKS = HZ
+TORPEDO_DIVE_TICKS = 3 * HZ
+TORPEDO_APPROACH_RADIUS = 3_000
 GATE_RADIUS = 200
 PILOT_TURN_RATE = 120  # degrees/second at full rudder
 
@@ -59,6 +62,14 @@ class Group:
     def count(self):
         return math.ceil(self.hp / 5)
 
+    @property
+    def dive_ticks(self):
+        return TORPEDO_DIVE_TICKS if self.kind == "torpedo" else DIVE_TICKS
+
+    @property
+    def dive_aa_multiplier(self):
+        return 2.0 if self.kind == "torpedo" else 1.5
+
     def event(self, event_type, **fields):
         return dict(type=event_type, owner=self.owner, id=self.id, kind=self.kind,
                     x=self.x, y=self.y, z=self.z, **fields)
@@ -71,6 +82,8 @@ class Group:
                      rudder=self.rudder if self.state == "pilot" else 0)
         if self.fleet:
             state["ammo"] = self.ammo
+        if self.state == "dive":
+            state["dive_remaining"] = self.dive_ticks - self.dive_elapsed
         return state
 
     def command(self, order):
@@ -114,11 +127,14 @@ class Group:
             self.vx = self.vy = 0.0
             return
         if self.state == "dive":
-            self.dive_elapsed = min(DIVE_TICKS, self.dive_elapsed + 1)
-            progress = self.dive_elapsed / DIVE_TICKS
+            self.dive_elapsed = min(self.dive_ticks, self.dive_elapsed + 1)
+            progress = self.dive_elapsed / self.dive_ticks
             sx, sy = self.dive_start
-            x = round(sx + (self.aim[0]-sx) * progress)
-            y = round(sy + (self.aim[1]-sy) * progress)
+            # A bomber dives onto its aim tile. A torpedo plane descends to
+            # the chosen release point and leaves the water leg to the payload.
+            tx, ty = self.goal if self.kind == "torpedo" else self.aim
+            x = round(sx + (tx-sx) * progress)
+            y = round(sy + (ty-sy) * progress)
             self.z = round(FLIGHT_HEIGHT + (BOMB_RELEASE_HEIGHT - FLIGHT_HEIGHT) * progress)
             self.vx, self.vy = (x-self.x)*HZ, (y-self.y)*HZ
             self.x, self.y = x, y
@@ -171,15 +187,18 @@ def aa_damage(x, y, target, radius, coefficient):
 
 
 class Aviation:
-    def __init__(self, kinds, teams=None, map_size=MAP_SIZE, hangars=None, vision_divisor=1):
+    def __init__(self, kinds, teams=None, map_size=MAP_SIZE, hangars=None, vision_divisor=1,
+                 torpedo_approach=False, aircraft_sight_multiplier=1):
         self.groups = []
         self.fleet = teams is not None
+        self.torpedo_approach = torpedo_approach
         self.teams = tuple(range(len(kinds))) if teams is None else tuple(teams)
         if len(self.teams) != len(kinds) or map_size <= 0:
             raise ValueError("Expected one team per seat and a positive map size")
-        self.ship_spotting = (FLEET_SHIP_SPOTTING if self.fleet else AIR_DETECTION) // vision_divisor
+        aircraft_search = FLEET_SHIP_SPOTTING if self.fleet else AIR_DETECTION
+        self.ship_spotting = aircraft_search * aircraft_sight_multiplier // vision_divisor
         self.ship_air_range = 15_000 // vision_divisor
-        self.plane_air_range = 8_000 // vision_divisor
+        self.plane_air_range = 8_000 * aircraft_sight_multiplier // vision_divisor
         self.deck_cooldowns = [CV_LAUNCH_CD if kind == "cv" else LAUNCH_CD for kind in kinds]
         if hangars is None:
             hangars = [AIR_KINDS * {"cve": 1, "cv": 2}.get(hull, 0) for hull in kinds]
@@ -295,14 +314,18 @@ class Aviation:
             if 0 <= group < len(deck):
                 deck[group].command(order)
             for g in deck:
-                if g.state == "attack" and math.hypot(g.x-g.goal[0], g.y-g.goal[1]) <= GATE_RADIUS:
-                    if g.kind == "bomber":
+                if g.state == "attack":
+                    torpedo_run = self.torpedo_approach and g.kind == "torpedo"
+                    gate = TORPEDO_APPROACH_RADIUS if torpedo_run else GATE_RADIUS
+                    if math.hypot(g.x-g.goal[0], g.y-g.goal[1]) > gate:
+                        continue
+                    if g.kind == "bomber" or torpedo_run:
                         g.state, g.dive_elapsed = "dive", 0
                         g.dive_start, g.heading = (g.x, g.y), g.drop_heading
-                        events.append(g.event("dive"))
+                        events.append(g.event("dive", duration=g.dive_ticks, aa_multiplier=g.dive_aa_multiplier))
                     else:
                         self.drop(g, tick, arsenal)
-                elif g.state == "dive" and g.dive_elapsed >= DIVE_TICKS:
+                elif g.state == "dive" and g.dive_elapsed >= g.dive_ticks:
                     self.drop(g, tick, arsenal)
         return events
 
@@ -319,7 +342,7 @@ class Aviation:
         for g in flying:
             team = self.teams[g.owner]
             amount = 0.0
-            multiplier = 1.5 if g.state == "dive" else 1.0
+            multiplier = g.dive_aa_multiplier if g.state == "dive" else 1.0
             for ship in ships:
                 if ship.hp <= 0 or self.teams[ship.seat] == team:
                     continue

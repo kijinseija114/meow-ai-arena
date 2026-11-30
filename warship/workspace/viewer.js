@@ -4,6 +4,15 @@
   const kindName = {dd:"驱逐舰",cl:"轻巡洋舰",ca:"巡洋舰",bc:"战列巡洋舰",bb:"战列舰",cve:"护航航母",cv:"航空母舰"};
   const airName = {fighter:"战斗机",bomber:"轰炸机",torpedo:"鱼雷机"};
   const airState = {move:"巡航",attack:"进场",dive:"俯冲",return:"返航",hold:"待命",pilot:"手动驾驶"};
+  function wingStateLabel(g) {
+    if (g.state==="dive") {
+      const name=g.kind==="torpedo"?"投雷俯冲 · 防空伤害 ×2":"俯冲轰炸";
+      if (!Number.isFinite(g.dive_remaining)) return name;
+      const seconds=Math.ceil(10*g.dive_remaining/replay.hz)/10;
+      return name+" · 余 "+seconds.toFixed(1)+" 秒";
+    }
+    return airState[g.state] || g.state;
+  }
   const airKey = g => "air-"+g.owner+"-"+g.id;
   const ammoName = {HE:"高爆弹",AP:"穿甲弹",TORP:"鱼雷"};
   const reasons = {
@@ -46,7 +55,8 @@
       [s.vx,s.vy,s.heading,s.hp,s.max_hp].every(finite) && s.max_hp>0;
     const group=g=>xy(g) && seat(g.owner) && Number.isInteger(g.id) && Object.hasOwn(airName,g.kind) &&
       [g.z,g.vx,g.vy,g.heading,g.hp].every(finite) && Number.isInteger(g.count) && g.count>=0 && g.count<=6;
-    const validEvent=e=>e && typeof e.type==="string" && (e.type!=="collision" ||
+    const validEvent=e=>e && typeof e.type==="string" && (e.type!=="boundary" ||
+      xy(e) && seat(e.owner) && ["west","east","south","north"].includes(e.side)) && (e.type!=="collision" ||
       xy(e) && seat(e.owner) && seat(e.target) && e.owner!==e.target &&
       finite(e.closing_speed) && e.closing_speed>=0 && finite(e.damage) && e.damage>=0) && (e.type!=="plane_down" ||
       xy(e) && finite(e.z) && seat(e.owner) && Number.isInteger(e.id) && Object.hasOwn(airName,e.kind) &&
@@ -56,6 +66,8 @@
       Number.isInteger(r.budget) && Array.isArray(r.spend) && r.spend.every(Number.isInteger));
     return designsOK && r.version===1 && finite(r.hz) && r.hz>0 && r.map && finite(r.map.size) && r.map.size>0 &&
       Array.isArray(r.map.islands) && r.map.islands.every(i=>xy(i) && finite(i.radius) && i.radius>0) &&
+      (r.map.scenery===undefined || Array.isArray(r.map.scenery) && r.map.scenery.every(i=>xy(i) &&
+        finite(i.radius) && i.radius>0 && ["coast","harbor","island"].includes(i.kind))) &&
       Array.isArray(r.players) && (r.players.length===n || r.mode==="team" && r.players.length===2) &&
       r.players.every(name=>typeof name==="string") &&
       (v4?["team","ffa"].includes(r.mode) && seats(r.teams) && r.teams.every(t=>Number.isInteger(t) && t>=0):n===2) &&
@@ -85,6 +97,7 @@
   }
   function visibleEvent(event, frame, view) {
     if (view<0) return true;
+    if (event.type==="boundary") return seen(frame,view,event.owner);
     if (replay.rules_version>=4) {
       // Destroyed groups leave the post-damage roster. Test the impact against
       // the same sensors as the referee, including on their final tick.
@@ -162,14 +175,19 @@
     const owner=seatName(e.owner),target=seatName(e.target);
     const group=owner+" 席"+(airName[e.kind] || "机组");
     switch (e.type) {
+      case "boundary": return owner+" 席触及"+({west:"西",east:"东",south:"南",north:"北"}[e.side])+"侧边界";
       case "launch": return group+"起飞";
       case "land": return group+"着舰";
-      case "dive": return group+"开始俯冲";
+      case "dive": {
+        const action=e.kind==="torpedo"?"开始投雷俯冲":"开始俯冲轰炸";
+        return group+action+(Number.isFinite(e.duration)?" · "+Number((e.duration/replay.hz).toFixed(1))+" 秒":"");
+      }
       case "aa": return group+"受防空伤害";
       case "plane_down": return group+(e.reason==="carrier_sunk"?"自爆 ":"损失 ")+e.count+" 架";
       case "fire": return e.group!==undefined?owner+" 席机组投下"+(e.ammo==="TORP"?"鱼雷":"炸弹"):
         owner+" 席发射"+(ammoName[e.ammo] || "弹药");
       case "hit": return target+" 席被"+(ammoName[e.ammo] || "弹药")+"命中 · −"+e.damage;
+      case "splash": return e.reason==="unarmed"?"空投鱼雷提前触舰 · 伤害 0":"";
       case "collision": {
         const sourceVisible=seen(frame,view,e.owner);
         const impact=sourceVisible?"与"+owner+"席相撞 · 接近速度 "+Math.round(e.closing_speed)+" m/s":"发生碰撞";
@@ -282,7 +300,7 @@
         if (queue.length) info.push("甲板队列 "+queue.map(b=>"#"+b.id+(b.deck_order==="land"?" 降落":" 起飞")).join(" → "));
       }
       for (const group of f.aircraft || []) if (group.owner===i && wingSeen(f,view,i,group.id)) {
-        info.push(airName[group.kind]+" ×"+group.count+" · "+(airState[group.state] || group.state)+" · "+Number(group.hp.toFixed(1))+" HP");
+        info.push(airName[group.kind]+" ×"+group.count+" · "+wingStateLabel(group)+" · "+Number(group.hp.toFixed(1))+" HP");
       }
       const air=card.querySelector(".air-status"); air.hidden=!info.length; air.textContent=info.join("\n");
     }
@@ -321,7 +339,14 @@
     const nextGroups=new Map((g.aircraft || []).filter(a=>wingSeen(g,view,a.owner,a.id)).map(a=>[airKey(a),a]));
     const aircraft=(f.aircraft || []).filter(a=>wingSeen(f,view,a.owner,a.id)).map(a=>{
       const next=nextGroups.get(airKey(a));
-      return next?{...tween(a,next,u,true),z:a.z+(next.z-a.z)*u}:a;
+      if (!next) return a;
+      const pose=tween(a,next,u,true);
+      if (a.state==="dive" && Number.isFinite(a.dive_remaining))
+        pose.dive_remaining=Math.max(0,a.dive_remaining-(time-f.tick));
+      if (a.state==="dive" && next.state!=="dive") pose.heading=a.heading;
+      return {...pose,z:a.z+(next.z-a.z)*u,
+        vx:a.vx+(next.vx-a.vx)*u,vy:a.vy+(next.vy-a.vy)*u,
+        turnRate:(((next.heading-a.heading+540)%360)-180)*replay.hz/(g.tick-f.tick || 1)};
     });
     const picker=$("camera");
     const selected=picker.value;
@@ -351,7 +376,8 @@
         const previous=replay.frames[i-1];
         const lastGroup=loss?(remaining || (previous && wingSeen(previous,view,event.owner,event.id)?previous.aircraft?.find(same):null)):null;
         const surviving=remaining?.count ?? Math.max(0,(lastGroup?.count || 0)-(event.count || 0));
-        effects.push({event,age,elapsed:time-at.tick,heading:lastGroup?.heading || 0,remaining:surviving});
+        effects.push({event,age,elapsed:time-at.tick,heading:lastGroup?.heading || 0,remaining:surviving,
+                      lossPose:lastGroup && {...lastGroup,seconds:at.tick/replay.hz}});
       }
     }
     const wing=wingCam?aircraft.find(a=>airKey(a)===selected):null;
@@ -370,7 +396,7 @@
       f.alive && !f.alive[camera]?seatName(camera)+" 席已出局 · 显示全图":"等待发现 "+seatName(camera)+" 席 · 显示全图";
     else if (ghost) note.textContent="镜头停在 "+seatName(camera)+" 席最后目击位置";
     else if (wreck) note.textContent=airName[focus.kind]+"编队坠海";
-    else if (wing) note.textContent=airName[wing.kind]+" ×"+wing.count+" · "+airState[wing.state]+" · "+Math.round(wing.z)+" m";
+    else if (wing) note.textContent=airName[wing.kind]+" ×"+wing.count+" · "+wingStateLabel(wing)+" · "+Math.round(wing.z)+" m";
     scene.render(replay,f,contacts,shots,view,effects,trails,time/replay.hz,focus,zoom,aircraft,
       seats.map(i=>!seen(f,view,i)),seats.map(seatName)); panel(f,view);
     $("timeline").value=Math.floor(time); $("timeline").setAttribute("aria-valuetext",stamp(time));
@@ -389,11 +415,16 @@
   function load(r, camera=-1, view=null) {
     if (!validReplay(r)) throw new Error("文件格式不匹配。请选择 match.py 生成的 Warship JSON 回放。");
     setPlay(false); replay=r; time=0; lastPanel=""; scene.key="";
-    reports=[]; const storm=replay.kinds.map(()=>-Infinity);
+    reports=[]; const storm=replay.kinds.map(()=>-Infinity), edgeTicks=new Map();
     r.frames.forEach((f,index)=>{
       const seen=new Set();
       for (const event of f.events) {
         if (!describe(event,f)) continue;
+        if (event.type==="boundary") {
+          const edge=event.owner+"/"+event.side, lastTouch=edgeTicks.get(edge);
+          edgeTicks.set(edge,f.tick);
+          if (lastTouch!==undefined && f.tick-lastTouch<r.hz*.65) continue;
+        }
         if (event.type==="storm") {
           if (f.tick-storm[event.target]<r.hz*3) continue;
           storm[event.target]=f.tick;
@@ -426,7 +457,7 @@
     const request=++loadId;
     try {
       const data=JSON.parse(await file.text());
-      if (request===loadId) load(data);
+      if (request===loadId) { load(data); selectHistory(""); }
     } catch (err) {
       if (request===loadId) message(err instanceof SyntaxError?"无法解析 JSON。请检查回放文件是否完整。":err.message);
     }
@@ -460,8 +491,69 @@
       }
     } catch (e) { if (request===loadId) message(e.message); }
   }
-  $("demo").onclick=()=>example(); $("domination-demo").onclick=()=>example("domination");
+  function selectHistory(id) {
+    $("history").value=id;
+    const download=$("download-battle");
+    download.hidden=!id;
+    if (id) {
+      download.href="/api/battles/"+encodeURIComponent(id)+"/replay";
+      download.download="warship-"+id+".json";
+    }
+    if (location.protocol!=="file:") {
+      const url=new URL(location.href);
+      if (id) { url.searchParams.set("match",id); url.hash=""; }
+      else url.searchParams.delete("match");
+      history.replaceState(null,"",url);
+    }
+  }
+  async function openBattle(id) {
+    const request=++loadId;
+    setPlay(false); message("正在载入对局回放…");
+    try {
+      const response=await fetch("/api/battles/"+encodeURIComponent(id)+"/replay");
+      if (!response.ok) throw new Error("回放尚未生成，或已不在本机。");
+      const data=await response.json();
+      if (request===loadId) { load(data); selectHistory(id); }
+    } catch(err) { if (request===loadId) message(err.message); }
+  }
+  async function listHistory() {
+    if (location.protocol==="file:") return;
+    try {
+      const response=await fetch("/api/battles");
+      if (!response.ok) return;
+      const {battles}=await response.json();
+      const select=$("history"), maps={strait:"双礁海峡",atoll:"环礁水道",narrows:"斜门群岛",fjord:"雪岬峡湾",skerries:"碎屿群岛",coral:"珊瑚浅滩",sound:"巨门海峡"};
+      for (const b of battles.filter(b=>b.status==="complete" && b.replay_url)) {
+        const date=new Date(b.created_at);
+        const stamp=isNaN(date)?"":date.toLocaleString("zh-CN",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+" · ";
+        select.add(new Option(stamp+(maps[b.map] || b.map)+" · "+(b.mode==="team"?"5v5 占点":"死斗")+" · "+b.seed,b.id));
+      }
+      $("history-row").hidden=select.options.length<=1;
+      select.value=new URLSearchParams(location.search).get("match") || "";
+    } catch { /* Static and offline viewers still support imported replays and examples. */ }
+  }
+  $("history").onchange=()=>{ if ($("history").value) openBattle($("history").value); };
+  $("demo").onclick=()=>{ selectHistory(""); example(); };
+  $("domination-demo").onclick=()=>{ selectHistory(""); example("domination"); };
   $("open").onclick=()=>$("file").click();
+  const theater=document.querySelector(".theater"), expand=$("expand");
+  function showExpanded(expanded) {
+    theater.classList.toggle("expanded",expanded);
+    document.body.classList.toggle("map-expanded",expanded);
+    expand.textContent=expanded?"退出全屏":"全屏海图";
+    expand.setAttribute("aria-pressed",String(expanded));
+  }
+  expand.onclick=async()=>{
+    if (document.fullscreenElement===theater) { await document.exitFullscreen(); return; }
+    if (theater.classList.contains("expanded")) { showExpanded(false); return; }
+    // A local replay may run in a frame or browser without native fullscreen.
+    try { await theater.requestFullscreen(); }
+    catch { showExpanded(true); }
+  };
+  document.addEventListener("fullscreenchange",()=>showExpanded(document.fullscreenElement===theater));
+  document.addEventListener("keydown",e=>{
+    if (e.key==="Escape" && !document.fullscreenElement && theater.classList.contains("expanded")) showExpanded(false);
+  });
   $("file").onchange=e=>{ openFile(e.target.files[0]); e.target.value=""; };
   $("timeline").oninput=e=>{ time=Number(e.target.value); setPlay(false); render(); };
   for (const id of ["perspective","camera","zoom"]) $(id).onchange=render;
@@ -476,11 +568,16 @@
       e.preventDefault(); if (e.code==="Space") play(); else step(e.code==="ArrowLeft"?-1:1);
     }
   });
-  new ResizeObserver(()=>{
+  const resize=new ResizeObserver(()=>{
     if (!replay) return;
+    const inset=theater.classList.contains("expanded")?theater.querySelector(".transport").offsetHeight+10:0;
+    scene.controlsInset=inset;
+    theater.style.setProperty("--transport-inset",inset+"px");
     for (const s of replay.frames[0].ships) WarshipScene.portrait($("fleet").children[s.seat].querySelector("canvas"),s.kind,teamOf(s.seat));
     render();
-  }).observe($("sea"));
+  });
+  resize.observe($("sea"));
+  resize.observe(theater.querySelector(".transport"));
   document.addEventListener("visibilitychange",()=>{ if (document.hidden) setPlay(false); });
   function openLinkedExample() {
     const initial=new URLSearchParams(location.hash.slice(1));
@@ -488,5 +585,7 @@
       initial.has("view")?Number(initial.get("view")):null);
   }
   window.addEventListener("hashchange",openLinkedExample);
-  controls(); openLinkedExample();
+  controls(); listHistory();
+  const linked=new URLSearchParams(location.search).get("match");
+  if (linked && location.protocol!=="file:") openBattle(linked); else openLinkedExample();
 })();

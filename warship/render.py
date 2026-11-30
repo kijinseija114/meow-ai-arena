@@ -135,6 +135,16 @@ def observed(frame, view, air_sight=None):
     return dict(frame,ships=ships,events=[e for e in frame["events"] if public(e)])
 
 
+def exterior_scenery(chart):
+    if "scenery" in chart:
+        return chart["scenery"]
+    # Older archived matches predate scenery and use the same fallback as the viewer.
+    size=chart["size"]
+    return [dict(kind=kind,x=x*size,y=y*size,radius=r*size) for kind,x,y,r in (
+        ("coast",-.15,.68,.115),("harbor",.24,1.15,.115),
+        ("island",1.15,.18,.13),("coast",.72,-.15,.11))]
+
+
 def water(chart, frame, seconds, geom, sl):
     import bpy
 
@@ -195,14 +205,57 @@ def water(chart, frame, seconds, geom, sl):
     plane.build("Sea", [mat])
 
     border = geom.MeshBuilder()
-    lo = frame["zone"]/KM
-    hi = size-lo
-    w = 0.09
-    for x0, y0, x1, y1 in ((lo-w, lo-w, hi+w, lo+w), (lo-w, hi-w, hi+w, hi+w),
-                            (lo-w, lo+w, lo+w, hi-w), (hi-w, lo+w, hi+w, hi-w)):
-        border.add([(x0,y0,0.035), (x1,y0,0.035), (x1,y1,0.035), (x0,y1,0.035)],
-                   [(0,1,2,3)], color=sl.hexc("#FFAB65"))
-    border.build("Safe water boundary", [sl.mat_vcol("Boundary", emis=0.55)])
+    lines=[(0, "#E5F6EB")]
+    if frame["zone"]>0:
+        lines.append((frame["zone"]/KM,"#FFAB65"))
+    for lo,color_hex in lines:
+        hi, w = size-lo, .09
+        for x0, y0, x1, y1 in ((lo-w, lo-w, hi+w, lo+w), (lo-w, hi-w, hi+w, hi+w),
+                                (lo-w, lo+w, lo+w, hi-w), (hi-w, lo+w, hi+w, hi-w)):
+            border.add([(x0,y0,0.035), (x1,y0,0.035), (x1,y1,0.035), (x0,y1,0.035)],
+                       [(0,1,2,3)], color=sl.hexc(color_hex))
+    border.build("Navigation and safe water boundaries", [sl.mat_vcol("Boundary", emis=0.55)])
+
+
+def boundary_lights(frame, recent, chart, hz, scale, geom, sl):
+    glow=geom.MeshBuilder()
+    edges=set()
+    size=chart["size"]/KM
+    for past in reversed(recent):
+        age=(frame["tick"]-past["tick"])/(hz*.6)
+        if age>=1:
+            break
+        for event in past["events"]:
+            if event["type"]!="boundary":
+                continue
+            key=event["owner"],event["side"]
+            if key in edges:
+                continue
+            edges.add(key)
+            along_x=event["side"] in ("north","south")
+            base_x,base_y=event["x"]/KM,event["y"]/KM
+            width=max(size*.024,scale*1.6)
+            height=max(size*.021,scale*1.55)
+            fade=min(1,(1-age)*3.3)
+            verts,colors=[],[]
+            for i in range(-8,9):
+                t=i/8
+                dx=t*width
+                x,y=base_x+(dx if along_x else 0),base_y+(0 if along_x else dx)
+                for h,alpha in ((0,fade*(1-t*t)),(height*(1-t*t),0)):
+                    verts.append((x,y,.04+h))
+                    colors.append((1,1,1,alpha))
+            glow.add(verts,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(16)],vcolors=colors)
+            # Give the curtain a narrow luminous core when a camera looks along its plane.
+            for t in (-.65,-.35,0,.35,.65):
+                x=base_x+(width*t if along_x else 0)
+                y=base_y+(0 if along_x else width*t)
+                radius=height*.055
+                verts,faces=geom.lathe([(radius,.045),(radius*.67,height*.5),(radius*.08,height*(1-t*t))],seg=8)
+                colors=[(1,1,1,fade*max(0,1-z/(height*(1-t*t)))) for _,_,z in verts]
+                glow.add(geom.transform(verts,loc=(x,y,0)),faces,vcolors=colors)
+    if glow.n:
+        glow.build("White boundary contact", [sl.mat_emit_alpha("Boundary light",strength=2)])
 
 
 def terrain(chart, geom, sl):
@@ -210,8 +263,9 @@ def terrain(chart, geom, sl):
 
     land, greenery, wood = geom.MeshBuilder(), geom.MeshBuilder(), geom.MeshBuilder()
     rng = np.random.default_rng(19)
-    for island in chart["islands"]:
+    for island in [*chart["islands"],*exterior_scenery(chart)]:
         x, y, r = island["x"]/KM, island["y"]/KM, island["radius"]/KM
+        kind=island.get("kind")
         # Nearshore water sits just above the ocean plane. The sandy shore
         # meets the collision disk; cliff terraces step inward to a grassy top.
         layers = [
@@ -221,14 +275,37 @@ def terrain(chart, geom, sl):
             ([(0.90*r, r*0.085), (0.82*r, r*0.18), (0.78*r, r*0.21)], "#BFA684"),
             ([(0.81*r, r*0.17), (0.75*r, r*0.23)], "#93B974"),
         ]
+        if kind in ("cliff","coast"):
+            layers=[([(r,.02),(.92*r,.22*r),(.83*r,.28*r)],"#98A79E"),
+                    ([(.84*r,.26*r),(.70*r,.43*r)],"#82968D"),
+                    ([(.70*r,.43*r),(.63*r,.46*r)],"#91A88B")]
+        elif kind=="coral":
+            layers=[([(1.4*r,.012),(r,.025)],"#91DCC9"),
+                    ([(r,.026),(.82*r,.05*r)],"#E1C9AC"),
+                    ([(.76*r,.05*r),(.59*r,.075*r)],"#C69387")]
         for profile, color in layers:
             verts, faces = geom.lathe(profile, seg=20)
             land.add(geom.transform(verts, loc=(x,y,0)), faces, color=sl.hexc(color), smooth=False)
+        if kind=="harbor":
+            corners=[(a,b,c) for a in (0,1) for b in (0,1) for c in (0,1)]
+            faces=[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]
+            def dock(dx,dy,z,w,d,h,color_hex):
+                vertices=geom.transform(corners,scale=(r*w,r*d,r*h),loc=(x+dx*r,y+dy*r,z*r))
+                land.add(vertices,faces,color=sl.hexc(color_hex),smooth=False)
+            dock(-.62,-.66,.08,1.16,.27,.12,"#AC9D83")
+            for dx in (-.42,.03,.41):
+                dock(dx,-.91,.07,.075,.30,.05,"#947E66")
+            for dx in (-.47,-.12,.24):
+                dock(dx,-.32,.23,.26,.23,.13,"#DECAAA")
+                dock(dx-.02,-.34,.36,.3,.27,.04,"#A96D56")
+        if kind in ("harbor","coral"):
+            continue
+        tree_z=r*(.46 if kind in ("cliff","coast") else .23)
         for _ in range(max(3, round(r*1.8))):
             theta = rng.uniform(0, math.tau)
             radius = r*0.65*math.sqrt(rng.random())
             sl.make_pine(x + radius*math.cos(theta), y + radius*math.sin(theta),
-                         r*0.23, rng.uniform(0.6, 1.3), rng, wood, greenery)
+                         tree_z, rng.uniform(0.6, 1.3), rng, wood, greenery)
     land.build("Island terraces", [sl.mat_vcol("Coast", rough=0.92)])
     wood.build("Trunks", [sl.mat_vcol("Bark")])
     greenery.build("Pines", [sl.mat_vcol("Needles")])
@@ -345,6 +422,19 @@ def plane_location(formation, slot, x, y, z, heading, unit):
             y/KM+spacing*(forward*math.sin(angle)+side*math.cos(angle)), z*2/KM)
 
 
+def wing_pose(wing, seconds, turn_rate=0):
+    """Display a fighter formation banking around its reported patrol centre."""
+    if wing["kind"] != "fighter":
+        return wing
+    patrol = max(0, 1-math.hypot(wing["vx"],wing["vy"])/1600)
+    phase = seconds*.90 + wing["owner"]*1.7 + wing["id"]
+    heading = math.radians(wing["heading"])
+    yaw = math.atan2((1-patrol)*math.sin(heading)+patrol*math.cos(phase),
+                     (1-patrol)*math.cos(heading)-patrol*math.sin(phase))
+    return dict(wing, x=wing["x"]+520*patrol*math.cos(phase), y=wing["y"]+520*patrol*math.sin(phase),
+                heading=math.degrees(yaw), bank=patrol*.48+(1-patrol)*max(-.48,min(.48,turn_rate*.008)))
+
+
 def air_wings(frame, recent, scale, hz, bpy, vox, models, geom, sl, teams):
     from mathutils import Euler
     coll=bpy.context.scene.collection
@@ -352,6 +442,7 @@ def air_wings(frame, recent, scale, hz, bpy, vox, models, geom, sl, teams):
     templates={}
     foam=geom.MeshBuilder()
     flashes=geom.MeshBuilder()
+    smoke=geom.MeshBuilder()
     def location(slot, x, y, z, heading):
         return plane_location(models.AIR_FORMATION,slot,x,y,z,heading,unit)
 
@@ -371,10 +462,20 @@ def air_wings(frame, recent, scale, hz, bpy, vox, models, geom, sl, teams):
         ob.rotation_euler=Euler((tilt,bank,angle+math.pi/2),"YXZ")
 
     for wing in frame.get("aircraft", []):
+        tilt=(.24 if wing["kind"]=="torpedo" else .63) if wing["state"]=="dive" else 0
         for slot in range(wing["count"]):
             pos=location(slot,wing["x"],wing["y"],wing["z"],wing["heading"])
-            place(wing["kind"],wing["owner"],pos,wing["heading"],
-                  .63 if wing["state"]=="dive" else 0)
+            place(wing["kind"],wing["owner"],pos,wing["heading"],tilt,wing.get("bank",0))
+            if wing["hp"]<=15 and slot==wing["count"]-1:
+                verts, faces = geom.icosphere(0)
+                angle = math.radians(wing["heading"])
+                for i in range(5):
+                    a = (i+(frame["tick"]/hz*2.8)%1)/5
+                    back = unit*.07*(4+18*a)
+                    center = (pos[0]-back*math.cos(angle),pos[1]-back*math.sin(angle),pos[2]+unit*.07*(1+5*a*a))
+                    radius = unit*.07*(1.15+2.8*a)
+                    smoke.add(geom.transform(verts,scale=(radius,)*3,loc=center),faces,
+                              color=sl.hexc("#31393B" if i<3 else "#546063"))
     for index,old in enumerate(recent):
         elapsed=(frame["tick"]-old["tick"])/hz
         if elapsed>=1.4:
@@ -386,12 +487,15 @@ def air_wings(frame, recent, scale, hz, bpy, vox, models, geom, sl, teams):
                 return next((g for g in f.get("aircraft",[]) if (g["owner"],g["id"])==(event["owner"],event["id"])), None)
             remaining=group_at(old)
             prior=remaining or (group_at(recent[index-1]) if index else None)
-            heading=prior["heading"] if prior else 0
+            origin = dict(event,heading=0)
+            if prior:
+                origin = wing_pose(dict(prior,x=event["x"],y=event["y"],z=event["z"]),old["tick"]/hz)
+            heading=origin["heading"]
             count=remaining["count"] if remaining else 0
             t=min(1,elapsed/1.1)
             for slot in range(count,min(6,count+event["count"])):
-                x=event["x"]+math.cos(math.radians(heading))*unit*600*t
-                y=event["y"]+math.sin(math.radians(heading))*unit*600*t
+                x=origin["x"]+math.cos(math.radians(heading))*unit*600*t
+                y=origin["y"]+math.sin(math.radians(heading))*unit*600*t
                 pos=location(slot,x,y,event["z"]*(1-t*t),heading)
                 if event.get("reason")=="carrier_sunk" and elapsed<.38:
                     verts,faces=geom.icosphere(0)
@@ -405,6 +509,8 @@ def air_wings(frame, recent, scale, hz, bpy, vox, models, geom, sl, teams):
                     foam.add(geom.transform(vertices,loc=pos),faces,color=sl.hexc("#DBFFEE"))
     if foam.n:
         foam.build("Aircraft water impacts",[sl.mat_vcol("Crash foam",emis=.26)])
+    if smoke.n:
+        smoke.build("Damaged aircraft exhaust",[sl.mat_vcol("Dark exhaust")])
     if flashes.n:
         flashes.build("Air group self-destruct",[sl.mat_vcol("Flash",emis=1.6)])
 
@@ -609,20 +715,29 @@ def render(args):
     sl.add_sun(azimuth_deg=235, elevation_deg=55, energy=2.5, angle_deg=7)
     sl.setup_render(1280, 720, samples=16)
     water(chart, frame, frame["tick"] / replay.get("hz", 20), geom, sl)
+    boundary_lights(frame,recent,chart,hz,scale,geom,sl)
     terrain(chart, geom, sl)
     wakes(frame, recent, scale, geom, sl)
     for ship in frame["ships"]:
         if ship:
             sailor(ship, frame["tick"], scale, bpy, chars_voxel, voxel_models, sl)
     teams=replay.get("teams")
-    air_wings(frame,recent,scale,hz,bpy,chars_voxel,voxel_models,geom,sl,teams)
+    previous=recent[-2] if len(recent)>=2 else frame
+    earlier={(g["owner"],g["id"]):g for g in previous.get("aircraft",())}
+    wings=[]
+    for g in frame.get("aircraft",()):
+        last=earlier.get((g["owner"],g["id"]),g)
+        turn=((g["heading"]-last["heading"]+180)%360-180)*hz/max(1,frame["tick"]-previous["tick"])
+        wings.append(wing_pose(g,frame["tick"]/hz,turn))
+    display=dict(frame,aircraft=wings)
+    air_wings(display,recent,scale,hz,bpy,chars_voxel,voxel_models,geom,sl,teams)
     ammunition(frame,scale,geom,sl,teams,args.view)
     if teams:
         fleet_effects(frame,recent,scale,geom,sl)
     cam = sl.add_camera(target, yaw_deg=yaw, pitch_deg=pitch, dist=max(25, width*1.3))
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = width
-    health_overlays(frame,scale,cam,width,voxel_models.AIR_FORMATION,bpy,sl)
+    health_overlays(display,scale,cam,width,voxel_models.AIR_FORMATION,bpy,sl)
     if teams:
         fleet_hud(replay,frame,cam,width,bpy,sl)
         if args.camera in ("map","duel") and frame.get("points"):

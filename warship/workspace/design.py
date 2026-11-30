@@ -6,10 +6,10 @@ import math
 
 if __package__:
     from .simulation import HULLS, HULLS_V6, V6_VISION_DIVISOR, Hull
-    from .weapons import SMALL, MEDIUM, HEAVY, TORPEDO, V6_GUNS, V6_SURFACE_WEAPONS
+    from .weapons import SMALL, MEDIUM, HEAVY, TORPEDO, V6_AIR_TORPEDO, V6_GUNS, V6_SURFACE_WEAPONS
 else:
     from simulation import HULLS, HULLS_V6, V6_VISION_DIVISOR, Hull
-    from weapons import SMALL, MEDIUM, HEAVY, TORPEDO, V6_GUNS, V6_SURFACE_WEAPONS
+    from weapons import SMALL, MEDIUM, HEAVY, TORPEDO, V6_AIR_TORPEDO, V6_GUNS, V6_SURFACE_WEAPONS
 
 
 @dataclass(frozen=True)
@@ -103,8 +103,9 @@ def catalog(version=5):
     if version == 6:
         result["torpedo_speeds"] = dict(ship=V6_SURFACE_WEAPONS[TORPEDO].torpedo_speed,
                                         aircraft=TORPEDO.torpedo_speed)
+        result["air_torpedo_arming_distance"] = V6_AIR_TORPEDO.arming_distance
         result["gun_profiles"] = {
-            w.kind: dict(he=w.he, ap=w.ap, overpenetration=w.overpenetration,
+            w.kind: dict(he=w.he, he_floor=w.he_floor, ap=w.ap, overpenetration=w.overpenetration,
                          overpen_ratio=w.overpen_ratio, ap_armor_factor=w.ap_armor_factor)
             for w in V6_GUNS.values()
         }

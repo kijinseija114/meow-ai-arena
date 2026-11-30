@@ -22,9 +22,10 @@ DEFAULT_ZIP = ROOT / "dist" / "warship-workspace.zip"
 PUBLIC_FILES = (
     "prompt.md", "rules.md", "PROTOCOL.md", "warship.hpp", "template.cpp",
     "match.py", "build.py", "protocol.py", "simulation.py", "fleet.py",
-    "weapons.py", "aviation.py", "design.py", "shipyard.py",
+    "weapons.py", "aviation.py", "design.py", "shipyard.py", "web_matches.py",
     "deployment.json", "designs/example-fleet.json", "designs/seven-presets.json",
     "shipyard.html", "shipyard.css", "shipyard.js",
+    "arena-ui.css", "arena-nav.js", "battle.html", "battle.css", "battle.js",
     "viewer.html", "viewer.css", "viewer.js", "voxel-models.js", "sea-scene.js",
     "sample-replay.js",
 )

@@ -20,6 +20,42 @@ else:
 
 
 class V6DesignTests(unittest.TestCase):
+    def test_air_torpedo_arming_uses_distance_to_first_hull_contact(self):
+        self.assertEqual(catalog(6)["air_torpedo_arming_distance"], 400)
+        for version, gap, armed in ((5,0,True), (6,0,False), (6,399,False), (6,400,True), (6,401,True)):
+            with self.subTest(version=version, gap=gap):
+                game = FleetGame("ffa", ["cv","dd"], rules_version=version)
+                target = game.ships[1]
+                x = target.x - target.radius - gap
+                game.arsenal.airdrop(0,0,0,"torpedo",x,target.y,target.x,target.y,0)
+                events = [e for tick in range(1,30) for e in game.arsenal.advance(tick,game.ships,[])
+                          if e["type"] in ("splash","hit")]
+                self.assertEqual(len(events),1)
+                self.assertEqual(events[0]["type"], "hit" if armed else "splash")
+                if not armed:
+                    self.assertEqual(events[0]["reason"],"unarmed")
+                self.assertAlmostEqual(target.hp,target.max_hp*(.75 if armed else 1))
+
+    def test_he_floor_applies_to_hits_and_matches_the_catalog(self):
+        fits = [dict(hull="dd",modules=["light1","medium2","heavy2"]), dict(hull="dd",armor=10)]
+        current = FleetGame("ffa", ["dd","dd"], designs=fits, rules_version=6)
+        target = current.ships[1]
+        for gun, _ in current.arsenal.racks[0]:
+            self.assertEqual(catalog(6)["gun_profiles"][gun.kind]["he_floor"], .1)
+            for armor, expected in ((0,gun.he),(gun.he-.1,gun.he*.1),(gun.he,gun.he*.1),(10,gun.he*.1)):
+                target.armor = armor
+                self.assertAlmostEqual(_damage(gun,"HE",0,target),expected)
+        # Force an actual air release against extra plating to exercise the bomb
+        # floor, which ordinary legal hulls don't yet reach with a 12-power bomb.
+        for version, floor in ((5,0),(6,1.2)):
+            game = FleetGame("ffa", ["cv","dd"], rules_version=version)
+            target = game.ships[1]
+            target.armor = 20
+            game.arsenal.airdrop(0,0,1,"bomber",target.x,target.y,target.x,target.y,0)
+            hits = [e for e in game.arsenal.advance(5,game.ships,[]) if e["type"]=="hit"]
+            self.assertEqual([e["damage"] for e in hits], [floor])
+            self.assertAlmostEqual(target.hp,target.max_hp-floor)
+
     def test_cve_discount_only_changes_the_v6_frame_price(self):
         for version, price in ((5, 4800), (6, 4600)):
             self.assertEqual(catalog(version)["preset_prices"]["cve"], price)

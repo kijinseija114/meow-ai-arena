@@ -6,15 +6,15 @@ import math
 from random import Random
 
 if __package__:
-    from .aviation import V6_VISION_DIVISOR, Aviation
+    from .aviation import V6_AIRCRAFT_SIGHT_MULTIPLIER, V6_VISION_DIVISOR, Aviation
     from .design import default_budgets, preset_design, quote
-    from .simulation import HULLS, HULLS_V6, HZ, MAPS, Island, Ship, Spawn, segment_hits_circle
-    from .weapons import Arsenal
+    from .simulation import HULLS, HULLS_V6, HZ, MAPS, SIZE, Island, Ship, Spawn, segment_hits_circle
+    from .weapons import Arsenal, BOMB, V6_BOMB, TORPEDO, V6_AIR_TORPEDO
 else:
-    from aviation import V6_VISION_DIVISOR, Aviation
+    from aviation import V6_AIRCRAFT_SIGHT_MULTIPLIER, V6_VISION_DIVISOR, Aviation
     from design import default_budgets, preset_design, quote
-    from simulation import HULLS, HULLS_V6, HZ, MAPS, Island, Ship, Spawn, segment_hits_circle
-    from weapons import Arsenal
+    from simulation import HULLS, HULLS_V6, HZ, MAPS, SIZE, Island, Ship, Spawn, segment_hits_circle
+    from weapons import Arsenal, BOMB, V6_BOMB, TORPEDO, V6_AIR_TORPEDO
 
 
 TARGET_SCORE = 1000
@@ -202,7 +202,7 @@ class FleetGame:
                 a = math.tau*i/self.n
                 self.spawns.append(Spawn(center+round(ring*math.cos(a)), center+round(ring*math.sin(a)),
                                          round(math.degrees(a)+180) % 360))
-            self.islands = tuple(Island(2*r.x, 2*r.y, 2*r.radius) for r in self.chart.islands
+            self.islands = tuple(r.scaled(2) for r in self.chart.islands
                                  if math.hypot(2*r.x-center, 2*r.y-center)+2*r.radius+700 < ring)
             if rules_version == 6:
                 for i, (s, h) in enumerate(zip(self.spawns, hulls)):
@@ -216,9 +216,12 @@ class FleetGame:
                             raise ValueError(f"seats {j} and {i}: circular spawns overlap")
         self.ships = [Ship(i, k, self.spawns[i], hulls[i]) for i, k in enumerate(self.kinds)]
         self.arsenal = Arsenal(self.kinds, seed=seed, teams=self.teams, map_size=self.size, loadouts=loadouts,
-                               hit_scale=self.hit_scale)
+                               hit_scale=self.hit_scale, bomb=V6_BOMB if rules_version == 6 else BOMB,
+                               air_torpedo=V6_AIR_TORPEDO if rules_version == 6 else TORPEDO)
         self.aviation = Aviation(self.kinds, teams=self.teams, map_size=self.size, hangars=hangars,
-                                 vision_divisor=V6_VISION_DIVISOR if rules_version == 6 else 1)
+                                 vision_divisor=V6_VISION_DIVISOR if rules_version == 6 else 1,
+                                 torpedo_approach=rules_version == 6,
+                                 aircraft_sight_multiplier=V6_AIRCRAFT_SIGHT_MULTIPLIER if rules_version == 6 else 1)
         self.orders = [deque([{}]*s.hull.delay) for s in self.ships]
         self.helm_targets = [[0, 0] for _ in self.ships]
         self.detection = [[round(a.hull.search*b.hull.signature) for b in self.ships] for a in self.ships]
@@ -259,6 +262,7 @@ class FleetGame:
                     detection=[row.copy() for row in self.detection],
                     map=dict(name=self.chart.name, title=self.chart.title, size=self.size,
                              spawns=[asdict(s) for s in self.spawns], islands=[asdict(r) for r in self.islands],
+                             scenery=[asdict(r.scaled(self.size // SIZE)) for r in self.chart.scenery],
                              deployment=[b.copy() for b in DEPLOYMENT] if self.mode == "team" else [],
                              objectives=[p.copy() for p in OBJECTIVES] if self.mode == "team" else []))
         if self.quotes is not None:
@@ -385,7 +389,7 @@ class FleetGame:
             throttle = max(-100, min(100, cmd.get("throttle", 0)))
             rudder = max(-45, min(45, cmd.get("rudder", 0)))
             self.helm_targets[i] = [throttle, rudder]
-            self.ships[i].move(throttle, rudder, self.islands, self.size)
+            self.events.extend(self.ships[i].move(throttle, rudder, self.islands, self.size, self.tick))
         # Rolling a ship back can block a third ship. Resolve batches until all swept paths are clear.
         stopped = set()
         while True:

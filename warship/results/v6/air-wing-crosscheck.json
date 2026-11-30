@@ -1,0 +1,2317 @@
+{
+  "meta": {
+    "maps": [
+      "strait",
+      "fjord",
+      "coral"
+    ],
+    "seed": 7,
+    "rules": 6,
+    "budget": 29943,
+    "controller": "strong",
+    "executable_sha256": "122b075dcf2d3da8cc8d23538cb6c0da1f537c1f4803e202711aa9d0aff396a1",
+    "source_sha256": {
+      "team_v6_benchmark.py": "adfc32a9cab28b489fa8a1caf4173c1c83bf56ea438bfecebcf4c5038a7f2273",
+      "design_benchmark.py": "613d28c51ab87e0a318518aaa077e414096b9bab206affdae6d94a34b4e06145",
+      "design.py": "24549c30521d84105687da91cb2c556965d8c2242f3334a4304d4ca4915bec66",
+      "fleet.py": "cd1b17f4b61229ed18f66e650c1d831b4dad70072a8a5a7a5bb6b09abdc6725f",
+      "aviation.py": "1b6c355dda2b5309e32f822b1dd3cf51cb69b0e19a6876dd8a07d78bedf23800",
+      "simulation.py": "f9d047f5e0309c69a067ee5e7a7a2c26e74c9172f4683458febc6461f9f296cb",
+      "weapons.py": "02b559db3bc52b7464219601b505f4d4b7ffce8b28e9616c698896140635cf97",
+      "match.py": "601cd86c221fc06dd661214579fcf9d1d81532fb1d184ce9df34ec26fe3de581",
+      "protocol.py": "f31ed6cc07a055ad7926828453158516699514d73c332d0fc4069befb294cae4",
+      "build.py": "f38aeace926cd41ebca6ef3d84f7a7c4a7e837639acb9b4d76412f6bd119b37c",
+      "warship.hpp": "78a256efffae8f17a92c9f7a28acbdacffd202343332fdfed764bceaa8e6a484",
+      "baseline.cpp": "c9e027adc2558c4ba1dae10e4f679ebcdd946ce98e902aef56e6761d9d7d089e",
+      "strong.cpp": "91fef832bb7414efcc8fb5a223827e6cc1973030e4b5a01c5d67d1a287308643",
+      "air_wing_league.py": "8bdb67fd6870151433d35648ac44ca812be6b3e594f47c21ae6af85101b726a6",
+      "air_wing_crosscheck.py": "6927db10b2345d1188b3978ec125ff93f2db62209291a7fc9fc8936f11bd4bf8",
+      "gun_team_fixtures.py": "8cfbd7d8e06a45c97d7a05b438a08400d3fcb0c209fecc2cd3e13d1197bb4e04",
+      "gun_team_metrics.py": "14377b89c373c565e0fb90ebc278301d8dd825ed54f52f2935fb080b464821f5",
+      "team_v6_air.py": "079cb99ad35adac0152e43886b70e418aeae697f2ec0c1e69a7eaa1842802adf",
+      "team_v6_solo.py": "e2e14114d159114bfd272c79f533faa21b2868ce3c3d4e68ee854cd043d3d7d7"
+    }
+  },
+  "rosters": {
+    "single_cv": [
+      {
+        "name": "CV",
+        "hull": "cv",
+        "price": 9573,
+        "mass": 396.930035,
+        "weapon_mass": 128,
+        "weapon_share": 0.32247496704657863,
+        "design": {
+          "name": "CV",
+          "hull": "cv",
+          "modules": [
+            "hangar_fighter",
+            "hangar_bomber",
+            "hangar_torpedo",
+            "hangar_fighter",
+            "hangar_bomber",
+            "hangar_torpedo"
+          ],
+          "power": 11,
+          "integration": 3,
+          "radar": 5,
+          "control": 3,
+          "compartments": 24.0,
+          "armor": 2.0
+        },
+        "weights": {
+          "frame": 136.0,
+          "weapons": 128.0,
+          "power": 66.52027,
+          "radar": 7.5,
+          "control": 2.4,
+          "compartments": 20.425216,
+          "armor": 36.084549
+        },
+        "prices": {
+          "frame": 950,
+          "weapons": 3680,
+          "power": 3775,
+          "radar": 500,
+          "control": 167,
+          "compartments": 244,
+          "armor": 257
+        },
+        "stats": {
+          "hp": 120.0,
+          "armor": 2.0,
+          "radius": 700,
+          "delay": 40,
+          "throttle_rate": 15.0,
+          "rudder_rate": 10.0,
+          "mass": 7.0,
+          "cruise": 640,
+          "drive": 203.63636363636363,
+          "turn_rate": 11.0,
+          "search": 11250,
+          "signature": 1.0
+        },
+        "mounts": [],
+        "hangar_roles": [
+          "fighter",
+          "bomber",
+          "torpedo",
+          "fighter",
+          "bomber",
+          "torpedo"
+        ],
+        "fire_rate_factor": 1.0,
+        "structure_factor": 1.0
+      },
+      {
+        "name": "DD",
+        "hull": "dd",
+        "price": 2543,
+        "mass": 154.554424,
+        "weapon_mass": 57,
+        "weapon_share": 0.36880212467506424,
+        "design": {
+          "name": "DD",
+          "hull": "dd",
+          "modules": [
+            "torpedo5",
+            "torpedo5",
+            "torpedo5",
+            "light1",
+            "light1",
+            "torpedo3"
+          ],
+          "power": 6,
+          "integration": 1,
+          "radar": 2,
+          "control": 2,
+          "compartments": 11.0,
+          "armor": 1.0
+        },
+        "weights": {
+          "frame": 47.0,
+          "weapons": 57.0,
+          "power": 34.655172,
+          "radar": 3.0,
+          "control": 1.6,
+          "compartments": 3.939517,
+          "armor": 7.359734
+        },
+        "prices": {
+          "frame": 300,
+          "weapons": 1110,
+          "power": 796,
+          "radar": 146,
+          "control": 38,
+          "compartments": 98,
+          "armor": 55
+        },
+        "stats": {
+          "hp": 41.9,
+          "armor": 1.0,
+          "radius": 409,
+          "delay": 10,
+          "throttle_rate": 47.859,
+          "rudder_rate": 43.073,
+          "mass": 1.069639051452928,
+          "cruise": 979,
+          "drive": 125.0,
+          "turn_rate": 25.275,
+          "search": 7500,
+          "signature": 0.714281
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 1,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 2,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 80
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 80
+          },
+          {
+            "id": 5,
+            "kind": "torpedo",
+            "barrels": 3,
+            "range": 40000,
+            "reload": 1000
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0,
+        "structure_factor": 1.0
+      },
+      {
+        "name": "CL",
+        "hull": "cl",
+        "price": 3734,
+        "mass": 231.213289,
+        "weapon_mass": 71,
+        "weapon_share": 0.30707577537791436,
+        "design": {
+          "name": "CL",
+          "hull": "cl",
+          "modules": [
+            "medium2",
+            "medium2",
+            "medium2",
+            "light2",
+            "light2",
+            "torpedo3",
+            "medium2"
+          ],
+          "power": 8,
+          "integration": 1,
+          "radar": 3,
+          "control": 3,
+          "compartments": 17.0,
+          "armor": 1.5
+        },
+        "weights": {
+          "frame": 76.0,
+          "weapons": 71.0,
+          "power": 52.413793,
+          "radar": 4.5,
+          "control": 2.4,
+          "compartments": 8.768336,
+          "armor": 16.13116
+        },
+        "prices": {
+          "frame": 475,
+          "weapons": 1486,
+          "power": 1151,
+          "radar": 246,
+          "control": 98,
+          "compartments": 158,
+          "armor": 120
+        },
+        "stats": {
+          "hp": 72.6,
+          "armor": 1.5,
+          "radius": 511,
+          "delay": 16,
+          "throttle_rate": 34.455,
+          "rudder_rate": 30.627,
+          "mass": 2.1396273530344008,
+          "cruise": 881,
+          "drive": 150.0,
+          "turn_rate": 20.413,
+          "search": 8500,
+          "signature": 0.795952
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 300
+          },
+          {
+            "id": 1,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 300
+          },
+          {
+            "id": 2,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 300
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 2,
+            "range": 15000,
+            "reload": 80
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 2,
+            "range": 15000,
+            "reload": 80
+          },
+          {
+            "id": 5,
+            "kind": "torpedo",
+            "barrels": 3,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 6,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 300
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0,
+        "structure_factor": 1.0
+      },
+      {
+        "name": "CA",
+        "hull": "ca",
+        "price": 5658,
+        "mass": 320.226862,
+        "weapon_mass": 104,
+        "weapon_share": 0.3247697560038393,
+        "design": {
+          "name": "CA",
+          "hull": "ca",
+          "modules": [
+            "medium3",
+            "medium3",
+            "medium3",
+            "medium3",
+            "torpedo5",
+            "medium3"
+          ],
+          "power": 9,
+          "integration": 2,
+          "radar": 4,
+          "control": 3,
+          "compartments": 23.0,
+          "armor": 2.0
+        },
+        "weights": {
+          "frame": 108.0,
+          "weapons": 104.0,
+          "power": 54.886364,
+          "radar": 6.0,
+          "control": 2.4,
+          "compartments": 15.828966,
+          "armor": 29.111533
+        },
+        "prices": {
+          "frame": 650,
+          "weapons": 2085,
+          "power": 1985,
+          "radar": 364,
+          "control": 135,
+          "compartments": 224,
+          "armor": 215
+        },
+        "stats": {
+          "hp": 103.4,
+          "armor": 2.0,
+          "radius": 563,
+          "delay": 21,
+          "throttle_rate": 23.888,
+          "rudder_rate": 19.111,
+          "mass": 3.217489225907257,
+          "cruise": 782,
+          "drive": 171.42857142857142,
+          "turn_rate": 16.508,
+          "search": 9250,
+          "signature": 0.868036
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 300
+          },
+          {
+            "id": 1,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 300
+          },
+          {
+            "id": 2,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 300
+          },
+          {
+            "id": 3,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 300
+          },
+          {
+            "id": 4,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 5,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 300
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0,
+        "structure_factor": 1.0
+      },
+      {
+        "name": "BB",
+        "hull": "bb",
+        "price": 8435,
+        "mass": 534.740277,
+        "weapon_mass": 138,
+        "weapon_share": 0.25806920829645585,
+        "design": {
+          "name": "BB",
+          "hull": "bb",
+          "modules": [
+            "heavy3",
+            "heavy3",
+            "heavy3",
+            "light2",
+            "light1",
+            "heavy2"
+          ],
+          "power": 12,
+          "integration": 2,
+          "radar": 5,
+          "control": 3,
+          "compartments": 36.5,
+          "armor": 4.0
+        },
+        "weights": {
+          "frame": 175.0,
+          "weapons": 138.0,
+          "power": 85.454545,
+          "radar": 7.5,
+          "control": 2.4,
+          "compartments": 37.262352,
+          "armor": 89.12338
+        },
+        "prices": {
+          "frame": 1200,
+          "weapons": 2483,
+          "power": 2946,
+          "radar": 500,
+          "control": 225,
+          "compartments": 386,
+          "armor": 695
+        },
+        "stats": {
+          "hp": 223.8,
+          "armor": 4.0,
+          "radius": 715,
+          "delay": 42,
+          "throttle_rate": 14.386,
+          "rudder_rate": 9.591,
+          "mass": 7.465047506527362,
+          "cruise": 627,
+          "drive": 203.63636363636363,
+          "turn_rate": 10.707,
+          "search": 11250,
+          "signature": 1.019484
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 584
+          },
+          {
+            "id": 1,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 584
+          },
+          {
+            "id": 2,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 584
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 2,
+            "range": 15000,
+            "reload": 78
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 78
+          },
+          {
+            "id": 5,
+            "kind": "heavy",
+            "barrels": 2,
+            "range": 30000,
+            "reload": 584
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0279538611356962,
+        "structure_factor": 1.013976930567848
+      }
+    ],
+    "mobile": [
+      {
+        "name": "DD",
+        "hull": "dd",
+        "price": 3944,
+        "mass": 212.755888,
+        "weapon_mass": 62,
+        "weapon_share": 0.2914137916601279,
+        "design": {
+          "name": "DD",
+          "hull": "dd",
+          "modules": [
+            "torpedo5",
+            "torpedo5",
+            "torpedo5",
+            "light1",
+            "light1",
+            "torpedo5"
+          ],
+          "power": 10,
+          "integration": 1,
+          "radar": 5,
+          "control": 4,
+          "compartments": 20.0,
+          "armor": 1.0
+        },
+        "weights": {
+          "frame": 47.0,
+          "weapons": 62.0,
+          "power": 73.275862,
+          "radar": 7.5,
+          "control": 3.2,
+          "compartments": 9.648793,
+          "armor": 10.131233
+        },
+        "prices": {
+          "frame": 300,
+          "weapons": 1200,
+          "power": 1551,
+          "radar": 500,
+          "control": 137,
+          "compartments": 185,
+          "armor": 71
+        },
+        "stats": {
+          "hp": 55.5,
+          "armor": 1.0,
+          "radius": 455,
+          "delay": 11,
+          "throttle_rate": 45.644,
+          "rudder_rate": 41.079,
+          "mass": 1.472439287499671,
+          "cruise": 1141,
+          "drive": 208.33333333333334,
+          "turn_rate": 22.1,
+          "search": 9375,
+          "signature": 0.786157
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 995
+          },
+          {
+            "id": 1,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 995
+          },
+          {
+            "id": 2,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 995
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 80
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 80
+          },
+          {
+            "id": 5,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 995
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.005724138893248,
+        "structure_factor": 1.002862069446624
+      },
+      {
+        "name": "CL",
+        "hull": "cl",
+        "price": 5420,
+        "mass": 302.523349,
+        "weapon_mass": 78,
+        "weapon_share": 0.257831338381875,
+        "design": {
+          "name": "CL",
+          "hull": "cl",
+          "modules": [
+            "medium2",
+            "medium2",
+            "medium2",
+            "light1",
+            "light1",
+            "light1",
+            "light1",
+            "torpedo3",
+            "medium3"
+          ],
+          "power": 12,
+          "integration": 1,
+          "radar": 6,
+          "control": 5,
+          "compartments": 26.0,
+          "armor": 1.5
+        },
+        "weights": {
+          "frame": 76.0,
+          "weapons": 78.0,
+          "power": 97.241379,
+          "radar": 9.0,
+          "control": 4.0,
+          "compartments": 17.17569,
+          "armor": 21.10628
+        },
+        "prices": {
+          "frame": 475,
+          "weapons": 1620,
+          "power": 1997,
+          "radar": 654,
+          "control": 273,
+          "compartments": 251,
+          "armor": 150
+        },
+        "stats": {
+          "hp": 89.4,
+          "armor": 1.5,
+          "radius": 559,
+          "delay": 17,
+          "throttle_rate": 32.418,
+          "rudder_rate": 28.816,
+          "mass": 2.7995243505357488,
+          "cruise": 990,
+          "drive": 225.0,
+          "turn_rate": 18.234,
+          "search": 10375,
+          "signature": 0.862801
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 292
+          },
+          {
+            "id": 1,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 292
+          },
+          {
+            "id": 2,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 292
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 78
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 78
+          },
+          {
+            "id": 5,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 78
+          },
+          {
+            "id": 6,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 78
+          },
+          {
+            "id": 7,
+            "kind": "torpedo",
+            "barrels": 3,
+            "range": 40000,
+            "reload": 973
+          },
+          {
+            "id": 8,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 292
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.02811244107875,
+        "structure_factor": 1.014056220539375
+      },
+      {
+        "name": "CL",
+        "hull": "cl",
+        "price": 5209,
+        "mass": 292.219474,
+        "weapon_mass": 69,
+        "weapon_share": 0.23612389353432067,
+        "design": {
+          "name": "CL",
+          "hull": "cl",
+          "modules": [
+            "medium2",
+            "medium2",
+            "medium2",
+            "light1",
+            "light1",
+            "light1",
+            "light1",
+            "torpedo3",
+            "torpedo3"
+          ],
+          "power": 12,
+          "integration": 1,
+          "radar": 6,
+          "control": 5,
+          "compartments": 26.0,
+          "armor": 1.5
+        },
+        "weights": {
+          "frame": 76.0,
+          "weapons": 69.0,
+          "power": 97.241379,
+          "radar": 9.0,
+          "control": 4.0,
+          "compartments": 16.59069,
+          "armor": 20.387405
+        },
+        "prices": {
+          "frame": 475,
+          "weapons": 1425,
+          "power": 1997,
+          "radar": 654,
+          "control": 263,
+          "compartments": 250,
+          "armor": 145
+        },
+        "stats": {
+          "hp": 89.1,
+          "armor": 1.5,
+          "radius": 553,
+          "delay": 16,
+          "throttle_rate": 33.157,
+          "rudder_rate": 29.473,
+          "mass": 2.7041732014440316,
+          "cruise": 1001,
+          "drive": 225.0,
+          "turn_rate": 18.501,
+          "search": 10375,
+          "signature": 0.853878
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 288
+          },
+          {
+            "id": 1,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 288
+          },
+          {
+            "id": 2,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 288
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          },
+          {
+            "id": 5,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          },
+          {
+            "id": 6,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          },
+          {
+            "id": 7,
+            "kind": "torpedo",
+            "barrels": 3,
+            "range": 40000,
+            "reload": 960
+          },
+          {
+            "id": 8,
+            "kind": "torpedo",
+            "barrels": 3,
+            "range": 40000,
+            "reload": 960
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0425840709771195,
+        "structure_factor": 1.0212920354885597
+      },
+      {
+        "name": "CA",
+        "hull": "ca",
+        "price": 7733,
+        "mass": 380.857381,
+        "weapon_mass": 104,
+        "weapon_share": 0.27306809614314126,
+        "design": {
+          "name": "CA",
+          "hull": "ca",
+          "modules": [
+            "medium3",
+            "medium3",
+            "medium3",
+            "medium3",
+            "torpedo5",
+            "medium3"
+          ],
+          "power": 13,
+          "integration": 2,
+          "radar": 7,
+          "control": 5,
+          "compartments": 28.1,
+          "armor": 2.0
+        },
+        "weights": {
+          "frame": 108.0,
+          "weapons": 104.0,
+          "power": 97.007576,
+          "radar": 10.5,
+          "control": 4.0,
+          "compartments": 22.726407,
+          "armor": 34.623398
+        },
+        "prices": {
+          "frame": 650,
+          "weapons": 2085,
+          "power": 3299,
+          "radar": 826,
+          "control": 343,
+          "compartments": 282,
+          "armor": 248
+        },
+        "stats": {
+          "hp": 115.6,
+          "armor": 2.0,
+          "radius": 596,
+          "delay": 21,
+          "throttle_rate": 23.914,
+          "rudder_rate": 19.131,
+          "mass": 3.826676223263835,
+          "cruise": 889,
+          "drive": 247.6190476190476,
+          "turn_rate": 15.348,
+          "search": 11125,
+          "signature": 0.914385
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 295
+          },
+          {
+            "id": 1,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 295
+          },
+          {
+            "id": 2,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 295
+          },
+          {
+            "id": 3,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 295
+          },
+          {
+            "id": 4,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 983
+          },
+          {
+            "id": 5,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 295
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0179546025712392,
+        "structure_factor": 1.0089773012856196
+      },
+      {
+        "name": "CA",
+        "hull": "ca",
+        "price": 7637,
+        "mass": 377.46625,
+        "weapon_mass": 100,
+        "weapon_share": 0.2649243475410053,
+        "design": {
+          "name": "CA",
+          "hull": "ca",
+          "modules": [
+            "medium3",
+            "medium3",
+            "medium3",
+            "medium3",
+            "torpedo5",
+            "torpedo5"
+          ],
+          "power": 13,
+          "integration": 2,
+          "radar": 7,
+          "control": 5,
+          "compartments": 29.6,
+          "armor": 2.0
+        },
+        "weights": {
+          "frame": 108.0,
+          "weapons": 100.0,
+          "power": 97.007576,
+          "radar": 10.5,
+          "control": 4.0,
+          "compartments": 23.643561,
+          "armor": 34.315114
+        },
+        "prices": {
+          "frame": 650,
+          "weapons": 1980,
+          "power": 3299,
+          "radar": 826,
+          "control": 340,
+          "compartments": 296,
+          "armor": 246
+        },
+        "stats": {
+          "hp": 117.0,
+          "armor": 2.0,
+          "radius": 595,
+          "delay": 21,
+          "throttle_rate": 24.054,
+          "rudder_rate": 19.243,
+          "mass": 3.7926037279855462,
+          "cruise": 892,
+          "drive": 247.6190476190476,
+          "turn_rate": 15.406,
+          "search": 11125,
+          "signature": 0.911935
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 294
+          },
+          {
+            "id": 1,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 294
+          },
+          {
+            "id": 2,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 294
+          },
+          {
+            "id": 3,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 294
+          },
+          {
+            "id": 4,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 978
+          },
+          {
+            "id": 5,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 978
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0233837683059965,
+        "structure_factor": 1.0116918841529983
+      }
+    ],
+    "armored": [
+      {
+        "name": "DD",
+        "hull": "dd",
+        "price": 2358,
+        "mass": 144.492129,
+        "weapon_mass": 48,
+        "weapon_share": 0.3321980251042191,
+        "design": {
+          "name": "DD",
+          "hull": "dd",
+          "modules": [
+            "torpedo5",
+            "torpedo5",
+            "torpedo5",
+            "light1",
+            "light1"
+          ],
+          "power": 6,
+          "integration": 1,
+          "radar": 2,
+          "control": 2,
+          "compartments": 10.0,
+          "armor": 1.0
+        },
+        "weights": {
+          "frame": 47.0,
+          "weapons": 48.0,
+          "power": 34.655172,
+          "radar": 3.0,
+          "control": 1.6,
+          "compartments": 3.356379,
+          "armor": 6.880578
+        },
+        "prices": {
+          "frame": 300,
+          "weapons": 940,
+          "power": 796,
+          "radar": 146,
+          "control": 35,
+          "compartments": 89,
+          "armor": 52
+        },
+        "stats": {
+          "hp": 40.0,
+          "armor": 1.0,
+          "radius": 400,
+          "delay": 10,
+          "throttle_rate": 50.0,
+          "rudder_rate": 45.0,
+          "mass": 1.0,
+          "cruise": 1000,
+          "drive": 125.0,
+          "turn_rate": 26.0,
+          "search": 7500,
+          "signature": 0.7
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 1,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 2,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 80
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 80
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0,
+        "structure_factor": 1.0
+      },
+      {
+        "name": "CA",
+        "hull": "ca",
+        "price": 5260,
+        "mass": 298.580825,
+        "weapon_mass": 86,
+        "weapon_share": 0.28802921286053784,
+        "design": {
+          "name": "CA",
+          "hull": "ca",
+          "modules": [
+            "medium3",
+            "medium3",
+            "medium3",
+            "medium3",
+            "torpedo5"
+          ],
+          "power": 9,
+          "integration": 2,
+          "radar": 4,
+          "control": 3,
+          "compartments": 22.0,
+          "armor": 2.0
+        },
+        "weights": {
+          "frame": 108.0,
+          "weapons": 86.0,
+          "power": 54.886364,
+          "radar": 6.0,
+          "control": 2.4,
+          "compartments": 14.15075,
+          "armor": 27.143711
+        },
+        "prices": {
+          "frame": 650,
+          "weapons": 1720,
+          "power": 1985,
+          "radar": 364,
+          "control": 126,
+          "compartments": 212,
+          "armor": 203
+        },
+        "stats": {
+          "hp": 100.4,
+          "armor": 2.0,
+          "radius": 550,
+          "delay": 20,
+          "throttle_rate": 25.0,
+          "rudder_rate": 20.0,
+          "mass": 3.0,
+          "cruise": 800,
+          "drive": 171.42857142857142,
+          "turn_rate": 17.0,
+          "search": 9250,
+          "signature": 0.85
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 298
+          },
+          {
+            "id": 1,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 298
+          },
+          {
+            "id": 2,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 298
+          },
+          {
+            "id": 3,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 298
+          },
+          {
+            "id": 4,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 993
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0079805247596414,
+        "structure_factor": 1.0039902623798207
+      },
+      {
+        "name": "BC",
+        "hull": "bc",
+        "price": 6465,
+        "mass": 388.70483,
+        "weapon_mass": 87,
+        "weapon_share": 0.22382021854475026,
+        "design": {
+          "name": "BC",
+          "hull": "bc",
+          "modules": [
+            "heavy2",
+            "heavy2",
+            "heavy2",
+            "light1",
+            "light1",
+            "light1",
+            "light1"
+          ],
+          "power": 11,
+          "integration": 2,
+          "radar": 5,
+          "control": 3,
+          "compartments": 27.2,
+          "armor": 3.0
+        },
+        "weights": {
+          "frame": 145.0,
+          "weapons": 87.0,
+          "power": 74.583333,
+          "radar": 7.5,
+          "control": 2.4,
+          "compartments": 21.520867,
+          "armor": 50.70063
+        },
+        "prices": {
+          "frame": 930,
+          "weapons": 1595,
+          "power": 2609,
+          "radar": 500,
+          "control": 164,
+          "compartments": 272,
+          "armor": 395
+        },
+        "stats": {
+          "hp": 135.9,
+          "armor": 3.0,
+          "radius": 630,
+          "delay": 30,
+          "throttle_rate": 20.003,
+          "rudder_rate": 15.002,
+          "mass": 4.999032990003291,
+          "cruise": 760,
+          "drive": 195.0,
+          "turn_rate": 14.001,
+          "search": 10250,
+          "signature": 0.929946
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "heavy",
+            "barrels": 2,
+            "range": 30000,
+            "reload": 572
+          },
+          {
+            "id": 1,
+            "kind": "heavy",
+            "barrels": 2,
+            "range": 30000,
+            "reload": 572
+          },
+          {
+            "id": 2,
+            "kind": "heavy",
+            "barrels": 2,
+            "range": 30000,
+            "reload": 572
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          },
+          {
+            "id": 5,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          },
+          {
+            "id": 6,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0507865209701666,
+        "structure_factor": 1.0253932604850833
+      },
+      {
+        "name": "BB",
+        "hull": "bb",
+        "price": 7966,
+        "mass": 502.735745,
+        "weapon_mass": 114,
+        "weapon_share": 0.22675928861379768,
+        "design": {
+          "name": "BB",
+          "hull": "bb",
+          "modules": [
+            "heavy3",
+            "heavy3",
+            "heavy3",
+            "light1",
+            "light1",
+            "light1"
+          ],
+          "power": 12,
+          "integration": 2,
+          "radar": 5,
+          "control": 3,
+          "compartments": 36.0,
+          "armor": 4.0
+        },
+        "weights": {
+          "frame": 175.0,
+          "weapons": 114.0,
+          "power": 85.454545,
+          "radar": 7.5,
+          "control": 2.4,
+          "compartments": 34.591909,
+          "armor": 83.789291
+        },
+        "prices": {
+          "frame": 1200,
+          "weapons": 2070,
+          "power": 2946,
+          "radar": 500,
+          "control": 212,
+          "compartments": 375,
+          "armor": 663
+        },
+        "stats": {
+          "hp": 220.5,
+          "armor": 4.0,
+          "radius": 701,
+          "delay": 40,
+          "throttle_rate": 14.975,
+          "rudder_rate": 9.983,
+          "mass": 7.01825985913823,
+          "cruise": 639,
+          "drive": 203.63636363636363,
+          "turn_rate": 10.988,
+          "search": 11250,
+          "signature": 1.000782
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 573
+          },
+          {
+            "id": 1,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 573
+          },
+          {
+            "id": 2,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 573
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          },
+          {
+            "id": 5,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.048827140924135,
+        "structure_factor": 1.0244135704620674
+      },
+      {
+        "name": "BB",
+        "hull": "bb",
+        "price": 7894,
+        "mass": 495.817364,
+        "weapon_mass": 114,
+        "weapon_share": 0.2299233717107344,
+        "design": {
+          "name": "BB",
+          "hull": "bb",
+          "modules": [
+            "heavy3",
+            "heavy3",
+            "heavy3",
+            "light1",
+            "light1",
+            "light1"
+          ],
+          "power": 12,
+          "integration": 2,
+          "radar": 5,
+          "control": 3,
+          "compartments": 30.0,
+          "armor": 4.0
+        },
+        "weights": {
+          "frame": 175.0,
+          "weapons": 114.0,
+          "power": 85.454545,
+          "radar": 7.5,
+          "control": 2.4,
+          "compartments": 28.826591,
+          "armor": 82.636227
+        },
+        "prices": {
+          "frame": 1200,
+          "weapons": 2070,
+          "power": 2946,
+          "radar": 500,
+          "control": 209,
+          "compartments": 313,
+          "armor": 656
+        },
+        "stats": {
+          "hp": 214.1,
+          "armor": 4.0,
+          "radius": 697,
+          "delay": 40,
+          "throttle_rate": 15.11,
+          "rudder_rate": 10.073,
+          "mass": 6.921678301443667,
+          "cruise": 642,
+          "drive": 203.63636363636363,
+          "turn_rate": 11.052,
+          "search": 11250,
+          "signature": 0.99663
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 574
+          },
+          {
+            "id": 1,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 574
+          },
+          {
+            "id": 2,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 574
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          },
+          {
+            "id": 5,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 77
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0467177521928437,
+        "structure_factor": 1.0233588760964218
+      }
+    ],
+    "surface": [
+      {
+        "name": "CL",
+        "hull": "cl",
+        "price": 3455,
+        "mass": 216.124821,
+        "weapon_mass": 58,
+        "weapon_share": 0.2683634383821431,
+        "design": {
+          "name": "CL",
+          "hull": "cl",
+          "modules": [
+            "medium2",
+            "medium2",
+            "medium2",
+            "light2",
+            "light2",
+            "torpedo3"
+          ],
+          "power": 8,
+          "integration": 1,
+          "radar": 3,
+          "control": 3,
+          "compartments": 16.0,
+          "armor": 1.5
+        },
+        "weights": {
+          "frame": 76.0,
+          "weapons": 58.0,
+          "power": 52.413793,
+          "radar": 4.5,
+          "control": 2.4,
+          "compartments": 7.732552,
+          "armor": 15.078476
+        },
+        "prices": {
+          "frame": 475,
+          "weapons": 1231,
+          "power": 1151,
+          "radar": 246,
+          "control": 91,
+          "compartments": 148,
+          "armor": 113
+        },
+        "stats": {
+          "hp": 70.7,
+          "armor": 1.5,
+          "radius": 500,
+          "delay": 15,
+          "throttle_rate": 36.0,
+          "rudder_rate": 32.0,
+          "mass": 2.0,
+          "cruise": 900,
+          "drive": 150.0,
+          "turn_rate": 21.0,
+          "search": 8500,
+          "signature": 0.78
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 294
+          },
+          {
+            "id": 1,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 294
+          },
+          {
+            "id": 2,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 294
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 2,
+            "range": 15000,
+            "reload": 79
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 2,
+            "range": 15000,
+            "reload": 79
+          },
+          {
+            "id": 5,
+            "kind": "torpedo",
+            "barrels": 3,
+            "range": 40000,
+            "reload": 980
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0210910410785712,
+        "structure_factor": 1.0105455205392857
+      },
+      {
+        "name": "DD",
+        "hull": "dd",
+        "price": 3641,
+        "mass": 208.528226,
+        "weapon_mass": 71,
+        "weapon_share": 0.3404814849715499,
+        "design": {
+          "name": "DD",
+          "hull": "dd",
+          "modules": [
+            "torpedo5",
+            "torpedo5",
+            "torpedo5",
+            "light1",
+            "light1",
+            "torpedo3",
+            "torpedo5"
+          ],
+          "power": 9,
+          "integration": 1,
+          "radar": 3,
+          "control": 3,
+          "compartments": 24.0,
+          "armor": 1.0
+        },
+        "weights": {
+          "frame": 47.0,
+          "weapons": 71.0,
+          "power": 62.456897,
+          "radar": 4.5,
+          "control": 2.4,
+          "compartments": 11.241414,
+          "armor": 9.929916
+        },
+        "prices": {
+          "frame": 300,
+          "weapons": 1370,
+          "power": 1346,
+          "radar": 246,
+          "control": 88,
+          "compartments": 221,
+          "armor": 70
+        },
+        "stats": {
+          "hp": 58.9,
+          "armor": 1.0,
+          "radius": 452,
+          "delay": 12,
+          "throttle_rate": 43.307,
+          "rudder_rate": 38.976,
+          "mass": 1.4431805168722052,
+          "cruise": 1089,
+          "drive": 187.5,
+          "turn_rate": 22.287,
+          "search": 8125,
+          "signature": 0.781437
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 1,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 2,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 80
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 80
+          },
+          {
+            "id": 5,
+            "kind": "torpedo",
+            "barrels": 3,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 6,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 1000
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0,
+        "structure_factor": 1.0
+      },
+      {
+        "name": "CL",
+        "hull": "cl",
+        "price": 5044,
+        "mass": 291.466858,
+        "weapon_mass": 84,
+        "weapon_share": 0.28819743227741146,
+        "design": {
+          "name": "CL",
+          "hull": "cl",
+          "modules": [
+            "medium2",
+            "medium2",
+            "medium2",
+            "light2",
+            "light2",
+            "torpedo3",
+            "medium2",
+            "medium2"
+          ],
+          "power": 10,
+          "integration": 1,
+          "radar": 5,
+          "control": 5,
+          "compartments": 33.0,
+          "armor": 2.0
+        },
+        "weights": {
+          "frame": 76.0,
+          "weapons": 84.0,
+          "power": 73.275862,
+          "radar": 7.5,
+          "control": 4.0,
+          "compartments": 20.194009,
+          "armor": 26.496987
+        },
+        "prices": {
+          "frame": 475,
+          "weapons": 1741,
+          "power": 1551,
+          "radar": 500,
+          "control": 263,
+          "compartments": 315,
+          "armor": 199
+        },
+        "stats": {
+          "hp": 93.5,
+          "armor": 2.0,
+          "radius": 552,
+          "delay": 16,
+          "throttle_rate": 33.212,
+          "rudder_rate": 29.522,
+          "mass": 2.6972085559497403,
+          "cruise": 914,
+          "drive": 187.5,
+          "turn_rate": 18.521,
+          "search": 9750,
+          "signature": 0.853218
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 298
+          },
+          {
+            "id": 1,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 298
+          },
+          {
+            "id": 2,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 298
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 2,
+            "range": 15000,
+            "reload": 80
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 2,
+            "range": 15000,
+            "reload": 80
+          },
+          {
+            "id": 5,
+            "kind": "torpedo",
+            "barrels": 3,
+            "range": 40000,
+            "reload": 993
+          },
+          {
+            "id": 6,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 298
+          },
+          {
+            "id": 7,
+            "kind": "medium",
+            "barrels": 2,
+            "range": 25000,
+            "reload": 298
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0078683784817257,
+        "structure_factor": 1.0039341892408629
+      },
+      {
+        "name": "CA",
+        "hull": "ca",
+        "price": 7085,
+        "mass": 391.353059,
+        "weapon_mass": 122,
+        "weapon_share": 0.31173897145836044,
+        "design": {
+          "name": "CA",
+          "hull": "ca",
+          "modules": [
+            "medium3",
+            "medium3",
+            "medium3",
+            "medium3",
+            "torpedo5",
+            "medium3",
+            "medium3"
+          ],
+          "power": 10,
+          "integration": 2,
+          "radar": 5,
+          "control": 5,
+          "compartments": 45.0,
+          "armor": 3.0
+        },
+        "weights": {
+          "frame": 108.0,
+          "weapons": 122.0,
+          "power": 64.393939,
+          "radar": 7.5,
+          "control": 4.0,
+          "compartments": 34.413068,
+          "armor": 51.046051
+        },
+        "prices": {
+          "frame": 650,
+          "weapons": 2450,
+          "power": 2288,
+          "radar": 500,
+          "control": 353,
+          "compartments": 447,
+          "armor": 397
+        },
+        "stats": {
+          "hp": 129.3,
+          "armor": 3.0,
+          "radius": 602,
+          "delay": 21,
+          "throttle_rate": 23.495,
+          "rudder_rate": 18.796,
+          "mass": 3.9321318645842838,
+          "cruise": 773,
+          "drive": 190.47619047619048,
+          "turn_rate": 15.174,
+          "search": 9875,
+          "signature": 0.921873
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 300
+          },
+          {
+            "id": 1,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 300
+          },
+          {
+            "id": 2,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 300
+          },
+          {
+            "id": 3,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 300
+          },
+          {
+            "id": 4,
+            "kind": "torpedo",
+            "barrels": 5,
+            "range": 40000,
+            "reload": 1000
+          },
+          {
+            "id": 5,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 300
+          },
+          {
+            "id": 6,
+            "kind": "medium",
+            "barrels": 3,
+            "range": 25000,
+            "reload": 300
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0,
+        "structure_factor": 1.0
+      },
+      {
+        "name": "BB",
+        "hull": "bb",
+        "price": 10718,
+        "mass": 675.933305,
+        "weapon_mass": 173,
+        "weapon_share": 0.2559424112090537,
+        "design": {
+          "name": "BB",
+          "hull": "bb",
+          "modules": [
+            "heavy3",
+            "heavy3",
+            "heavy3",
+            "light2",
+            "light1",
+            "heavy2",
+            "heavy3"
+          ],
+          "power": 13,
+          "integration": 2,
+          "radar": 6,
+          "control": 5,
+          "compartments": 63.0,
+          "armor": 5.5
+        },
+        "weights": {
+          "frame": 175.0,
+          "weapons": 173.0,
+          "power": 97.007576,
+          "radar": 9.0,
+          "control": 4.0,
+          "compartments": 72.136193,
+          "armor": 145.789536
+        },
+        "prices": {
+          "frame": 1200,
+          "weapons": 3093,
+          "power": 3299,
+          "radar": 654,
+          "control": 609,
+          "compartments": 685,
+          "armor": 1178
+        },
+        "stats": {
+          "hp": 260.7,
+          "armor": 5.5,
+          "radius": 773,
+          "delay": 43,
+          "throttle_rate": 13.842,
+          "rudder_rate": 9.228,
+          "mass": 9.436121516361135,
+          "cruise": 605,
+          "drive": 220.60606060606057,
+          "turn_rate": 9.703,
+          "search": 11875,
+          "signature": 1.093726
+        },
+        "mounts": [
+          {
+            "id": 0,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 583
+          },
+          {
+            "id": 1,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 583
+          },
+          {
+            "id": 2,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 583
+          },
+          {
+            "id": 3,
+            "kind": "small",
+            "barrels": 2,
+            "range": 15000,
+            "reload": 78
+          },
+          {
+            "id": 4,
+            "kind": "small",
+            "barrels": 1,
+            "range": 15000,
+            "reload": 78
+          },
+          {
+            "id": 5,
+            "kind": "heavy",
+            "barrels": 2,
+            "range": 30000,
+            "reload": 583
+          },
+          {
+            "id": 6,
+            "kind": "heavy",
+            "barrels": 3,
+            "range": 30000,
+            "reload": 583
+          }
+        ],
+        "hangar_roles": [],
+        "fire_rate_factor": 1.0293717258606307,
+        "structure_factor": 1.0146858629303155
+      }
+    ]
+  },
+  "summary": {
+    "single_cv": {
+      "games": 6,
+      "wins": 4,
+      "draws": 0,
+      "opponents": {
+        "surface": {
+          "games": 6,
+          "wins": 4,
+          "draws": 0
+        }
+      },
+      "means": {
+        "score": 913.3333,
+        "captures": 1.3333,
+        "gun_hp": 150.0,
+        "bomb_hp": 20.0,
+        "torpedo_hp": 21.6935,
+        "fighter_aa_hp": 0,
+        "air_only_spot_seconds": 0.2083,
+        "planes_lost": 24.1667
+      }
+    },
+    "surface": {
+      "games": 18,
+      "wins": 8,
+      "draws": 0,
+      "opponents": {
+        "armored": {
+          "games": 6,
+          "wins": 2,
+          "draws": 0
+        },
+        "mobile": {
+          "games": 6,
+          "wins": 4,
+          "draws": 0
+        },
+        "single_cv": {
+          "games": 6,
+          "wins": 2,
+          "draws": 0
+        }
+      },
+      "means": {
+        "score": 548.8889,
+        "captures": 1.1111,
+        "gun_hp": 220.3843,
+        "bomb_hp": 0,
+        "torpedo_hp": 0,
+        "fighter_aa_hp": 0,
+        "air_only_spot_seconds": 0.0,
+        "planes_lost": 0
+      }
+    },
+    "mobile": {
+      "games": 6,
+      "wins": 2,
+      "draws": 0,
+      "opponents": {
+        "surface": {
+          "games": 6,
+          "wins": 2,
+          "draws": 0
+        }
+      },
+      "means": {
+        "score": 613.3333,
+        "captures": 1.3333,
+        "gun_hp": 175.8167,
+        "bomb_hp": 0,
+        "torpedo_hp": 0,
+        "fighter_aa_hp": 0,
+        "air_only_spot_seconds": 0.0,
+        "planes_lost": 0
+      }
+    },
+    "armored": {
+      "games": 6,
+      "wins": 4,
+      "draws": 0,
+      "opponents": {
+        "surface": {
+          "games": 6,
+          "wins": 4,
+          "draws": 0
+        }
+      },
+      "means": {
+        "score": 730,
+        "captures": 2,
+        "gun_hp": 260.2252,
+        "bomb_hp": 0,
+        "torpedo_hp": 0,
+        "fighter_aa_hp": 0,
+        "air_only_spot_seconds": 0.0,
+        "planes_lost": 0
+      }
+    }
+  },
+  "games": [
+    {"map":"strait","seed":7,"reverse":false,"teams":[{"name":"single_cv","spend":29943,"score":740,"captures":1,"scoring_seconds":73.75,"gun_damage":214.6,"flagship_hp":0,"aviation":{"launches":5,"landings":3,"initial_planes":36,"remaining_planes":0,"losses":{"aa":14,"carrier_sunk_airborne":5,"carrier_sunk_hangar":17},"bomb":{"fired":2,"hits":2,"misses":0,"pending":0,"damage":20.0},"torpedo":{"fired":2,"hits":2,"misses":0,"pending":0,"damage":46.75},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{"bomb":{"cl":2},"torpedo":{"cl":2}}},{"name":"surface","spend":29943,"score":930,"captures":2,"scoring_seconds":91.8,"gun_damage":336.35,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0.396667,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"elimination","winner":1,"duration":177.25},
+    {"map":"strait","seed":7,"reverse":true,"teams":[{"name":"surface","spend":29943,"score":930,"captures":2,"scoring_seconds":91.7,"gun_damage":332.35,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0.563241,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"single_cv","spend":29943,"score":740,"captures":1,"scoring_seconds":73.7,"gun_damage":214.0,"flagship_hp":0,"aviation":{"launches":6,"landings":2,"initial_planes":36,"remaining_planes":0,"losses":{"aa":15,"carrier_sunk_airborne":14,"carrier_sunk_hangar":7},"bomb":{"fired":2,"hits":2,"misses":0,"pending":0,"damage":20.0},"torpedo":{"fired":2,"hits":1,"misses":1,"pending":0,"damage":23.375},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{"bomb":{"cl":2},"torpedo":{"cl":1}}}],"reason":"elimination","winner":0,"duration":177.2},
+    {"map":"fjord","seed":7,"reverse":false,"teams":[{"name":"single_cv","spend":29943,"score":1000,"captures":2,"scoring_seconds":99.6,"gun_damage":32.0,"flagship_hp":115.783835,"aviation":{"launches":6,"landings":1,"initial_planes":36,"remaining_planes":36,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":2,"hits":2,"misses":0,"pending":0,"damage":20.0},"torpedo":{"fired":2,"hits":2,"misses":0,"pending":0,"damage":30.018125},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":21},"air_hits_by_hull":{"bomb":{"cl":2},"torpedo":{"cl":2}}},{"name":"surface","spend":29943,"score":0,"captures":0,"scoring_seconds":0.0,"gun_damage":63.294457,"flagship_hp":63.628776,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"capture","winner":0,"duration":130.0},
+    {"map":"fjord","seed":7,"reverse":true,"teams":[{"name":"surface","spend":29943,"score":0,"captures":0,"scoring_seconds":0.0,"gun_damage":72.0,"flagship_hp":63.628776,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":2.300038,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"single_cv","spend":29943,"score":1000,"captures":2,"scoring_seconds":99.6,"gun_damage":32.0,"flagship_hp":115.783835,"aviation":{"launches":6,"landings":1,"initial_planes":36,"remaining_planes":35,"losses":{"aa":1,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":2,"hits":2,"misses":0,"pending":0,"damage":20.0},"torpedo":{"fired":2,"hits":2,"misses":0,"pending":0,"damage":30.018125},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":4},"air_hits_by_hull":{"bomb":{"cl":2},"torpedo":{"cl":2}}}],"reason":"capture","winner":1,"duration":130.0},
+    {"map":"coral","seed":7,"reverse":false,"teams":[{"name":"single_cv","spend":29943,"score":1000,"captures":1,"scoring_seconds":99.9,"gun_damage":203.7,"flagship_hp":0,"aviation":{"launches":5,"landings":4,"initial_planes":36,"remaining_planes":0,"losses":{"aa":5,"carrier_sunk_airborne":5,"carrier_sunk_hangar":26},"bomb":{"fired":2,"hits":2,"misses":0,"pending":0,"damage":20.0},"torpedo":{"fired":2,"hits":0,"misses":2,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{"bomb":{"cl":2}}},{"name":"surface","spend":29943,"score":0,"captures":0,"scoring_seconds":0.0,"gun_damage":232.1,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":4.779897,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"capture","winner":0,"duration":321.0},
+    {"map":"coral","seed":7,"reverse":true,"teams":[{"name":"surface","spend":29943,"score":0,"captures":0,"scoring_seconds":0.0,"gun_damage":232.730162,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":4.780527,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"single_cv","spend":29943,"score":1000,"captures":1,"scoring_seconds":99.9,"gun_damage":203.7,"flagship_hp":0,"aviation":{"launches":5,"landings":4,"initial_planes":36,"remaining_planes":0,"losses":{"aa":5,"carrier_sunk_airborne":5,"carrier_sunk_hangar":26},"bomb":{"fired":2,"hits":2,"misses":0,"pending":0,"damage":20.0},"torpedo":{"fired":2,"hits":0,"misses":2,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{"bomb":{"cl":2}}}],"reason":"capture","winner":1,"duration":321.0},
+    {"map":"strait","seed":7,"reverse":false,"teams":[{"name":"mobile","spend":29943,"score":290,"captures":1,"scoring_seconds":28.75,"gun_damage":223.5,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"surface","spend":29943,"score":1010,"captures":2,"scoring_seconds":100.4,"gun_damage":356.0,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"capture","winner":1,"duration":144.0},
+    {"map":"strait","seed":7,"reverse":true,"teams":[{"name":"surface","spend":29943,"score":1010,"captures":2,"scoring_seconds":100.4,"gun_damage":344.0,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"mobile","spend":29943,"score":290,"captures":1,"scoring_seconds":28.75,"gun_damage":223.2,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"capture","winner":0,"duration":144.0},
+    {"map":"fjord","seed":7,"reverse":false,"teams":[{"name":"mobile","spend":29943,"score":1000,"captures":2,"scoring_seconds":99.1,"gun_damage":58.0,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"surface","spend":29943,"score":0,"captures":0,"scoring_seconds":0.0,"gun_damage":54.74636,"flagship_hp":63.477546,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"capture","winner":0,"duration":154.0},
+    {"map":"fjord","seed":7,"reverse":true,"teams":[{"name":"surface","spend":29943,"score":0,"captures":0,"scoring_seconds":0.0,"gun_damage":54.74636,"flagship_hp":63.477546,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"mobile","spend":29943,"score":1000,"captures":2,"scoring_seconds":99.1,"gun_damage":40.0,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"capture","winner":1,"duration":154.0},
+    {"map":"coral","seed":7,"reverse":false,"teams":[{"name":"mobile","spend":29943,"score":550,"captures":1,"scoring_seconds":55.05,"gun_damage":260.4,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"surface","spend":29943,"score":1010,"captures":2,"scoring_seconds":100.05,"gun_damage":292.0,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"capture","winner":1,"duration":179.0},
+    {"map":"coral","seed":7,"reverse":true,"teams":[{"name":"surface","spend":29943,"score":1010,"captures":2,"scoring_seconds":100.05,"gun_damage":292.0,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"mobile","spend":29943,"score":550,"captures":1,"scoring_seconds":55.05,"gun_damage":249.8,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"capture","winner":0,"duration":179.0},
+    {"map":"strait","seed":7,"reverse":false,"teams":[{"name":"armored","spend":29943,"score":260,"captures":3,"scoring_seconds":26.4,"gun_damage":365.512414,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"surface","spend":29943,"score":260,"captures":1,"scoring_seconds":25.6,"gun_damage":177.1,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"domination","winner":0,"duration":107.4},
+    {"map":"strait","seed":7,"reverse":true,"teams":[{"name":"surface","spend":29943,"score":260,"captures":1,"scoring_seconds":25.6,"gun_damage":177.1,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"armored","spend":29943,"score":260,"captures":3,"scoring_seconds":26.4,"gun_damage":348.812414,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"domination","winner":1,"duration":107.4},
+    {"map":"fjord","seed":7,"reverse":false,"teams":[{"name":"armored","spend":29943,"score":930,"captures":1,"scoring_seconds":92.65,"gun_damage":135.13282,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"surface","spend":29943,"score":1010,"captures":2,"scoring_seconds":100.15,"gun_damage":257.8,"flagship_hp":63.629604,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"capture","winner":1,"duration":219.0},
+    {"map":"fjord","seed":7,"reverse":true,"teams":[{"name":"surface","spend":29943,"score":1010,"captures":2,"scoring_seconds":100.15,"gun_damage":245.8,"flagship_hp":63.629604,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"armored","spend":29943,"score":930,"captures":1,"scoring_seconds":92.65,"gun_damage":135.13282,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"capture","winner":0,"duration":219.0},
+    {"map":"coral","seed":7,"reverse":false,"teams":[{"name":"armored","spend":29943,"score":1000,"captures":2,"scoring_seconds":99.7,"gun_damage":292.880226,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"surface","spend":29943,"score":720,"captures":1,"scoring_seconds":71.35,"gun_damage":219.4,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"capture","winner":0,"duration":152.0},
+    {"map":"coral","seed":7,"reverse":true,"teams":[{"name":"surface","spend":29943,"score":720,"captures":1,"scoring_seconds":71.35,"gun_damage":227.4,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}},{"name":"armored","spend":29943,"score":1000,"captures":2,"scoring_seconds":99.7,"gun_damage":283.880226,"flagship_hp":0,"aviation":{"launches":0,"landings":0,"initial_planes":0,"remaining_planes":0,"losses":{"aa":0,"carrier_sunk_airborne":0,"carrier_sunk_hangar":0},"bomb":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"torpedo":{"fired":0,"hits":0,"misses":0,"pending":0,"damage":0},"fighter_aa_damage":0,"ship_aa_damage":0,"air_only_spot_target_ticks":0},"air_hits_by_hull":{}}],"reason":"capture","winner":1,"duration":152.0}
+  ]
+}

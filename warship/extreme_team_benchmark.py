@@ -80,7 +80,7 @@ def play(case, trial, opponent, exe):
         budget=BUDGET, designs=[q["design"] for q in ships], step_ms=STEP_MS, on_tick=observe,
     )
     if (result.get("faults") or not record.finished or header["spend"] != [BUDGET]*2
-            or header["designs"] != ships or header["capture_required"] != 400 or header["air_detection"] != 1000):
+            or header["designs"] != ships or header["capture_required"] != 400 or header["air_detection"] != 3000):
         raise RuntimeError(f"Invalid match {case}: {result}")
     air.finish(record.seats)
     focus = dict(record.seats[i], in_circle_s=in_circle/HZ, first_entry_s=None if first_entry is None else first_entry/HZ,

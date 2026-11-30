@@ -71,12 +71,18 @@ struct Mount {
     int barrels, range, reload, remaining;  // metres, ticks, ticks
 };
 constexpr double surface_torpedo_speed_v6 = 760;
+constexpr int air_torpedo_arming_distance_v6 = 400;
+constexpr int air_torpedo_dive_ticks_v6 = 60;
+constexpr int air_torpedo_approach_radius_v6 = 3000;
 
 // Damage of one V6 arena gun hit. Supply the observed range in game metres.
 inline double gun_damage_v6(const Mount& mount, bool ap, double armor, double distance) {
     const bool heavy = mount.kind == "heavy";
     const bool small = mount.kind == "small";
-    if (!ap) return std::fmax(0.0, (heavy ? 8 : small ? 3 : 5) - armor);
+    if (!ap) {
+        const double power = heavy ? 8 : small ? 3 : 5;
+        return std::fmax(power * 0.10, power - armor);
+    }
     const int power = (heavy ? 18 : small ? 6 : 12) - int(std::floor(distance * 10 / (3 * mount.range)));
     if (power > (heavy ? 12 : 5) * armor) return heavy ? 3 : small ? 1 : 2;
     return std::fmax(0.0, power - (heavy ? 1 : 2) * armor);
@@ -212,8 +218,8 @@ template<class Bot> int run() {
     std::cin >> g.hz >> g.max_ticks >> g.size >> g.map;
     if (fleet) {
         std::cin >> g.air_detection >> g.capture_goal >> g.point_award >> g.stalemate_ticks >> n;
-        // Fleet sensor radii share the edition's scale (base 4000, 15000, 8000).
-        g.ship_air_detection = g.air_detection * 15 / 4;
+        // Shipboard sensors have their own radius. The wire value describes airborne scouts.
+        g.ship_air_detection = g.rules_version == 6 ? 3750 : 15000;
         g.plane_air_detection = g.air_detection * 2;
     }
     g.kinds.resize(n); g.teams.resize(n); g.detection.resize(n); g.spawns.resize(n);

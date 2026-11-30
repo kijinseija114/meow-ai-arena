@@ -50,7 +50,8 @@ domination_points budget n_spend [spend] × n_spend hit_scale
 ```
 
 - `mode` 为 `team` 或 `ffa`。海图是边长 `size` 的正方形。组队赛的 `max_ticks` 是理论上界，僵局看距上次得分的刻数。死斗按 `max_ticks` 结算。
-- 每席记录按席号排列，分别对应 SDK 的 `g.kinds`、`teams`、`detection`、`signature`、`delay`、`spawns`。其中 `search` 是本舰水面搜索半径，乘目标 `signature` 得该舰的实际发现距离。`g.air_detection` 是飞机发现敌舰的半径（1,000 米），`g.ship_air_detection` 和 `g.plane_air_detection` 是舰艇和飞机发现敌机的半径（3,750 米、2,000 米）。组队赛的敌舰出生信息为 `-1 -1 0`。死斗的圆周出生点全部公开。
+- `g.map` 可读海图名。除 `strait`、`atoll`、`narrows` 外，还可用 `fjord`（雪岬峡湾）、`skerries`（碎屿群岛）、`coral`（珊瑚浅滩）、`sound`（巨门海峡）。`g.islands` 给出当前赛制下全部实体岛礁的圆心与半径，礁盘与悬崖均会阻挡舰体、鱼雷和水面视线。回放的 `map.scenery` 记录边界外的港口、海岸与远岛，只供绘制。
+- 每席记录按席号排列，分别对应 SDK 的 `g.kinds`、`teams`、`detection`、`signature`、`delay`、`spawns`。其中 `search` 是本舰水面搜索半径，乘目标 `signature` 得该舰的实际发现距离。`g.air_detection` 是飞机发现敌舰的半径（3,000 米），`g.ship_air_detection` 和 `g.plane_air_detection` 是舰艇和飞机发现敌机的半径（3,750 米、6,000 米）。组队赛的敌舰出生信息为 `-1 -1 0`。死斗的圆周出生点全部公开。
 - `n_boxes` 与 `n_points` 在死斗中均为 0。组队赛中 `spend` 为各队总支出，死斗为各席支出。预算、造价与支出按 64 位有符号整数读取。
 
 每项 `DESIGN` 如下。SDK 将 `name_hex` 解码到 `g.designs[i].name`，按 `n_modules` 读取装备到 `modules`，其余数值可按表中同名成员读取。
@@ -140,3 +141,9 @@ F 0 0 0 0 2 1 0 1 0 1 0 dd 110000 60000 0.0 0.0 180.0 0.0 0.0 38.1 38.1 1.0 345 
 第六版选手可从下一刻的舰船快照读取碰撞后的 `hp`、`vx`、`vy`。JSON 回放的 `frames[].events` 对每艘受损舰记录一条 `collision`。其中 `target` 是受损席位，`owner` 是与其相撞的另一席，`closing_speed` 是接触时的法向接近速度（m/s），`damage` 是按受损舰最大耐久计算的标称 HP 伤害，`x`、`y` 是该事件的地图坐标。实际耐久以该刻舰船快照为准。碰撞导致的沉没用 `sink` 事件的 `cause="collision"` 标记。
 
 回放顶层的 `collision_damage` 记录三个参数。`max_hp_fraction` 是单次碰撞的最大扣血比例，`speed_at_max` 是达到上限时的接近速度（m/s），`release_gap` 是再次结算碰撞所需超过的船壳间距（米）。
+
+回放事件 `boundary` 的 `owner` 指触边的舰船，`x,y` 是船壳接触外框的位置。`side` 取 `west/east/south/north`，其中西、南两边分别对应 x=0、y=0。持续顶住同一边时最多每 8 刻续亮一次。该事件只供显示，单席视野只显示队友和已发现敌舰的触边光幕。
+
+第六版的 `air_torpedo_arming_distance_v6` 给出空投雷预备航程（400 米），船厂目录的同名参数为 `air_torpedo_arming_distance`。空投雷提前触舰会产生 `type="splash", reason="unarmed"`，该发伤害为零。火炮 HE 的基础威力和最低伤害比例可以从 `gun_profiles` 的 `he` 和 `he_floor` 读取。
+
+鱼雷机收到有效 `ATTACK` 后飞向投放点。进入 `air_torpedo_approach_radius_v6`（3,000 米）后，观察中的机群状态从 `attack` 变为 `dive`。该状态锁定 `air_torpedo_dive_ticks_v6`（60 刻），期间防空伤害乘 2。队友可以根据共享的机型、状态和高度判断投放进度。JSON 回放在俯冲帧另记录 `dive_remaining`，俯冲开始事件 `dive` 提供 `duration`（刻）与 `aa_multiplier`。

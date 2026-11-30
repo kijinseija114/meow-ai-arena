@@ -25,6 +25,8 @@ class Weapon:
     overpen_ratio: int = 5
     ap_armor_factor: int = 1
     torpedo_speed: float = 0
+    he_floor: float = 0.0
+    arming_distance: int = 0
 
 
 SMALL = Weapon("small", 15_000, 4 * TICKS_PER_SECOND, 3, 6, 1)
@@ -32,15 +34,18 @@ MEDIUM = Weapon("medium", 25_000, 15 * TICKS_PER_SECOND, 5, 12, 2)
 HEAVY = Weapon("heavy", 30_000, 30 * TICKS_PER_SECOND, 8, 18, 3)
 TORPEDO = Weapon("torpedo", 40_000, 50 * TICKS_PER_SECOND, torpedo_speed=TORPEDO_SPEED)
 BOMB = Weapon("bomb", 0, 0, he=12)
+V6_HE_FLOOR = 0.10
+V6_BOMB = replace(BOMB, he_floor=V6_HE_FLOOR)
 
 # V6 guns use the armor on the target's actual blueprint, including custom
 # designs. Heavy AP can fuse on cruiser plating; lighter AP loses more to armor.
 V6_GUNS = {
-    SMALL: replace(SMALL, ap_armor_factor=2),
-    MEDIUM: replace(MEDIUM, ap_armor_factor=2),
-    HEAVY: replace(HEAVY, overpen_ratio=12),
+    SMALL: replace(SMALL, ap_armor_factor=2, he_floor=V6_HE_FLOOR),
+    MEDIUM: replace(MEDIUM, ap_armor_factor=2, he_floor=V6_HE_FLOOR),
+    HEAVY: replace(HEAVY, overpen_ratio=12, he_floor=V6_HE_FLOOR),
 }
 V6_SURFACE_TORPEDO = replace(TORPEDO, torpedo_speed=760)
+V6_AIR_TORPEDO = replace(TORPEDO, arming_distance=400)
 V6_SURFACE_WEAPONS = {**V6_GUNS, TORPEDO: V6_SURFACE_TORPEDO}
 
 # Each entry is one independently reloading, addressable mount and its barrel count.
@@ -57,7 +62,7 @@ def _damage(weapon, ammo, distance, ship):
     if ammo == "TORP":
         return round(0.25 * ship.max_hp, 6)
     if ammo == "HE":
-        return max(0, round(weapon.he - ship.armor, 6))
+        return round(max(weapon.he * weapon.he_floor, weapon.he - ship.armor), 6)
     # Test overpenetration *after* the loss at each full 30% range.
     power = weapon.ap - math.floor(distance * 10 / (3 * weapon.range))
     if power > weapon.overpen_ratio * ship.armor:
@@ -161,7 +166,8 @@ def _torpedo_impact(shot, tick, targets, islands, fraction, map_size, hit_scale)
 
 
 class Arsenal:
-    def __init__(self, kinds, seed=1, teams=None, map_size=MAP_SIZE, loadouts=None, hit_scale=1.0):
+    def __init__(self, kinds, seed=1, teams=None, map_size=MAP_SIZE, loadouts=None, hit_scale=1.0,
+                 bomb=BOMB, air_torpedo=TORPEDO):
         self.racks = [LOADOUTS[kind] for kind in kinds] if loadouts is None else list(loadouts)
         self.teams = tuple(range(len(self.racks))) if teams is None else tuple(teams)
         if len(self.racks) != len(kinds) or len(self.teams) != len(kinds) or map_size <= 0:
@@ -170,6 +176,8 @@ class Arsenal:
             raise ValueError("hit_scale must be a positive finite number")
         self.map_size = map_size
         self.hit_scale = hit_scale
+        self.bomb = bomb
+        self.air_torpedo = air_torpedo
         # The other seat's firing rate and the tiebreak never consume this stream.
         self.scatter = [random.Random(f"warship/scatter/{seed}/{seat}") for seat in range(len(self.racks))]
         self.ready_at = [[0] * len(rack) for rack in self.racks]
@@ -199,12 +207,12 @@ class Arsenal:
     def airdrop(self, tick, seat, group_id, kind, x, y, target_x, target_y, drop_heading):
         """Release the single payload of an attacking squadron. AA/losses are handled by Aviation."""
         if kind == "torpedo":
-            weapon, ammo = TORPEDO, "TORP"
+            weapon, ammo = self.air_torpedo, "TORP"
             angle = math.radians(drop_heading)
             dx, dy = weapon.range*math.cos(angle), weapon.range*math.sin(angle)
             span = weapon.range / weapon.torpedo_speed * TICKS_PER_SECOND
         elif kind == "bomber":
-            weapon, ammo = BOMB, "HE"
+            weapon, ammo = self.bomb, "HE"
             dx, dy = target_x-x, target_y-y
             span = TICKS_PER_SECOND / 4
         else:
@@ -299,6 +307,10 @@ class Arsenal:
                             impact = "ship", target.seat, x, y
                             break
             reason, seat, x, y = impact
+            if seat >= 0 and shot.weapon.arming_distance:
+                travelled = math.hypot(x-shot.x0, y-shot.y0)
+                if travelled + 1e-8 < shot.weapon.arming_distance:
+                    reason, seat = "unarmed", -1
             event = dict(id=shot.id, owner=shot.owner, weapon=shot.mount, kind=shot.weapon.kind,
                          ammo=shot.ammo, x=round(x), y=round(y))
             if shot.group >= 0:

@@ -11,6 +11,16 @@
   const parts = {frame:"底盘",weapons:"武器与机库",power:"动力系统",radar:"雷达",control:"操控系统",compartments:"隔舱",armor:"护甲"};
   const format = (value, digits=2) => value.toLocaleString("zh-CN", {maximumFractionDigits:digits});
   let catalog, modules = [], approved = null, request = 0;
+  let selectedDesign = null;
+  function showLibrary() {
+    const items = WarshipLibrary.list(edition);
+    const select = $("saved-design");
+    select.replaceChildren(new Option("选择已保存蓝图", ""));
+    for (const item of items) select.add(new Option(item.name+" · "+format(item.price),item.id));
+    select.value = selectedDesign || "";
+    $("saved-row").hidden = !items.length;
+  }
+  function detachDesign() { selectedDesign=null; $("saved-design").value=""; }
 
   function message(text, error=false) {
     $("status").textContent = text;
@@ -102,7 +112,7 @@
     WarshipScene.portrait($("model"),kind,0);
   }
   function render(q) {
-    approved=q; $("save").disabled=!q;
+    approved=q; $("save").disabled=$("store-design").disabled=!q;
     renderBudget();
     $("price").textContent=q?format(q.price):"—";
     $("share").textContent=q?format(q.weapon_share*100,2)+(edition===5?"% / 40%":"%"):"—";
@@ -144,7 +154,7 @@
   }
   async function refresh() {
     const id=++request;
-    preview(); approved=null; $("save").disabled=true;
+    preview(); approved=null; $("save").disabled=$("store-design").disabled=true;
     if (!$("blueprint").checkValidity()) {
       render(null); message("请检查输入范围。隔舱与护甲可精确至一位小数。",true); return;
     }
@@ -163,20 +173,34 @@
     const link=document.createElement("a"); link.href=url; link.download=approved.name+".json"; link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
+  $("store-design").onclick=()=>{
+    if (!approved) return;
+    try {
+      selectedDesign=WarshipLibrary.save(edition,approved,selectedDesign);
+      showLibrary(); message("已保存「"+approved.name+"」。");
+    } catch(err) { message("蓝图库保存失败 · "+err.message,true); }
+  };
+  $("saved-design").onchange=()=>{
+    try {
+      const item=WarshipLibrary.list(edition).find(row=>row.id===$("saved-design").value);
+      if (!item) { detachDesign(); return; }
+      selectedDesign=item.id; setBlueprint(item.design); refresh();
+    } catch(err) { message("无法读取蓝图库 · "+err.message,true); }
+  };
   $("file").onchange=async()=>{
     const file=$("file").files[0]; if(!file) return;
     const id=++request;
     try {
       const q=await quoteText(await file.text());
       if(id!==request) return;
-      setBlueprint(q.design); preview(); render(q); message("");
+      detachDesign(); setBlueprint(q.design); preview(); render(q); message("");
     } catch(err) { if(id===request) message("导入失败 · "+err.message,true); }
     finally { $("file").value=""; }
   };
   $("import").onclick=()=>$("file").click();
-  $("hull").addEventListener("input",()=>setBlueprint(catalog.presets[$("hull").value]));
+  $("hull").addEventListener("input",()=>{detachDesign(); setBlueprint(catalog.presets[$("hull").value]);});
   $("target-budget").addEventListener("input",renderBudget);
-  $("reset").onclick=()=>{ setBlueprint(catalog.presets[$("hull").value]); refresh(); };
+  $("reset").onclick=()=>{ detachDesign(); setBlueprint(catalog.presets[$("hull").value]); refresh(); };
   $("blueprint").onsubmit=event=>event.preventDefault();
   $("blueprint").addEventListener("input",refresh);
   async function start() {
@@ -185,6 +209,7 @@
       if (!response.ok) throw new Error("无法取得价目表");
       catalog=await response.json(); initControls(); setBlueprint(catalog.presets.cl || catalog.presets.ca); await refresh();
       new ResizeObserver(preview).observe($("model"));
+      try { showLibrary(); } catch(err) { message("无法读取蓝图库 · "+err.message,true); }
     } catch(err) {
       $("reset").disabled=true; $("import").disabled=true;
       message("请运行 python warship/shipyard.py serve，并打开命令行显示的本地地址。",true);

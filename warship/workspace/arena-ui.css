@@ -1,0 +1,27 @@
+.arena-bar { display:flex; align-items:center; justify-content:space-between; gap:18px; min-height:72px; max-width:1632px; margin:auto; border-bottom:1px solid #ced8d3; font-family:"DM Sans","Microsoft YaHei UI",sans-serif; }
+body > #arena-nav { padding-inline:clamp(16px,4vw,72px); }
+.arena-brand { display:inline-flex; align-items:center; gap:7px; text-decoration:none; color:#203739; letter-spacing:.06em; font:800 18px "Barlow Semi Condensed","Arial Narrow",sans-serif; }
+.arena-brand > span:last-child { font-weight:400; color:#52696b; letter-spacing:.11em; }
+.arena-mark { background:#155f65; color:white; width:33px; height:33px; display:grid; place-items:center; border-radius:8px; font:700 30px/.9 Georgia,serif; padding-bottom:4px; margin-right:3px; }
+.arena-links { align-self:stretch; display:flex; align-items:stretch; gap:clamp(14px,2.4vw,35px); }
+.arena-links a { display:grid; align-items:center; padding:2px 2px 0; border-bottom:3px solid transparent; font-size:14px; font-weight:600; color:#506566; text-decoration:none; }
+.arena-links a:hover,.arena-links a[aria-current] { color:#155f65; }
+.arena-links a[aria-current] { border-color:#155f65; }
+.arena-bar a:focus-visible,.arena-textlink:focus-visible { outline:3px solid #398b91; outline-offset:3px; }
+.arena-pagehead { display:flex; align-items:center; justify-content:space-between; gap:14px 20px; flex-wrap:wrap; margin-block:clamp(20px,3vh,38px) 17px; }
+.arena-pagehead .title-row { display:block; margin:0; }
+.arena-pagehead .title-row p { margin-top:7px; }
+.arena-pagehead .actions,.library-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.library-row { margin-bottom:18px; }
+.library-row[hidden] { display:none; }
+.library-row label { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:600; color:#375457; }
+.library-row select { min-width:145px; max-width:100%; }
+.arena-textlink { text-decoration:none; border-bottom:1px solid currentColor; color:#155f65; font-size:14px; }
+@media (max-width:570px) {
+  .arena-bar { gap:0; flex-wrap:wrap; padding-top:12px; }
+  .arena-links { width:100%; gap:0; justify-content:space-between; }
+  .arena-links a { padding:13px 2px 10px; }
+  .arena-pagehead { gap:12px; }
+  .library-row label { max-width:100%; }
+  .library-row select { min-width:0; }
+}

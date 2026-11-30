@@ -69,7 +69,7 @@ def play(case, trial, opponent, exe):
     )
     if (result.get("faults") or not totals.finished or header["spend"] != [BUDGET, BUDGET]
             or header["designs"] != ships or header["capture_required"] != 400
-            or header["air_detection"] != 1000 or [t["points"] for t in totals.teams] != result["scores"]):
+            or header["air_detection"] != 3000 or [t["points"] for t in totals.teams] != result["scores"]):
         raise RuntimeError(f"Admission, scoring, or controller mismatch in {case}: {result}")
     ledger = hits.finish()
     flagship = totals.seats[focus]

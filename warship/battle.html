@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>自定义战斗 · Warship Arena</title>
+  <link rel="stylesheet" href="viewer.css">
+  <link rel="stylesheet" href="arena-ui.css">
+  <link rel="stylesheet" href="battle.css">
+  <script defer src="arena-nav.js"></script>
+  <script defer src="voxel-models.js"></script>
+  <script defer src="sea-scene.js"></script>
+  <script defer src="battle.js"></script>
+</head>
+<body>
+  <div id="arena-nav"></div>
+  <main class="battle-main">
+    <div class="battle-heading"><h1>自定义战斗</h1><a href="shipyard.html" class="editor-link">编辑舰船蓝图 <span aria-hidden="true">↗</span></a></div>
+    <p id="load-message" role="status">正在连接本地裁判…</p>
+    <section id="match-status" class="match-status" aria-live="polite" hidden>
+      <div><h2 id="match-state"></h2><p id="match-detail"></p></div>
+      <a id="replay-link" class="replay-link" hidden>查看本局回放 →</a>
+    </section>
+    <form id="battle-form">
+      <fieldset id="settings" disabled>
+        <div class="setup-grid">
+          <section class="map-card" aria-labelledby="map-name">
+            <div class="chart"><canvas id="chart" role="img" aria-label="所选海图与据点"></canvas></div>
+            <div class="map-caption">
+              <div><h2 id="map-name">海图预览</h2><p id="map-meta"></p></div>
+              <label class="map-picker"><span aria-hidden="true">更换海图 ▾</span><select id="chart-select" aria-label="选择海图"></select></label>
+            </div>
+          </section>
+          <section class="setup-card" aria-labelledby="setup-name">
+            <h2 id="setup-name">对局设置</h2>
+            <div class="mode-switch" role="group" aria-label="比赛模式">
+              <label><input type="radio" name="mode" value="team" checked><span>五舰占点</span></label>
+              <label><input type="radio" name="mode" value="ffa"><span>自由死斗</span></label>
+            </div>
+            <p class="mode-rule" id="mode-rule"></p>
+            <div class="inputs">
+              <label><span id="budget-label">每队预算</span><span class="unit-field"><input id="budget" type="number" min="1" step="1" required><span>金币</span></span></label>
+              <label>比赛种子<input id="seed" type="number" step="1" placeholder="随机"></label>
+              <label id="count-ctrl" hidden>参赛舰数<select id="count"></select></label>
+            </div>
+            <button id="start" class="primary start-button" type="submit">开始战斗 <span aria-hidden="true">→</span></button>
+          </section>
+        </div>
+        <div id="fleets"></div>
+      </fieldset>
+    </form>
+    <dialog id="spawn-dialog">
+      <form method="dialog" id="spawn-form">
+        <h2 id="spawn-title">设置出生位置</h2><p id="spawn-region"></p>
+        <div class="spawn-inputs">
+          <label>X（米）<input id="spawn-x" type="number" step="1" required></label>
+          <label>Y（米）<input id="spawn-y" type="number" step="1" required></label>
+          <label>朝向（度）<input id="spawn-heading" type="number" min="0" max="359" step="1" required></label>
+        </div>
+        <div class="dialog-buttons"><button id="spawn-auto" type="button">恢复自动</button><button id="spawn-cancel" type="button">取消</button><button type="submit" class="primary">应用</button></div>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

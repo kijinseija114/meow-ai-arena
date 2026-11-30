@@ -79,7 +79,10 @@
     model(ctx,kind,seat,w*.5,h*.83,Math.min(w/27,h/21),-65);
   }
   class SeaScene {
-    constructor(canvas) { this.canvas = canvas; this.key = ""; this.planeSprites=new Map(); }
+    constructor(canvas) {
+      this.canvas=canvas; this.key=""; this.controlsInset=0; this.planeSprites=new Map();
+      this.reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    }
     point(x,y,z=0) {
       const [u,v] = flat(x-this.centerX,y-this.centerY,z);
       return [this.w/2 + u*this.scale, this.h*this.anchorY + v*this.scale];
@@ -103,61 +106,74 @@
     }
     drawIsland(ctx, island, index) {
       const {x,y,radius:r} = island, step=r/3.7, tiles=[];
+      const cliff=island.kind==="cliff" || island.kind==="coast";
+      const coral=island.kind==="coral", harbor=island.kind==="harbor";
       for (let i=-4;i<=4;i++) for (let j=-4;j<=4;j++) {
         const dist = Math.hypot(i+.5,j+.5)/3.7;
         if (dist>1) continue;
         const n = noise(i+index*4,j);
-        const height = (1 + Math.floor(Math.max(0,1-dist)*3 + n*.7))*step*.64;
+        const tiers=1+Math.floor(Math.max(0,1-dist)*(cliff?5:3)+n*.7);
+        const height = tiers*step*(coral ? .15 : cliff ? .91 : harbor ? .32 : .64);
         tiles.push({i,j,n,dist,height,depth:flat(i,j)[2]});
       }
       tiles.sort((a,b)=>a.depth-b.depth);
       for (const {i,j,n,dist,height} of tiles) {
         const xx=x+i*step, yy=y+j*step;
         const beach = dist>.79, hill = dist<.28;
-        const surface = beach ? ["#DDC895","#EAD8AF"] : hill ? ["#94A77C","#A9AF8A"] : ["#89AA7C","#9BC18B"];
-        this.cube(ctx,xx,yy,-80,step+20,step+20,height,surface[n>.45?1:0]);
+        const surface = coral ? (beach?["#DBE5BD","#EFDFC1"]:["#E1B99D","#CD9985"]) :
+          cliff ? (beach?["#ABB7A5","#AFB8B4"]:hill?["#839E84","#90AB8D"]:["#8A9A92","#A3ADA0"]) :
+          beach ? ["#DDC895","#EAD8AF"] : hill ? ["#94A77C","#A9AF8A"] : ["#89AA7C","#9BC18B"];
+        const base=-step*.07;
+        this.cube(ctx,xx,yy,base,step*1.015,step*1.015,height,surface[n>.45?1:0]);
+        if (harbor || coral) continue;
         if (!beach && n>.77) {
-          this.cube(ctx,xx+step*.4, yy+step*.4, height-80, step*.18,step*.18,step*.7,"#816C54");
+          this.cube(ctx,xx+step*.4, yy+step*.4, height+base, step*.18,step*.18,step*.7,"#816C54");
           this.cube(ctx,xx+step*.08, yy+step*.08, height+step*.45, step*.83,step*.83,step*.84,"#4D826E");
           this.cube(ctx,xx+step*.24, yy+step*.24, height+step*1.22, step*.52,step*.52,step*.6,"#64957A");
         } else if (beach && n>.8) {
-          this.cube(ctx,xx+step*.24, yy+step*.34, height-80, step*.55,step*.4,step*.3,"#BEC2AA");
+          this.cube(ctx,xx+step*.24, yy+step*.34, height+base, step*.55,step*.4,step*.3,"#BEC2AA");
         }
+      }
+      if (harbor) {
+        // The quay, parallel wharves and tiled roofs all belong to the exterior island.
+        this.cube(ctx,x-r*.61,y-r*.64,0,r*1.14,r*.27,r*.12,"#AB9E85");
+        for (const dx of [-.42,.03,.41]) this.cube(ctx,x+r*dx,y-r*.91,0,r*.075,r*.30,r*.09,"#917F6A");
+        for (const dx of [-.47,-.12,.24]) {
+          this.cube(ctx,x+r*dx,y-r*.32,r*.11,r*.26,r*.23,r*.18,"#E2CCAD");
+          this.cube(ctx,x+r*(dx-.02),y-r*.34,r*.29,r*.30,r*.27,r*.045,"#A96D56");
+        }
+        this.cube(ctx,x+r*.47,y-r*.59,r*.12,r*.10,r*.10,r*.33,"#ECE8CE");
+        this.cube(ctx,x+r*.46,y-r*.60,r*.45,r*.12,r*.12,r*.065,"#AF5A47");
       }
     }
     background(ctx) {
-      const {w,h,map,scale} = this;
-      const deck=this.corners(0), base=this.corners(0,-2300), crust=this.corners(0,-1450);
-      ctx.save(); ctx.shadowColor="#3C727759"; ctx.shadowBlur=w*.027; ctx.shadowOffsetY=h*.023;
-      polygon(ctx,base,"#8AB9B6"); ctx.restore();
-      polygon(ctx,[deck[0],deck[1],base[1],base[0]],"#609B9E");
-      polygon(ctx,[deck[1],deck[2],base[2],base[1]],"#4C838B");
-      polygon(ctx,[deck[0],deck[1],crust[1],crust[0]],"#78BABB");
-      polygon(ctx,[deck[1],deck[2],crust[2],crust[1]],"#589CA6");
-      const sea=ctx.createLinearGradient(0,h*.1,w,h*.85);
-      sea.addColorStop(0,"#ACDBD6"); sea.addColorStop(.48,"#7FBFC2"); sea.addColorStop(1,"#63A8AF");
-      polygon(ctx,deck,sea,"#B5DAD4",1);
-      ctx.save(); ctx.clip();
-      for (const i of map.islands) {
-        for (const [factor,fill] of [[1.63,"#B3D9C75E"],[1.33,"#C8E6CC8F"],[1.15,"#E1EAD5A6"]]) {
+      const {w,h,map} = this;
+      ctx.fillStyle=this.seaColor; ctx.fillRect(0,0,w,h);
+      const [ox,oy]=this.point(0,0), tile=this.scale*map.size*.34;
+      ctx.save(); ctx.translate(ox,oy); ctx.scale(tile/256,tile/256);
+      ctx.fillStyle=this.ripples; ctx.fillRect(-ox*256/tile,-oy*256/tile,w*256/tile,h*256/tile);
+      ctx.restore();
+      for (const i of this.land) {
+        const reef=i.kind==="coral";
+        for (const [factor,fill] of [[reef?1.9:1.47,reef?"#86DECE91":"#B3D9C75E"],[1.25,"#C8E6CC8F"],[1.11,"#E1EAD5A6"]]) {
           this.ring(ctx,i.x,i.y,i.radius*factor,fill,0);
         }
-      }
-      for (let i=0; i<1100; i++) {
-        const x=noise(i,19)*map.size,y=noise(i,85)*map.size;
-        const [sx,sy]=this.point(x,y), dx=(.001+noise(i,4)*.007)*map.size*scale;
-        line(ctx,[sx,sy],[sx+dx,sy+dx*.08],i%4 ? "#E6F9E72B" : "#4D9DA833", Math.max(.45,.001*map.size*scale));
       }
       for (let g=10000;g<map.size;g+=10000) {
         line(ctx,this.point(0,g),this.point(map.size,g),"#F4FFED31",1);
         line(ctx,this.point(g,0),this.point(g,map.size),"#F4FFED31",1);
       }
+    }
+    navigationBoundary(ctx) {
+      ctx.save();
+      polygon(ctx,this.corners(0),null,"#427F87",2.1);
+      ctx.setLineDash([7,5]); polygon(ctx,this.corners(0),null,"#DCF7E9",1.2);
       ctx.restore();
     }
     scaleBar(ctx) {
       // Keep the scale legible as a follow camera moves between overview and close-up.
       const metres=[1000,2000,5000,10000].filter(m=>m*this.scale<this.w*.18).at(-1) || 1000;
-      const length=metres*this.scale, sx=16, sy=this.h-19;
+      const length=metres*this.scale, sx=16, sy=this.h-19-this.controlsInset;
       ctx.save();
       ctx.fillStyle="#F1FAF1E3"; ctx.fillRect(sx-5,sy-20,length+10,25);
       line(ctx,[sx,sy],[sx+length,sy],"#477177",1.5);
@@ -171,22 +187,31 @@
       this.centerX=this.centerY=map.size/2; this.anchorY=.51;
       this.scale=Math.min((w*.95)/(map.size*(sa+ca)),(h*.83)/(map.size*(sa+ca)*sp));
       const key=[map.name,map.size,w,h,dpr].join("/");
-      if (this.key!==key) {
+      if (this.key!==key || this.cachedMap!==map) {
         this.key=key;
-        this.sky=ctx.createLinearGradient(0,0,w*.3,h);
-        this.sky.addColorStop(0,"#DEF0EA"); this.sky.addColorStop(.55,"#D9E9E5"); this.sky.addColorStop(1,"#BFD8D9");
-        this.back=document.createElement("canvas");
-        this.back.width=this.canvas.width; this.back.height=this.canvas.height;
-        const b=this.back.getContext("2d"); b.scale(dpr,dpr); this.background(b);
-        this.waves=Array.from({length:280},(_,i)=>({
-          x:noise(i,5)*map.size, y:noise(i,7)*map.size, width:(.004+noise(i,13)*.014)*map.size,
+        this.cachedMap=map;
+        this.seaColor=ctx.createLinearGradient(0,h*.1,w,h*.85);
+        this.seaColor.addColorStop(0,"#ACDBD6"); this.seaColor.addColorStop(.52,"#7FBFC2"); this.seaColor.addColorStop(1,"#61A8B0");
+        const texture=document.createElement("canvas"); texture.width=texture.height=256;
+        const tc=texture.getContext("2d");
+        for (let i=0;i<175;i++) {
+          const x=noise(i,19)*256, y=noise(i,85)*256, dx=1+noise(i,4)*5;
+          line(tc,[x,y],[x+dx,y+dx*.09],i%4?"#E6F9E748":"#4D9DA844",.8);
+        }
+        this.ripples=ctx.createPattern(texture,"repeat");
+        const outer=map.scenery ?? [[-.15,.68,.115,"coast"],[.24,1.15,.115,"harbor"],
+          [1.15,.18,.13,"island"],[.72,-.15,.11,"coast"]].map(([x,y,r,kind])=>({
+            x:x*map.size,y:y*map.size,radius:r*map.size,kind}));
+        this.land=[...map.islands,...outer];
+        this.waves=Array.from({length:560},(_,i)=>({
+          x:(noise(i,5)*1.8-.4)*map.size, y:(noise(i,7)*1.8-.4)*map.size, width:(.004+noise(i,13)*.014)*map.size,
           phase:noise(i,22), rate:.17+noise(i,34)*.14,
         }));
         // Islands never move. Cache their RGBA sprites for depth sorting with ships.
-        this.islands=map.islands.map((island,i)=>{
+        const terrainSprites=this.land.map((island,i)=>{
           const [x,y]=this.point(island.x,island.y);
           const pad=Math.ceil(island.radius*this.scale*2.2+5);
-          const detail=Math.min(3,dpr*1.75);
+          const detail=Math.min(3,dpr*1.75,1024/(pad*2));
           const sprite=document.createElement("canvas"); sprite.width=sprite.height=Math.ceil(pad*2*detail);
           const ic=sprite.getContext("2d"); ic.scale(detail,detail); ic.translate(pad-x,pad-y);
           this.drawIsland(ic,island,i);
@@ -197,6 +222,8 @@
             }
           }};
         });
+        this.islands=terrainSprites.slice(0,map.islands.length);
+        this.exterior=terrainSprites.slice(map.islands.length).sort((a,b)=>flat(a.x,a.y)[2]-flat(b.x,b.y)[2]);
       }
       this.zoom=zoom;
       if (focus) {
@@ -205,7 +232,7 @@
       return ctx;
     }
     surface(ctx,seconds) {
-      ctx.save(); polygon(ctx,this.corners(0)); ctx.clip();
+      ctx.save();
       ctx.lineCap="round";
       for (const wave of this.waves) {
         const phase=(seconds*wave.rate+wave.phase)%1;
@@ -220,7 +247,7 @@
         line(ctx,[x-length*.23,y+length*.08],[x+length*.05,y+length*.05],"#519EA68C",ctx.lineWidth);
       }
       // Surf breaks along each shoal and dissolves before the next crest arrives.
-      for (const [i,island] of this.map.islands.entries()) {
+      for (const [i,island] of this.land.entries()) {
         const [x,y]=this.point(island.x,island.y);
         for (let n=0;n<3;n++) {
           const phase=(seconds*.2+i*.31+n/3)%1;
@@ -230,6 +257,23 @@
           ctx.strokeStyle="#EDFFF4"; ctx.lineWidth=Math.max(.8,r*.023); ctx.stroke();
         }
       }
+      ctx.restore();
+    }
+    boundaryLight(ctx,event,age) {
+      const alongX=event.side==="north" || event.side==="south";
+      const at=(t,z)=>this.point(event.x+(alongX?t:0),event.y+(alongX?0:t),z);
+      const width=Math.max(this.map.size*.024,10/this.scale);
+      const height=Math.max(this.map.size*.021,9/this.scale);
+      ctx.save();
+      ctx.globalAlpha=Math.min(1,(1-age)*3.3);
+      for (let i=-7;i<7;i++) {
+        const a=i/7, b=(i+1)/7, peak=t=>height*(1-t*t);
+        const base=at((a+b)*width/2,0), top=at((a+b)*width/2,peak((a+b)/2));
+        const light=ctx.createLinearGradient(...base,...top);
+        light.addColorStop(0,"#FFFFFFEB"); light.addColorStop(.48,"#F2FFFF85"); light.addColorStop(1,"#FFFFFF00");
+        polygon(ctx,[at(a*width,0),at(b*width,0),at(b*width,peak(b)),at(a*width,peak(a))],light);
+      }
+      line(ctx,at(-width*.6,0),at(width*.6,0),"#FFFFFF",2.3);
       ctx.restore();
     }
     wake(ctx,trail,seconds) {
@@ -332,6 +376,31 @@
       this.cube(ctx,p.x-r,p.y-r,p.z,2*r,2*r,r*1.6,hull);
     }
     planeUnit() { return Math.max(this.map.size*(this.wingFocus ? .00165 : .00115),.62/this.scale); }
+    wingPose(group, seconds) {
+      if (group.kind!=="fighter") return group;
+      const patrol=Math.max(0,1-Math.hypot(group.vx,group.vy)/1600);
+      const phase=(this.reducedMotion?.matches?0:seconds)*.90 + group.owner*1.7+group.id;
+      const h=group.heading*Math.PI/180;
+      const direction=Math.atan2((1-patrol)*Math.sin(h)+patrol*Math.cos(phase),
+                                 (1-patrol)*Math.cos(h)-patrol*Math.sin(phase));
+      const turn=Math.max(-.48,Math.min(.48,(group.turnRate ?? 0)*.008));
+      return {...group,x:group.x+520*patrol*Math.cos(phase),y:group.y+520*patrol*Math.sin(phase),
+              heading:direction*180/Math.PI,bank:patrol*.48+(1-patrol)*turn};
+    }
+    damagedTail(ctx,pos,heading,seconds) {
+      const angle=heading*Math.PI/180,unit=this.planeUnit();
+      const cycle=this.reducedMotion?.matches?0:(seconds*2.8)%1;
+      ctx.save();
+      for (let i=4;i>=0;i--) {
+        const a=(i+cycle)/5, back=unit*(4+18*a);
+        const [x,y]=this.point(pos.x-back*Math.cos(angle),pos.y-back*Math.sin(angle),
+                               pos.z+unit*(1+5*a*a));
+        ctx.globalAlpha=.78*(1-a);
+        ctx.fillStyle=i%2?"#303739":"#222A2D";
+        ctx.beginPath(); ctx.arc(x,y,Math.max(1,unit*this.scale*(1.15+2.8*a)),0,Math.PI*2); ctx.fill();
+      }
+      ctx.restore();
+    }
     planePosition(group, slot) {
       const [lateral,forward]=window.WARSHIP_AIR_FORMATION[slot];
       const angle=group.heading*Math.PI/180, spacing=this.planeUnit()*15;
@@ -356,13 +425,16 @@
       const [x,y]=this.point(pos.x,pos.y,pos.z);
       ctx.drawImage(sprite,x-pad,y-pad,pad*2,pad*2);
     }
-    airGroups(ctx,groups,objects) {
+    airGroups(ctx,groups,objects,seconds) {
       for (const group of groups) {
-        const diving=group.state==="dive";
+        const tilt=group.state!=="dive" ? 0 : group.kind==="torpedo" ? .24 : .63;
         for (let i=0;i<group.count;i++) {
           const pos=this.planePosition(group,i);
           this.ring(ctx,pos.x,pos.y,this.planeUnit()*3.5,"#254F603B",0);
-          objects.push({...pos,draw:()=>this.plane(ctx,group.kind,group.owner,pos,group.heading,diving ? .63 : 0)});
+          objects.push({...pos,draw:()=>{
+            if (group.hp<=15 && i===group.count-1) this.damagedTail(ctx,pos,group.heading,seconds);
+            this.plane(ctx,group.kind,group.owner,pos,group.heading,tilt,group.bank || 0);
+          }});
         }
       }
     }
@@ -381,10 +453,12 @@
         ctx.fillRect(left+2+i*7,y+2,6,4);
       }
     }
-    airEffect(ctx,{event:e,age,elapsed,heading,remaining},objects) {
+    airEffect(ctx,{event:e,age,elapsed,heading,remaining,lossPose},objects) {
       if (e.type==="plane_down") {
+        const origin=lossPose?this.wingPose({...lossPose,x:e.x,y:e.y,z:e.z},lossPose.seconds):{...e,heading};
+        heading=origin.heading;
         for (let i=0;i<e.count && remaining+i<6;i++) {
-          const pos=this.planePosition({...e,heading},remaining+i);
+          const pos=this.planePosition(origin,remaining+i);
           const a=Math.min(1,age/.78), drift=this.planeUnit()*11*a;
           pos.x+=drift*Math.cos(heading*Math.PI/180); pos.y+=drift*Math.sin(heading*Math.PI/180);
           pos.z=Math.max(0,pos.z*(1-a*a));
@@ -505,10 +579,10 @@
       this.sourceColor=seat=>view<0?team[this.teamOf(seat)%team.length]:
         this.teamOf(view)===this.teamOf(seat)?"#127580":"#BC5843";
       const ctx=this.prepare(replay.map,focus,zoom);
-      ctx.fillStyle=this.sky; ctx.fillRect(0,0,this.w,this.h);
-      const [cx,cy]=this.point(replay.map.size/2,replay.map.size/2);
-      ctx.drawImage(this.back,cx-this.w*.5*zoom,cy-this.h*.51*zoom,this.w*zoom,this.h*zoom);
-      this.surface(ctx,seconds);
+      this.background(ctx);
+      this.surface(ctx,this.reducedMotion?.matches?0:seconds);
+      for (const coast of this.exterior) coast.draw();
+      this.navigationBoundary(ctx);
       this.objectives(ctx,frame.points,seconds);
       if (frame.zone>0) {
         ctx.save(); polygon(ctx,this.corners(0)); ctx.clip();
@@ -543,10 +617,21 @@
         if (s && s.hp>0) objects.push({x:s.x,y:s.y,draw:()=>this.ship(ctx,s,ghost,seconds)});
       }
       for (const p of shots) objects.push({x:p.x,y:p.y,z:p.z,draw:()=>this.projectile(ctx,p,seconds)});
-      this.airGroups(ctx,aircraft,objects);
+      const wings=aircraft.map(g=>this.wingPose(g,seconds));
+      this.airGroups(ctx,wings,objects,seconds);
       for (const fx of effects) this.airEffect(ctx,fx,objects);
       objects.sort((a,b)=>flat(a.x,a.y,a.z)[2]-flat(b.x,b.y,b.z)[2]);
       for (const obj of objects) obj.draw();
+      // Models are deliberately overscale. Composite the translucent contact curtain
+      // here so the touching ship cannot hide it, even in a close follow-camera shot.
+      const litEdges=new Set();
+      for (const {event,age} of effects) {
+        if (event.type!=="boundary") continue;
+        const key=event.owner+"/"+event.side;
+        if (litEdges.has(key)) continue;
+        litEdges.add(key);
+        this.boundaryLight(ctx,event,age);
+      }
       for (const {event,age} of effects) {
         if (event.type!=="hit" && event.type!=="splash") continue;
         ctx.save(); ctx.globalAlpha=1-age;
@@ -555,7 +640,7 @@
       }
       this.statusRects=[];
       for (const s of contacts) if (s && s.hp>0) this.shipStatus(ctx,s,ghosts[s.seat]);
-      for (const g of aircraft) this.wingStatus(ctx,g);
+      for (const g of wings) this.wingStatus(ctx,g);
       this.scaleBar(ctx);
     }
   }

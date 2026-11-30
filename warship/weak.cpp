@@ -91,7 +91,9 @@ struct Weak {
                 a.ammo = m.kind == "torpedo" ? "TORP" : "HE";
                 if (game.rules_version >= 6 && m.kind != "torpedo") {
                     const int he = m.kind == "small" ? 3 : (m.kind == "medium" ? 5 : 8);
-                    if (o.enemy.armor >= he) a.ammo = "AP";
+                    if (o.enemy.armor >= he &&
+                        gun_damage_v6(m, true, o.enemy.armor, distance) >
+                        gun_damage_v6(m, false, o.enemy.armor, distance)) a.ammo = "AP";
                 }
                 a.target_x = o.enemy.x; a.target_y = o.enemy.y;
                 break;

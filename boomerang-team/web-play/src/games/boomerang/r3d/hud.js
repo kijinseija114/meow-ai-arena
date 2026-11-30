@@ -241,7 +241,8 @@ export class Hud {
     c.setTransform(this.s * this.dpr, 0, 0, this.s * this.dpr, 0, 0);
     const oy = Math.floor(-130 * (1 - slide));
     this.paintMode(rp, mode);
-    if (this.compact) this.barCompact(rp, S, oy, gt);
+    if (this.info.groupTeamCards) this.barCloneTeams(rp, S, oy);
+    else if (this.compact) this.barCompact(rp, S, oy, gt);
     else if (rp.mode >= 3) this.bar5v5(rp, S, oy, gt);
     else if (this.team) this.barTeam(rp, S, oy);
     else this.barFFA(rp, S, oy);
@@ -289,6 +290,26 @@ export class Hud {
     const L = [[], []];
     for (let k = 0; k < rp.n; k++) L[this.info.slots[k]].push(k);
     return L;
+  }
+
+  barCloneTeams(rp, S, oy) {
+    const ctx = this.ctx, avatar = this.compact ? 44 : 64;
+    const width = this.compact ? 250 : 380, gap = this.compact ? 82 : 120;
+    const center = this.VW / 2, y = 9 + oy, height = avatar + 18;
+    const groups = this.seatsBySlot(rp);
+    this.panel(center - gap/2 - width, y, center + gap/2 + width, y + height, 18);
+    for (const [slot, seats] of groups.entries()) {
+      const alive = seats.filter(k => S.alive[k]).length;
+      const x = center + (slot ? gap/2 : -gap/2 - width) + 10;
+      const color = this.info.teamHex[slot];
+      ctx.fillStyle = mixHex(color, '#FFFFFF', .85);
+      ctx.beginPath(); ctx.roundRect(x, y + 5, width - 20, height - 10, 14); ctx.fill();
+      this.avatar(seats[0], x + 6, y + 9, avatar, alive === 0);
+      this.text(this.info.teamNames[slot], x + avatar + 16, y + 5, font(this.compact ? 19 : 25), INK);
+      this.text('存活 ' + alive + ' / ' + seats.length, x + avatar + 16, y + height/2, font(this.compact ? 17 : 23), color);
+    }
+    const f = font(this.compact ? 17 : 23);
+    this.text('歼灭', center - this.tw('歼灭', f)/2, y + height/2 - 14, f, SUB);
   }
 
   barTeam(rp, S, oy) {

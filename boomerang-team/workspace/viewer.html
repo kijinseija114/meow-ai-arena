@@ -288,7 +288,8 @@ function parseReplay(text){
     }
     else if (kw === 'PLAYERS'){
       var pc = parseInt(rest, 10);
-      if (!(pc >= 1 && pc <= 16)) err(lineNo, 'PLAYERS 人数不合法（“' + rest + '”）。');
+      // 最高 53 个可见位能用 JS Number 精确保存。
+      if (!(pc >= 1 && pc <= 53)) err(lineNo, 'PLAYERS 人数不合法（“' + rest + '”）。');
       R.P = pc; sawPlayers = true;
       for (var q = 0; q < pc; q++) R.players[q] = {seat:q, team:q, name:'座位' + q};
     }
@@ -307,7 +308,9 @@ function parseReplay(text){
       var bad = (parts.length !== 2 + 2 * P + (extra ? 1 : 0)) || head.length !== 2 || !isFinite(Number(head[1]));
       var arr = null;
       if (!bad){
-        arr = new Int32Array(P * (P_STRIDE + D_STRIDE) + 2 + extra);
+        // 32 席起的 vis 掩码会超过有符号 32 位。
+        var FrameArray = P >= 32 ? Float64Array : Int32Array;
+        arr = new FrameArray(P * (P_STRIDE + D_STRIDE) + 2 + extra);
         var o = 0;
         for (var s = 1; s < parts.length && !bad; s++){
           var want = s <= P ? P_STRIDE : (s <= 2 * P ? D_STRIDE : s === 2 * P + 1 ? 2 : extra);
@@ -405,7 +408,7 @@ function parseReplay(text){
   }
   // 队伍/阵营
   R.teamIds = []; R.players.forEach(function(pl){ if (R.teamIds.indexOf(pl.team) < 0) R.teamIds.push(pl.team); });
-  R.teamed = R.teamIds.length < Pn;
+  R.teamed = R.mode >= 2 || R.teamIds.length < Pn;
   describeAll(R);
   return R;
 }
@@ -414,6 +417,7 @@ function pl(R, f, p, k){ return R.frames[f][p * P_STRIDE + k]; }
 function dt(R, f, p, k){ return R.frames[f][R.P * P_STRIDE + p * D_STRIDE + k]; }
 function collapsedAt(R, f){ return R.frames[f][R.P * (P_STRIDE + D_STRIDE)]; }
 function warnAt(R, f){ return R.frames[f][R.P * (P_STRIDE + D_STRIDE) + 1]; }
+function seenBy(mask, seat){ return Math.floor(mask / Math.pow(2, seat)) % 2 === 1; }
 function cellKindAt(R, cx, cy, collapsed){
   var W = R.W; if (cx < 0 || cy < 0 || cx >= W || cy >= R.H) return -1;
   var w = R.wave[cy * W + cx];
@@ -549,8 +553,8 @@ var shownEvents = [];
 var uiState = {dbg:false, ray:false, zone:true, allEv:false};
 
 var COLORS_SOLO = ['#ff4d4d','#3d8bff','#ffd21f','#e052d9','#22d3ee','#ff9a2e','#f1f5f9','#9b7bff'];
-var COOL = ['#3b82f6','#22d3ee','#8b7cff','#c3dbff','#70e0aa'];
-var WARM = ['#ff4a4a','#ff9a2e','#ffd51f','#ff7ab8','#eaa176'];
+var COOL = ['#3b82f6','#22d3ee','#8b7cff','#c3dbff','#70e0aa','#5faabd','#bea1fa','#479784','#6d9dcc'];
+var WARM = ['#ff4a4a','#ff9a2e','#ffd51f','#ff7ab8','#eaa176','#d45f92','#ffc9ac','#ccac55','#fa765b'];
 var TEAM_RING = ['#7cc0ff','#ff8a7a','#d6a8ff','#8be8ae'];
 var playerCol = [];
 
@@ -570,7 +574,17 @@ function assignColors(){
     if (R.teamed){
       var idx = (cnt[t] = (cnt[t] || 0) + 1) - 1;
       var ti = R.teamIds.indexOf(t);
-      playerCol[p] = (ti % 2 === 0 ? COOL : WARM)[idx % 5];
+      var palette = ti % 2 === 0 ? COOL : WARM;
+      var j = idx % palette.length;
+      playerCol[p] = palette[j];
+      if (idx >= palette.length){
+        // 保留原有队色，再逐次二分相邻色之间的间隔，让同一席位跨档位保持同色。
+        var from = hex2rgb(palette[j]), to = hex2rgb(palette[(j + 1) % palette.length]);
+        var weight = [0.5, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875][Math.floor(idx / palette.length) - 1];
+        playerCol[p] = '#' + from.map(function(v, k){
+          return ('0' + Math.round(v + (to[k] - v) * weight).toString(16)).slice(-2);
+        }).join('');
+      }
     } else playerCol[p] = COLORS_SOLO[p % 8];
   }
 }
@@ -612,10 +626,9 @@ function loadFile(file){
 
 // ---------- 顶部 ----------
 function modeLabel(){
-  if (R.mode >= 3) return ['5v5 歼灭','5v5 占点','5v5 刺王'][R.mode - 3];
-  if (R.mode === 2){
+  if (R.mode >= 2){
     var sz = R.teamIds.map(function(t){ return R.players.filter(function(p){ return p.team === t; }).length; });
-    return sz.join('v') + ' 团队赛';
+    return sz.join('v') + ' ' + (['团队赛','歼灭','占点','刺王'][R.mode - 2] || '团队赛');
   }
   if (R.mode === 0 && R.P === 2) return '1v1 对决';
   return R.P + ' 人各自为战';
@@ -683,7 +696,7 @@ function hiddenInfo(f, p){
   var vis = pl(R, f, p, 14), n = 0, hid = 0;
   for (var q = 0; q < R.P; q++){
     if (q === p || !pl(R, f, q, 0) || R.players[q].team === R.players[p].team) continue;
-    n++; if (((vis >> q) & 1) === 0) hid++;
+    n++; if (!seenBy(vis, q)) hid++;
   }
   if (n === 0 || hid === 0) return 0;
   return hid === n ? 2 : 1;
@@ -1009,7 +1022,7 @@ function draw(){
 
   // 视角
   var pov = povSeat;
-  function ghostOf(p){ return pov >= 0 && p !== pov && D.P[p].alive && (((D.P[p].vis >> pov) & 1) === 0); }
+  function ghostOf(p){ return pov >= 0 && p !== pov && D.P[p].alive && !seenBy(D.P[p].vis, pov); }
 
   // ---- 瞄准线 / 扇形 / 召回（在人下面）----
   for (var p = 0; p < R.P; p++){

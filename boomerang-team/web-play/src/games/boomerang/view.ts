@@ -28,6 +28,7 @@ export interface ViewLoadOpts {
   teamHex: [string, string];   // 显示位 0 左 / 1 右 的队伍色
   slotOfTeam: [number, number]; // 原始队号 -> 显示位
   teamNames: [string, string];  // 按显示位
+  groupTeamCards?: boolean;     // 同款克隆按队显示头像与存活数
   startGt?: number;
 }
 export type AimState = 'ready' | 'out' | 'ground' | 'none';
@@ -152,6 +153,7 @@ export class BoomerangView {
     this.hud = new Hud(this.hudCv, {
       mode: P.mode, n: rp.n, labels: seats.map((s) => s.label), avatars: seats.map((s) => s.avatar), colors: seats.map((s) => s.color),
       slots: P.players.map((p) => opts.slotOfTeam[p.team & 1]), slotOfTeam: opts.slotOfTeam, teamHex: opts.teamHex, teamNames: opts.teamNames, you: this.human,
+      groupTeamCards: opts.groupTeamCards,
     });
     this.smooth.clear();
     if (this.ghost) stage.setGhosts(true);

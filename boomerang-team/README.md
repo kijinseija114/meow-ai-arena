@@ -75,6 +75,31 @@ python match.py team ../bots/gpt-6.2-astra/player.cpp ../bots/gpt-6.2-sol/player
 python renderer/render_game.py replays/R1_g366_astra_1v5.txt -o R1_g366.mp4
 ```
 
+### GPT Astra 克隆挑战
+
+GPT-6.2 Astra 在火山口（`caldera`）独自迎战 12 位对手。每位对手都从 1v1 开始。每档用 32 个种子左右换边打满 64 局。Astra 赢满 33 局就增派一个相同对手，赢 32 局或更少就结束这位对手的挑战。平局计入 64 局，只算实际获胜的局数。按当前布阵，火山口每侧最多排下 39 个克隆。打完 1v39 后，现有站位之间已无合法位置再加一人。
+
+Astra 和九位已有多人版的对手均使用第 12 集团队终版。Qwen4-Max、MiMo V2.6 Pro 和豆包使用各自的海选策略，接入 Fable 队的无线电协议。每个克隆独立运行同一份选手程序，只有队友能在下一步收到它广播的消息。
+
+Windows 双击仓库根目录的 `start.cmd`，选 **5** 即可挑战全部对手。也可以在仓库根目录运行以下任一命令。需要 Python 和 MinGW-w64 g++，脚本会自动编译。
+
+```bash
+python boomerang-team/clone_challenge.py
+python boomerang-team/clone_challenge.py --opponent fable --workers 4 --replays
+```
+
+第二条只挑战 Fable，并保存回放。每次运行会打印本次成绩目录，位于 `boomerang-team/challenge-runs/` 下。`summary.json` 汇总各对手每档的胜、平、负和晋级情况，逐局记录在对应档位的 `games.jsonl`。将回放文件拖进 [团队赛回放查看器](workspace/viewer.html) 即可播放。
+
+在仓库根目录运行以下命令，可单独复测 **Kimi 个人赛版**。
+
+```bash
+python boomerang-team/clone_challenge.py --opponent kimi-solo
+```
+
+`kimi-solo` 使用第 11 集 Kimi 个人赛策略和 Fable 队的无线电协议。选择 `--opponent kimi` 可单独运行第 12 集 Kimi 团队版，也是默认 12 位对手中的 Kimi。两版都在火山口使用相同的 32 个种子换边，每档 64 局、至少 33 胜晋级。个人赛版复测的成绩保存在本次运行的独立目录中。
+
+克隆挑战结果见[对手总览](results/克隆挑战/对手总览.csv)、[逐档统计](results/克隆挑战/逐档统计.csv)、[逐局记录](results/克隆挑战/逐局记录.csv)和[相对战力报告](results/克隆挑战/克隆挑战相对战力表与计算原理.pdf)。[抽样清单](results/克隆挑战/team-max-replays/manifest.json)记录最高实测档的样本及补录核对结果。持有对应逐帧 TXT 时，可按[离线回放库说明](web-play/README.md)在本地构建 3D 回放库。
+
 ## 目录一览
 
 | 路径 | 内容 |

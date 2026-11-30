@@ -73,7 +73,8 @@ export class Animator {
         const z = []; for (let i = 0; i < Math.min(a.length, b.length); i++) z.push(a[i], b[i]);
         order = z.concat(a.slice(b.length), b.slice(a.length));
       }
-      const gap = this.n > 4 ? 2.2 : 3.2;
+      // 所有座位都在开赛前落地，留最后 9 步做落地与准备动作。
+      const gap = Math.min(this.n > 4 ? 2.2 : 3.2, (INTRO - 5 - 9) / Math.max(1, this.n - 1));
       this.t_land = {}; order.forEach((k, i) => { this.t_land[k] = -INTRO + 5 + i * gap; });
     } else this.t_land = parent.t_land;
     this.refresh();
@@ -191,10 +192,15 @@ export class Animator {
     for (const dt of [-1.5, -0.5, 0.5, 1.5]) {
       const t = Math.trunc(clamp(gt + dt, 0, rp.T));
       const c = rp.states[t].chars[k];
-      if (!c.alive) continue;
-      let opp = 0;
-      for (let j = 0; j < this.n; j++) if (j !== k && (!this.team_mode || this.teams[j] !== this.teams[k]) && rp.states[t].chars[j].alive) opp |= 1 << j;
-      if (opp && (c.vis & opp) === 0 && rp.cell_at(c.x / 1000, c.y / 1000)[0] === CELL_GRASS) tot += 0.25;
+      if (!c.alive || rp.cell_at(c.x / 1000, c.y / 1000)[0] !== CELL_GRASS) continue;
+      let hidden = false;
+      for (let j = 0; j < this.n; j++) {
+        if (j === k || (this.team_mode && this.teams[j] === this.teams[k]) || !rp.states[t].chars[j].alive) continue;
+        // 克隆赛最多 40 席；算术取位保留 32 位以后的观察者。
+        if (Math.floor(c.vis / 2 ** j) % 2) { hidden = false; break; }
+        hidden = true;
+      }
+      if (hidden) tot += 0.25;
     }
     return tot;
   }

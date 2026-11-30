@@ -5,7 +5,7 @@
 比赛时选手包里这四个是编译好的程序；开源仓库不提交 .exe，改为从源码一键编译：
 - arena.exe：engine/arena.cpp + engine/json.hpp + workspace/dart.hpp
 - 陪练：engine/sparring/{weak,mid,strong}.cpp + engine/sparring/objective.hpp + workspace/dart.hpp
-编译器查找顺序：环境变量 CXX → PATH 中的 g++ → 仓库 tools/w64devkit/bin/g++。
+编译器查找顺序：环境变量 CXX → PATH 中的 g++ → 仓库 tools 和系统常见位置 → 战舰赛缓存的 w64devkit。
 """
 import hashlib
 import json
@@ -42,6 +42,10 @@ def find_cxx():
         ):
             if guess.is_file():
                 return str(guess)
+    # 本仓库的战舰赛也会在本地缓存一份可复用的 w64devkit。
+    cached = EP.parent / "warship" / "build" / "w64devkit" / "bin" / "g++.exe"
+    if cached.is_file():
+        return str(cached)
     raise SystemExit("没有找到 g++ 编译器。请安装 w64devkit 或 MinGW-w64，把 bin 目录加入 PATH，或设置环境变量 CXX。")
 
 

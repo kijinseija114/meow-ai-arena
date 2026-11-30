@@ -78,6 +78,18 @@ function blobMat() {
   return new THREE.MeshLambertMaterial({ color: '#243A4E', alphaMap: blobTex, transparent: true, depthWrite: false });
 }
 const blobGeo = new THREE.PlaneGeometry(1, 1);
+export function disposeMeshes(root, released) {
+  const release = (resource) => {
+    if (!resource || resource === blobGeo || released.has(resource)) return;
+    released.add(resource);
+    resource.dispose();
+  };
+  root.traverse((o) => {
+    release(o.geometry);
+    if (Array.isArray(o.material)) o.material.forEach(release);
+    else release(o.material);
+  });
+}
 function makeBlob() {
   const m = new THREE.Mesh(blobGeo, blobMat());
   m.renderOrder = 1;
@@ -128,15 +140,22 @@ export class VoxRig {
     const tmat = teamColor && !this.ghost ? new THREE.MeshBasicMaterial({ color: teamColor, side: THREE.BackSide }) : null;
     this.root = new THREE.Group(); root.add(this.root);
     this.parts = {}; this.rest = {};
+    // 席位各有骨架与闪光材质；同款角色共享不会随动作改变的网格。
+    const variant = JSON.stringify([key, !!teamColor, this.ghost, opts.crown ? teamColor || color : null]);
+    const shapes = opts.geometryCache?.get(variant) || {};
+    opts.geometryCache?.set(variant, shapes);
     for (const [nm, part] of Object.entries(d.parts)) {
-      const r = buildGeom(part, U, part.pivot, { outline: part.outline ? OUTLINE_W * (this.ghost ? 1.6 : 1) : 0, map: ID });
+      let r = shapes[nm];
+      if (!r) {
+        r = shapes[nm] = buildGeom(part, U, part.pivot, { outline: part.outline ? OUTLINE_W * (this.ghost ? 1.6 : 1) : 0, map: ID });
+        if (r.outline && !this.ghost) outlineGeom(r.outline);
+        if (tmat && TEAM_PARTS.has(nm) && part.outline)
+          r.teamOutline = buildGeom(part, U, part.pivot, { outline: OUTLINE_W + TEAM_W, map: ID }).outline;
+      }
       const g = new THREE.Group(); g.rotation.order = 'ZYX';
       const m = new THREE.Mesh(r.geom, this.mat); m.castShadow = !this.ghost; g.add(m);
-      if (r.outline) g.add(new THREE.Mesh(this.ghost ? r.outline : outlineGeom(r.outline), this.omat));
-      if (tmat && TEAM_PARTS.has(nm) && part.outline) {
-        const r2 = buildGeom(part, U, part.pivot, { outline: OUTLINE_W + TEAM_W, map: ID });
-        if (r2.outline) g.add(new THREE.Mesh(r2.outline, tmat));
-      }
+      if (r.outline) g.add(new THREE.Mesh(r.outline, this.omat));
+      if (r.teamOutline) g.add(new THREE.Mesh(r.teamOutline, tmat));
       this.parts[nm] = g;
       this.rest[nm] = part.pivot.map((v) => v * U);
       g.position.set(...this.rest[nm]);
@@ -160,12 +179,12 @@ export class VoxRig {
     this.blob2 = null;
   }
 
-  dispose() {
-    this.bl.remove(this.root);
-    if (this.blob) this.bl.remove(this.blob, this.ring);
-    for (const H of Object.values(this.halvesBy)) for (const o of H.obs) this.bl.remove(o);
-    if (this.blob2) this.bl.remove(this.blob2);
-    this.root.traverse((o) => { if (o.geometry && o.geometry !== blobGeo) o.geometry.dispose(); });
+  dispose(released = new Set()) {
+    const nodes = [this.root, this.ring, this.blob, this.blob2, ...Object.values(this.halvesBy).flatMap((h) => h.obs)];
+    for (const o of nodes) if (o) {
+      this.bl.remove(o);
+      disposeMeshes(o, released);
+    }
   }
 
   setVisible(v) {

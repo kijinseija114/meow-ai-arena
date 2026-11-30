@@ -37,7 +37,9 @@
 #include <cstring>
 #include <iostream>
 #include <memory>
+#include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 #ifdef _WIN32
@@ -75,7 +77,12 @@ inline i64 thread_cpu_100ns() {
 
 constexpr const char* ENGINE_VERSION = "dartfu-v3";
 constexpr int MAX_DELAY = 20;      // DELAY 的上限（步）
-constexpr int MAXP = 10;            // 一局最多几人
+#ifndef DART_MAX_PLAYERS
+#define DART_MAX_PLAYERS 10
+#endif
+constexpr int MAXP = DART_MAX_PLAYERS;  // 裁判与选手本次编译能容纳的总席数
+constexpr int MAX_VISIBLE_SEATS = 63;   // 可见性掩码是非负 i64
+static_assert(MAXP >= 10 && MAXP <= MAX_VISIBLE_SEATS, "unsupported player capacity");
 constexpr i64 TICKS = 20;          // 每秒步数
 constexpr i64 FULL = 36000;        // 一圈
 constexpr i64 CELL = 500;          // 格子边长（毫米）；程序勿写死格子尺寸
@@ -208,6 +215,7 @@ constexpr int MODE_PLAYERS[6] = {2, 4, 8, 10, 10, 10};
 struct Config {
     // 比赛
     i64 mode = 0;            // 0 = 1v1，1 = 四人各自为战，2 = 4v4
+    i64 clones = 0, solo_side = 0;  // 歼灭挑战：一人对 clones 人，0 表示普通赛制
     i64 steps = 800;         // 一小局最多多少步（40 秒）
     i64 delay = 4;           // 反应延迟：别人和别人的镖，程序看到的是几步以前的样子
     // 角色
@@ -281,7 +289,12 @@ struct Config {
     }
     bool set(const std::string& key, const std::string& val);
     std::string cfg_line() const;
-    int nplayers() const { return MODE_PLAYERS[iclamp(mode, 0, 5)]; }
+    int nplayers() const { return clones ? int(clones + 1) : MODE_PLAYERS[iclamp(mode, 0, 5)]; }
+    int left_size() const { return clones ? int(solo_side ? clones : 1) : nplayers() / 2; }
+    int team_for(int seat) const {
+        if (mode == M_DUEL || mode == M_FFA) return seat;
+        return seat < left_size() ? 0 : 1;
+    }
     i64 cstart() const { return col_start; }
     i64 cevery() const { return col_every; }
 };
@@ -308,6 +321,7 @@ inline const std::vector<CfgItem>& cfg_items() {
         {"CLASH", &Config::clash}, {"DASH_SLASH", &Config::dash_slash},
         {"RESPAWN", &Config::respawn}, {"CAPTURE", &Config::capture}, {"KING_LIVES", &Config::king_lives}, {"KING_INV", &Config::king_inv},
         {"MSG_MAX", &Config::msg_max}, {"SPAWN_JIT", &Config::spawn_jit},
+        {"CLONES", &Config::clones}, {"SOLO_SIDE", &Config::solo_side},
     };
     return v;
 }
@@ -329,6 +343,7 @@ inline bool Config::set(const std::string& key, const std::string& val) {
 inline std::string Config::cfg_line() const {
     std::string o;
     for (const CfgItem& it : cfg_items()) {
+        if (!clones && (it.f == &Config::clones || it.f == &Config::solo_side)) continue;
         if (mode < M_ELIM && (it.f == &Config::respawn || it.f == &Config::capture || it.f == &Config::king_lives || it.f == &Config::king_inv)) continue;
         if (!o.empty()) o += ' ';
         o += std::string(it.name) + "=" + std::to_string(this->*(it.f));
@@ -339,6 +354,10 @@ inline std::string Config::cfg_line() const {
 inline std::string cfg_problem(const Config& cf) {
     if (cf.respawn < 1 || cf.capture < 1 || cf.king_lives < 1 || cf.king_inv < 0) return "复活步数、翻点步数和命数至少为 1，无敌步数不能为负";
     if (cf.mode < 0 || cf.mode > 5) return "MODE 要在 0..5";
+    if (cf.clones < 0 || cf.clones >= MAXP || (cf.clones && cf.mode != M_ELIM))
+        return "克隆挑战需要 MODE=3 和 CLONES=1.." + std::to_string(MAXP-1);
+    if (cf.solo_side < 0 || cf.solo_side > 1 || (!cf.clones && cf.solo_side))
+        return "SOLO_SIDE 仅用于克隆挑战，0 为单人居左，1 为单人居右";
     if (cf.steps < 20 || cf.steps > 100000) return "STEPS 要在 20..100000";
     if (cf.delay < 0 || cf.delay > MAX_DELAY) return "DELAY 要在 0..20";
     if (cf.body_r < 100 || cf.body_r > CELL) return "BODY_R 要在 100..CELL（500毫米），保证3x3推墙邻域完整";
@@ -380,7 +399,10 @@ struct Map {
     std::vector<Deploy> deploy;
     std::vector<Point> points;
     bool in_deploy(int seat, i64 x, i64 y) const {
-        if (seat >= 5) { x = width() - x; y = height() - y; }
+        return in_side_deploy(seat >= 5, x, y);
+    }
+    bool in_side_deploy(int side, i64 x, i64 y) const {
+        if (side) { x = width() - x; y = height() - y; }
         for (const auto& z : deploy)
             if (x >= z.x0 && x <= z.x1 && y >= z.y0 && y <= z.y1) return true;
         return false;
@@ -1027,6 +1049,70 @@ struct Formation {
         }
         return f;
     }
+    // 容量查询和实际布阵使用同一顺序。追加一席不会挪动前面已有的队员。
+    static std::vector<std::pair<i64,i64>> clone_spawns(const Map& m, const Config& cf, int side, int count) {
+        std::vector<std::pair<i64,i64>> positions;
+        for (int slot = 0; slot < count && slot < 5; ++slot)
+            positions.emplace_back(m.spx[M_ELIM][side * 5 + slot], m.spy[M_ELIM][side * 5 + slot]);
+        if (int(positions.size()) == count) return positions;
+
+        // 先布在格心。用尽格心后，按手工布阵允许的 0.1 米精度补位，两侧按本地坐标解平手。
+        Deploy bounds{m.width(), m.height(), 0, 0};
+        for (const Deploy& z : m.deploy) {
+            bounds.x0 = imin(bounds.x0, z.x0); bounds.y0 = imin(bounds.y0, z.y0);
+            bounds.x1 = imax(bounds.x1, z.x1); bounds.y1 = imax(bounds.y1, z.y1);
+        }
+        struct Candidate {
+            i64 x, y, nearest;
+            void consider(i64 px, i64 py) {
+                const i64 dx = x - px, dy = y - py;
+                nearest = imin(nearest, dx*dx + dy*dy);
+            }
+        };
+        for (i64 spacing : {CELL, i64(100)}) {
+            const i64 offset = spacing == CELL ? CELL / 2 : 0;
+            const i64 x0 = imax(0, bounds.x0) / spacing * spacing + offset;
+            const i64 y0 = imax(0, bounds.y0) / spacing * spacing + offset;
+            std::vector<Candidate> candidates;
+            for (i64 local_y = y0; local_y <= imin(m.height(), bounds.y1); local_y += spacing)
+            for (i64 local_x = x0; local_x <= imin(m.width(), bounds.x1); local_x += spacing) {
+                const i64 x = side ? m.width() - local_x : local_x;
+                const i64 y = side ? m.height() - local_y : local_y;
+                if (!m.in_side_deploy(side, x, y)) continue;
+                const int terrain = cell_of_point(cf, m, x, y, 0);
+                if ((terrain != C_FLOOR && terrain != C_GRASS) || circle_hits_wall(m, cf.body_r, x, y)) continue;
+                Candidate point{x, y, m.width()*m.width() + m.height()*m.height()};
+                for (auto [px, py] : positions) point.consider(px, py);
+                if (point.nearest >= 1000*1000) candidates.push_back(point);
+            }
+            while (!candidates.empty()) {
+                const auto best = std::max_element(candidates.begin(), candidates.end(),
+                    [](const Candidate& a, const Candidate& b) { return a.nearest < b.nearest; });
+                if (best->nearest < 1000*1000) break;
+                positions.emplace_back(best->x, best->y);
+                if (int(positions.size()) == count) return positions;
+                for (auto& point : candidates) point.consider(best->x, best->y);
+            }
+        }
+        return positions;
+    }
+    static Formation defaults(const Map& m, const Config& cf) {
+        if (!cf.clones) return defaults(m, int(cf.mode));
+        Formation f;
+        f.king[1] = cf.left_size();
+        int k = 0;
+        for (int side = 0; side < 2; ++side) {
+            const int count = side == cf.solo_side ? 1 : int(cf.clones);
+            const auto spawns = clone_spawns(m, cf, side, count);
+            if (int(spawns.size()) != count) throw std::invalid_argument("地图布阵区容不下克隆队");
+            for (auto [x, y] : spawns) {
+                f.names[k] = std::to_string(k);
+                f.x[k] = x; f.y[k] = y;
+                ++k;
+            }
+        }
+        return f;
+    }
 };
 struct GameInfo {
     int king[2] = {-1,-1};
@@ -1111,7 +1197,7 @@ struct Game : Scoreboard {
             if (!cf.custom_start && cf.col_start == 240) cf.col_start = 300;
             if (!cf.custom_jitter && cf.spawn_jit == 1000) cf.spawn_jit = 500;
         }
-        formation = f ? *f : Formation::defaults(*map, int(cf.mode));
+        formation = f ? *f : Formation::defaults(*map, cf);
         init_players();
         hist = std::make_shared<std::vector<Snap>>(size_t(iclamp(cf.delay, 0, MAX_DELAY) + 1));
         snapshot();
@@ -1144,7 +1230,9 @@ struct Game : Scoreboard {
     // 任何一个出生点挪完站不住（圆心不在地面 / 草丛，或碰到墙）就换下一个偏移，试 32 次都不行就不挪。
     static void jitter_spawns(const Config& cf, const Map& m, u64 seed, i64* sx, i64* sy, const Formation* f = nullptr) {
         const int md = int(iclamp(cf.mode, 0, 5));
-        const int np = MODE_PLAYERS[md];
+        const int np = cf.nplayers();
+        Formation defaults;
+        if (cf.clones && !f) { defaults = Formation::defaults(m, cf); f = &defaults; }
         for (int k = 0; k < np; ++k) {
             sx[k] = f ? f->x[k] : m.spx[md][k];
             sy[k] = f ? f->y[k] : m.spy[md][k];
@@ -1158,7 +1246,15 @@ struct Game : Scoreboard {
                     const i64 x = sx[k] + rng.range(-cf.spawn_jit, cf.spawn_jit);
                     const i64 y = sy[k] + rng.range(-cf.spawn_jit, cf.spawn_jit);
                     const int terrain = cell_of_point(cf, m, x, y, 0);
-                    if ((terrain == C_FLOOR || terrain == C_GRASS) && m.in_deploy(k, x, y) && !circle_hits_wall(m, cf.body_r, x, y)) {
+                    if (cf.clones) {
+                        bool overlaps = false;
+                        for (int q = 0; q < np; ++q) if (q != k) {
+                            const i64 dx = x - sx[q], dy = y - sy[q];
+                            if (dx*dx + dy*dy < 4*cf.body_r*cf.body_r) { overlaps = true; break; }
+                        }
+                        if (overlaps) continue;
+                    }
+                    if ((terrain == C_FLOOR || terrain == C_GRASS) && m.in_side_deploy(cf.team_for(k), x, y) && !circle_hits_wall(m, cf.body_r, x, y)) {
                         sx[k] = x; sy[k] = y;
                         break;
                     }
@@ -1203,7 +1299,7 @@ struct Game : Scoreboard {
             P.y = spy[k];
             P.px = P.x;
             P.py = P.y;
-            P.team = cf.mode == M_DUEL ? k : cf.mode == M_FFA ? k : (k < n / 2 ? 0 : 1);
+            P.team = cf.team_for(k);
             if (cf.mode == M_KING && formation.king[P.team] == k) P.lives = cf.king_lives;
             P.face = iatan2(m.height() / 2 - P.y, m.width() / 2 - P.x);  // 面向场地中心
             d[k] = Dart();

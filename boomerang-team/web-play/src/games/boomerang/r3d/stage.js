@@ -2,7 +2,7 @@
 // 第 12 集加：国王王冠、占点圈、每条命各一套被切开的两截。网站加：0.2 秒 AI 延迟残影（ghost）、"和 AI 一样晚看到对手"的逐座位时差。
 import * as THREE from 'three';
 import { Animator, INTRO, OUTRO } from './pose.js';
-import { VoxRig, makeDart, setObjColor } from './char2.js';
+import { VoxRig, makeDart, setObjColor, disposeMeshes } from './char2.js';
 import { FX } from './fx2.js';
 import { Points } from './modes.js';
 import { D_OUT } from './rp.js';
@@ -86,11 +86,12 @@ export class Stage {
     const root = this.root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
     this.A = new Animator(rp, keys);
     const team = rp.mode >= 2;
+    const geometryCache = new Map();
     this.rigs = []; this.colors = colors.slice();
     for (let k = 0; k < rp.n; k++) {
       const tc = team ? teamHex[rp.players[k][1]] || null : null;
       const crown = rp.mode === 5 && rp.kings.includes(k);
-      this.rigs.push(new VoxRig(root, keys[k], this.colors[k], tc, tc, { crown }));
+      this.rigs.push(new VoxRig(root, keys[k], this.colors[k], tc, tc, { crown, geometryCache }));
     }
     this.darts = []; this.blurs = []; this.trails = []; this.dashes = [];
     for (let k = 0; k < rp.n; k++) {
@@ -118,18 +119,25 @@ export class Stage {
 
   setGhosts(on) {
     if (on && !this.ghosts) {
-      this.ghosts = this.rp.players.map((_, k) => ({ rig: new VoxRig(this.root, this.keys[k], this.colors[k], null, null, { ghost: true, crown: this.rp.mode === 5 && this.rp.kings.includes(k) }), line: ghostLine() }));
+      const geometryCache = new Map();
+      this.ghosts = this.rp.players.map((_, k) => ({ rig: new VoxRig(this.root, this.keys[k], this.colors[k], null, null, { ghost: true, crown: this.rp.mode === 5 && this.rp.kings.includes(k), geometryCache }), line: ghostLine() }));
       for (const g of this.ghosts) this.root.add(g.line);
     } else if (!on && this.ghosts) {
-      for (const g of this.ghosts) { g.rig.dispose(); this.root.remove(g.line); }
+      const released = new Set();
+      for (const g of this.ghosts) {
+        g.rig.dispose(released);
+        this.root.remove(g.line);
+        disposeMeshes(g.line, released);
+      }
       this.ghosts = null;
     }
   }
 
   dispose(scene) {
-    for (const r of this.rigs) r.dispose();
+    const released = new Set();
+    for (const r of this.rigs) r.dispose(released);
     this.setGhosts(false);
-    this.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    disposeMeshes(this.root, released);
     scene.remove(this.root);
   }
 

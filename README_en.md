@@ -34,7 +34,7 @@ Other top-level folders:
 | [`art/`](art/README_en.md) | Character illustrations, expression sheets, image-generation prompts and scripts, from episode 10 on |
 | [`characters/`](characters/README_en.md) | Voxel characters for each AI (models, voxel data, previews) |
 | [`audio/`](audio/README_en.md) | Music and sound-effect track list with sources, text-to-speech voices, prompts and settings, per-line tone sheet |
-| `start.cmd`, `start.sh`, `start.py` | One-click menu (Chinese): watch replays, challenge the AIs with your bot, submit, check your setup (episodes 1–7 for now) |
+| `start.cmd`, `start.sh`, `start.py` | Chinese menu for episode 1–7 replays and bot challenges, submissions, and setup checks. Choose 5 for the [GPT Astra clone challenge](boomerang-team/README_en.md#gpt-astra-clone-challenge) from episode 12. |
 
 ## Watch and play
 

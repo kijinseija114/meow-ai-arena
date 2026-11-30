@@ -64,6 +64,8 @@ npm run dev      # 默认监听 http://localhost:4374/ep11/
 npm run build    # TypeScript 检查 + Vite 打包输出至 dist/
 ```
 
+**团体赛 Astra 离线回放库**使用本地逐帧 TXT。将与[抽样清单](../results/克隆挑战/team-max-replays/manifest.json)匹配的 TXT 放在清单各条目指定的相对路径，准备好第 2 步的静态数据和第 5 步的火山口场景后，在本目录运行 `node scripts/build-clone-gallery.mjs`。脚本生成 `../challenge-runs/replay-examples/team-max-clones-3d.html`，双击即可按对手查看胜局和负局。
+
 ### 5. 可选：重新生成 3D 场景包（`scripts/data/ep11_r3d/scenes/`）
 
 为控制仓库体积，13 张地图的高精度 3D 场景网格包（共约 31.7 MB 的 `.bin.br` / `.json` / `.webp`）未提交入库。装好 Blender 5.2 与渲染器依赖（见 [`../renderer/README.md`](../renderer/README.md) 和 [`../../boomerang/renderer/README.md`](../../boomerang/renderer/README.md)）后，可按 [`scripts/ep11-r3d/README.md`](scripts/ep11-r3d/README.md) 的命令从正片渲染器完整重新生成：

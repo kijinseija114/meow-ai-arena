@@ -1,4 +1,4 @@
-"""meow-ai-arena 入口菜单：看回放、用你的 bot 挑战 AI、投稿、检查环境。
+"""meow-ai-arena 入口菜单：看回放、挑战 AI、运行克隆挑战、投稿、检查环境。
 
 Windows 双击 start.cmd，macOS / Linux 运行 sh start.sh，或直接 python start.py。
 """
@@ -127,15 +127,20 @@ def submit():
         webbrowser.open(path.as_uri())
 
 
+def clone_challenge():
+    folder = ROOT / "boomerang-team"
+    subprocess.call([sys.executable, "-X", "utf8", str(folder / "clone_challenge.py")], cwd=folder)
+
+
 def main():
     print("=" * 56 + "\n  meow-ai-arena · AI 算法对抗大赛\n" + "=" * 56)
     while True:
-        print("\n  1. 看 AI 对战回放\n  2. 用你的 bot 挑战 AI\n  3. 检查环境\n  4. 投稿（把你的作品交到社区榜）\n  0. 退出")
-        c = ask("选择：", ["1", "2", "3", "4", "0"])
+        print("\n  1. 看 AI 对战回放\n  2. 用你的 bot 挑战 AI\n  3. 检查环境\n  4. 投稿（把你的作品交到社区榜）\n  5. 回旋镖 · GPT Astra 克隆挑战（全部 12 位对手）\n  0. 退出")
+        c = ask("选择：", ["1", "2", "3", "4", "5", "0"])
         if c == "0":
             return
         try:
-            {"1": watch, "2": challenge, "3": check, "4": submit}[c]()
+            {"1": watch, "2": challenge, "3": check, "4": submit, "5": clone_challenge}[c]()
         except (KeyboardInterrupt, EOFError):
             print("\n已取消。")
 

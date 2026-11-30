@@ -84,3 +84,7 @@ boomerang/workspace/_dart_box/
 # 第 12 集回旋镖团队赛：渲染器的缓存和中间帧、裁判的沙箱目录
 boomerang-team/renderer/work/
 boomerang-team/workspace/_dart_box/
+
+# 克隆挑战的本地剪辑素材和逐帧回放
+/boomerang-team/exports/
+/boomerang-team/results/克隆挑战/team-max-replays/replays/

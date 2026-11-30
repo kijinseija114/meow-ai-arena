@@ -42,6 +42,31 @@ python match.py team weak --vs mid --map caldera --games 4
 
 To watch replays without installing anything, open [`workspace/viewer.html`](workspace/viewer.html) in a browser and drag in any `.txt` file from [`replays/`](replays/README.md). To render 1080p videos with Blender 5.2, see [`renderer/README.md`](renderer/README.md).
 
+### GPT Astra clone challenge
+
+GPT-6.2 Astra plays alone on Caldera against each of the other 12 contestants. Each opponent starts at 1v1. A stage lasts 64 games across 32 seeds, with sides swapped for each seed. At 33 or more Astra wins, the next stage adds one clone of that opponent. At 32 or fewer, that opponent's challenge ends. A draw counts as one of the 64 games and gives Astra zero wins. The current Caldera formation can fit 39 clones on either side. After 1v39, there is no legal spawn left to add another clone while keeping the existing positions.
+
+Astra and the nine opponents with team versions use their final Episode 12 programs. Qwen4-Max, MiMo V2.6 Pro and Doubao use their qualifier strategies with Team Fable's radio protocol. Each clone runs a separate instance of the same program and receives its teammates' broadcasts on the following tick.
+
+On Windows, choose **5** in the root `start.cmd` menu to play all opponents. You can also run either command from the repository root with Python and MinGW-w64 g++. The script compiles the programs automatically.
+
+```bash
+python boomerang-team/clone_challenge.py
+python boomerang-team/clone_challenge.py --opponent fable --workers 4 --replays
+```
+
+The second command plays only Fable and saves replays. The script prints its results directory under `boomerang-team/challenge-runs/`. Open `summary.json` for stage outcomes, wins, draws and losses, or a stage's `games.jsonl` for individual game records. Drag a replay into the [team-match viewer](workspace/viewer.html) to watch it.
+
+**To retest Kimi's individual qualifier entry**, run this command from the repository root.
+
+```bash
+python boomerang-team/clone_challenge.py --opponent kimi-solo
+```
+
+`kimi-solo` uses Kimi's Episode 11 strategy with Team Fable's radio protocol. Select `--opponent kimi` to run the Episode 12 team entry, the Kimi version in the default roster of 12 opponents. Both versions play on Caldera with the same 32 seeds and swapped sides. Each stage takes 64 games, and Astra needs 33 wins to advance. The qualifier retest writes its own results directory.
+
+The clone challenge results include an [opponent overview](results/克隆挑战/对手总览.csv), [per-stage statistics](results/克隆挑战/逐档统计.csv), [game records](results/克隆挑战/逐局记录.csv), and a [relative strength report](results/克隆挑战/克隆挑战相对战力表与计算原理.pdf). The [sampling manifest](results/克隆挑战/team-max-replays/manifest.json) records the highest-stage samples and replay verification results. With the matching replay TXT files on hand, follow the [offline gallery instructions](web-play/README.md) to build the 3D gallery locally.
+
 ## Video
 
 Bilibili: https://www.bilibili.com/video/BV1X41uzyEgi

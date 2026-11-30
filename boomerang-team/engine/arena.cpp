@@ -1106,14 +1106,17 @@ std::string load_side(const Job& job, int side, dart::Formation& out) {
     // 公开材料中的对方站位按接收方在左写，对方自己的常规布阵按自己在左写。
     const bool opponent_view = !positions;
     if (opponent_view) positions = root.get("对方站位");
-    if (!positions || !positions->is_obj() || positions->size() != 5) return "站位必须含五个姓名";
+    const int first = side ? job.cfg.left_size() : 0;
+    const int end = side ? job.cfg.nplayers() : job.cfg.left_size();
+    if (!positions || !positions->is_obj() || int(positions->size()) != end-first)
+        return "站位必须含本队全部 " + std::to_string(end-first) + " 个姓名";
     auto candidate = out;
-    bool seen[5]{};
+    bool seen[MAXP]{};
     for (const auto& entry : positions->o) {
-        int k = side*5;
-        while (k < side*5+5 && job.name[k] != entry.first) ++k;
-        if (k == side*5+5 || seen[k%5]) return "站位姓名缺失或重复";
-        seen[k%5] = true;
+        int k = first;
+        while (k < end && job.name[k] != entry.first) ++k;
+        if (k == end || seen[k]) return "站位姓名缺失或重复";
+        seen[k] = true;
         const auto& pos = entry.second;
         if (!pos.is_arr() || pos.size() != 2) return "坐标需要两个数";
         i64 xy[2]{};
@@ -1126,20 +1129,20 @@ std::string load_side(const Job& job, int side, dart::Formation& out) {
         i64 x = rotate ? job.map->width() - xy[0] : xy[0];
         i64 y = rotate ? job.map->height() - xy[1] : xy[1];
         const auto terrain = dart::cell_of_point(job.cfg, *job.map, x, y, 0);
-        if (!job.map->in_deploy(k,x,y) || (terrain != dart::C_FLOOR && terrain != dart::C_GRASS) ||
+        if (!job.map->in_side_deploy(side,x,y) || (terrain != dart::C_FLOOR && terrain != dart::C_GRASS) ||
             dart::circle_hits_wall(*job.map,job.cfg.body_r,x,y)) return "站位离开布阵区或无法站立";
         candidate.x[k] = x; candidate.y[k] = y;
     }
-    for (int k = side*5; k < side*5+5; ++k)
-        for (int q = side*5; q < k; ++q) {
+    for (int k = first; k < end; ++k)
+        for (int q = first; q < k; ++q) {
             const i64 dx = candidate.x[k] - candidate.x[q], dy = candidate.y[k] - candidate.y[q];
             if (dx*dx + dy*dy < 1000000) return "两名队员间距不足一米";
         }
     if (job.cfg.mode == dart::M_KING) {
         const auto name = root.str("国王","");
-        int k = side*5;
-        while (k < side*5+5 && job.name[k] != name) ++k;
-        if (k == side*5+5) return "国王须为本队成员";
+        int k = first;
+        while (k < end && job.name[k] != name) ++k;
+        if (k == end) return "国王须为本队成员";
         candidate.king[side] = k;
     }
     out = std::move(candidate);
@@ -1148,7 +1151,12 @@ std::string load_side(const Job& job, int side, dart::Formation& out) {
 std::string play_game(const Job& job, std::string* summary = nullptr) {
     PoolSlot pool(g_lim.sandbox);
     const bool want_replay = !job.replay.empty();
-    auto formation = dart::Formation::defaults(*job.map, int(job.cfg.mode));
+    dart::Formation formation;
+    try {
+        formation = dart::Formation::defaults(*job.map, job.cfg);
+    } catch (const std::invalid_argument& e) {
+        fatal(job.map->name + "：" + e.what());
+    }
     std::string rejected[2];
     if (job.cfg.mode >= dart::M_ELIM) {
         std::copy_n(job.name, job.cfg.nplayers(), formation.names);
@@ -1433,6 +1441,7 @@ int usage() {
                  "  arena play <exe路径> <exe路径> [...]（个数 = 该形式的人数：MODE 0 → 2，1 → 4，2 → 8，3 到 5 → 10；顺序 = 座位）\n"
                  "             [--seed S] [--mode 0..5] [--names n0,n1,...] [--replay 文件] [--json 文件] [共同选项]\n"
                  "             （地图用共同选项 --map 文件；种子决定出生点抖动）\n"
+                 "  arena clone-capacity --map 地图文件（两侧均可布下的克隆人数，用于分档编译）\n"
                  "  arena batch [--workers K] [--replay-dir 目录] [共同选项] < 任务\n"
                  "      任务行：BOT <编号> <名字> <exe>   BOTCMD <编号> <名字> <命令行>\n"
                  "              GAME <局号> <种子> <编号,编号,...> [KEY=VAL ...] [FORMATION0=文件 FORMATION1=文件 PLAN0=文件 PLAN1=文件] [MAP=地图文件（到行尾）]\n"
@@ -1782,6 +1791,18 @@ int main() {
     const Args a = get_args();
     if (a.u.size() < 2) return usage();
     const std::string cmd = a.u[1];
+    if (cmd == "clone-capacity") {
+        if (a.u.size() != 4 || a.u[2] != "--map") return usage();
+        dart::Config cfg;
+        cfg.select_mode(dart::M_ELIM);
+        const auto map = load_map(abs_path(a.w[3]));
+        need_mode(map, cfg, "");
+        int capacity = dart::MAX_VISIBLE_SEATS - 1;
+        for (int side = 0; side < 2; ++side)
+            capacity = int(dart::Formation::clone_spawns(*map, cfg, side, capacity).size());
+        std::printf("%d\n", capacity);
+        return 0;
+    }
     if (cmd == "__probe") return int(PROBE_EXIT);  // 沙箱试运行（见 probe_box_root）
     if (cmd == "sandbox-clean") {
         std::vector<std::unique_ptr<PoolSlot>> locks;

@@ -38,22 +38,27 @@ export function botById(d: Ep11Data, id: string): BotMeta | undefined {
   return d.bots.find(b => b.id === id);
 }
 
+function playerKey(name: string): string {
+  const key = name.trim().toLowerCase().replace(/-t$/, '').replace(/\d+$/, '');
+  return /^astra[-_]?exrl$/.test(key) ? 'astra_exrl' : key;
+}
+
 export function charKeyForName(name: string): string {
-  const k = name.toLowerCase().replace(/-t$/, '');
+  const k = playerKey(name);
   const map: Record<string, string> = {
-    astra: 'astra', sol: 'sol', fable: 'fable', opus: 'opus',
+    astra: 'astra', astra_exrl: 'astra_exrl', sol: 'sol', fable: 'fable', opus: 'opus',
     carbon: 'gemini', hydrogen: 'gemini_s', gemini: 'gemini', gemini_s: 'gemini_s',
     grok: 'grok', glm: 'glm', deepseek: 'deepseek', kimi: 'kimi',
     qwen: 'qwen', '千问': 'qwen', mimo: 'mimo', doubao: 'doubao', '豆包': 'doubao',
     strong: 'opus', mid: 'sol', weak: 'doubao', human: 'astra', '你': 'astra',
   };
-  return map[k] || map[k.replace(/\d+$/, '')] || 'astra';
+  return map[k] || 'astra';
 }
 
 export function colorForName(name: string, fallback = '#10C08A'): string {
-  const k = name.toLowerCase().replace(/-t$/, '').replace(/\d+$/, '');
+  const k = playerKey(name);
   const map: Record<string, string> = {
-    astra: '#10C08A', fable: '#FF7A2F', opus: '#E0553B', carbon: '#5E7CE2',
+    astra: '#10C08A', astra_exrl: VOX_COLOR.astra_exrl, fable: '#FF7A2F', opus: '#E0553B', carbon: '#5E7CE2',
     sol: '#F5B82E', hydrogen: '#7B6BFF', grok: '#F0A500', glm: '#3699FF',
     deepseek: '#2F6BFF', kimi: '#2EC4E6', qwen: '#8E6BF5', mimo: '#FF6B8A',
     doubao: '#FF5A4E', strong: '#DA5C44', mid: '#488AC6', weak: '#6E8CA5',
@@ -63,7 +68,8 @@ export function colorForName(name: string, fallback = '#10C08A'): string {
 }
 
 export function avatarForName(name: string): string {
-  const k = name.toLowerCase().replace(/-t$/, '').replace(/\d+$/, '');
+  const k = playerKey(name);
+  if (k === 'astra_exrl') return 'ep11/astra_exrl';
   const valid = new Set(['astra', 'sol', 'fable', 'opus', 'carbon', 'hydrogen', 'grok', 'glm', 'deepseek', 'kimi', 'qwen', 'mimo', 'doubao', 'weak', 'mid', 'strong', 'human']);
   if (valid.has(k)) return `ep11/${k}`;
   if (k === '千问') return 'ep11/qwen';
@@ -169,12 +175,12 @@ export const SQUAD_MATES = ['sol', 'hydrogen', 'grok'];
 
 /** 正片体素小人的主色（脚下色环、镖、拖尾；照正片 srcoxchars 各角色的 COLOR） */
 export const VOX_COLOR: Record<string, string> = {
-  astra: '#12B886', sol: '#7FE0A8', fable: '#9E2340', opus: '#FFA436', gemini: '#E8459B', grok: '#FFD43B', kimi: '#5DC8F8',
+  astra: '#12B886', astra_exrl: '#977BC7', sol: '#7FE0A8', fable: '#9E2340', opus: '#FFA436', gemini: '#E8459B', grok: '#FFD43B', kimi: '#5DC8F8',
   deepseek: '#1B4FD8', doubao: '#F0504A', qwen: '#8A6AF2', mimo: '#FF6900', glm: '#8892A8', gemini_s: '#FFA6D6',
 };
-/** 可以选作"你的造型"的 13 位 */
+/** 可以选作"你的造型"的角色 */
 export const VOX_KEYS: [string, string][] = [
-  ['astra', 'Astra'], ['sol', 'Sol'], ['fable', 'Fable'], ['opus', 'Opus'], ['gemini', 'Carbon'], ['gemini_s', 'Hydrogen'], ['grok', 'Grok'],
+  ['astra', 'Astra'], ['astra_exrl', 'Astra EXRL'], ['sol', 'Sol'], ['fable', 'Fable'], ['opus', 'Opus'], ['gemini', 'Carbon'], ['gemini_s', 'Hydrogen'], ['grok', 'Grok'],
   ['kimi', 'Kimi'], ['deepseek', 'DeepSeek'], ['doubao', '豆包'], ['qwen', '千问'], ['mimo', 'MiMo'], ['glm', 'GLM'],
 ];
 export const YOU_COLOR = '#F5A524';

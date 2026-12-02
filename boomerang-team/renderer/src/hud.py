@@ -92,8 +92,9 @@ def avatar(key, size, dead=False):
     k = (key, size, dead)
     if k in _AV:
         return _AV[k]
-    if key in _AVF:
-        im = Image.open(_AVF[key]).convert("RGBA").resize((size * 3, size * 3), Image.LANCZOS)
+    if key in _AVF or ART_TWEAK[key] is None:
+        path = _AVF[key] if key in _AVF else os.path.join(ART, ART_FILES[key])
+        im = Image.open(path).convert("RGBA").resize((size * 3, size * 3), Image.LANCZOS)
         if dead:
             g = im.convert("L").convert("RGBA")
             im = Image.blend(g, Image.new("RGBA", g.size, (240, 236, 230, 255)), 0.35)

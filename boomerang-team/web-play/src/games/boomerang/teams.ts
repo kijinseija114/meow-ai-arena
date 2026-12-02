@@ -3,6 +3,7 @@
 // 所以 HUD、3D 底圈、旗帜、占点颜色一律先过 teamSlot() 换算成“显示位”（0 = 左 / 蓝，1 = 右 / 红）。
 // 不含 Astra / Fable 的对局（第 11 集 4v4 用陪练等）：原始 0 号队在左（蓝队）、1 号队在右（红队）。
 import type { ParsedReplay } from './types';
+import { charKeyForName } from './data';
 
 export const TEAM_HEX = ['#2E8CFF', '#FF5B4D'] as const;
 
@@ -15,10 +16,13 @@ const PRETTY: Record<string, string> = {
 /** 回放文件里的选手名是小写 id（astra / glm …），显示时换成正式写法 */
 export function displayName(name: string): string {
   const k = name.toLowerCase().replace(/-t$/, '');
+  if (charKeyForName(k) === 'astra_exrl') return 'Astra EXRL';
   return PRETTY[k] || name;
 }
 
-const keyOf = (p: { name: string; botId?: string }) => (p.botId || p.name || '').toLowerCase();
+const hasCaptain = (rp: ParsedReplay, team: number, key: string) => rp.players.some(
+  p => p.team === team && p.charKey !== 'astra_exrl' && (p.botId || p.name || '').toLowerCase().startsWith(key),
+);
 
 const slotCache = new WeakMap<ParsedReplay, [number, number]>();
 
@@ -26,7 +30,7 @@ const slotCache = new WeakMap<ParsedReplay, [number, number]>();
 export function teamSlots(rp: ParsedReplay): [number, number] {
   let s = slotCache.get(rp);
   if (s) return s;
-  const has = (t: number, k: string) => rp.players.some(p => p.team === t && keyOf(p).startsWith(k));
+  const has = (t: number, k: string) => hasCaptain(rp, t, k);
   let swap = false;
   if (has(1, 'astra') && !has(0, 'astra')) swap = true;
   else if (!has(0, 'astra') && !has(1, 'astra') && has(0, 'fable') && !has(1, 'fable')) swap = true;
@@ -41,8 +45,8 @@ export const teamHex = (rp: ParsedReplay, team: number) => TEAM_HEX[teamSlot(rp,
 /** 原始 team 编号对应的队名（Astra 队 / Fable 队；都不含时按显示位叫蓝队 / 红队） */
 export function teamName(rp: ParsedReplay, team: number): string {
   const t = team & 1;
-  if (rp.players.some(p => p.team === t && keyOf(p).startsWith('astra'))) return 'Astra 队';
-  if (rp.players.some(p => p.team === t && keyOf(p).startsWith('fable'))) return 'Fable 队';
+  if (hasCaptain(rp, t, 'astra')) return 'Astra 队';
+  if (hasCaptain(rp, t, 'fable')) return 'Fable 队';
   return teamSlot(rp, t) === 0 ? '蓝队' : '红队';
 }
 

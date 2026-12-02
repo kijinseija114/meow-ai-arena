@@ -7,7 +7,7 @@ import importlib
 
 KEYS = ["astra", "sol", "fable", "opus", "gemini", "grok", "kimi", "deepseek", "doubao", "qwen", "mimo", "glm"]
 # 不在正赛 12 人名单里、但能用 --roster 点名上场 / 出预览的扩展角色
-EXTRA = ["gemini_s"]
+EXTRA = ["gemini_s", "astra_exrl"]
 # 规则演示用的示范小人：不是选手，不进信息栏、阵容图；--roster 能点名
 DEMO = ["demo_red", "demo_blue"]
 ALL = KEYS + EXTRA + DEMO

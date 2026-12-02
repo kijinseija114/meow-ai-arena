@@ -6,19 +6,20 @@ import os
 import voxchars
 
 ORDER12 = list(voxchars.KEYS)
-EXTRA = list(voxchars.EXTRA)          # 名单外、可点名上场的角色（小 Gemini）
+EXTRA = list(voxchars.EXTRA)          # 名单外、可点名上场的角色
 SMOOTH8 = ["claude", "gpt", "gemini", "doubao", "kimi", "deepseek", "grok", "hunyuan"]
 TO_VOXEL = {"claude": "opus", "gpt": "astra"}       # 旧名字在像素造型里对应谁
 TO_SMOOTH = {"opus": "claude", "astra": "gpt"}      # 新名字在旧造型里对应谁
 ART12 = {"astra": "GPT_大_Astra.png", "sol": "GPT_小_Sol.png", "fable": "Fable.png", "opus": "Claude_大_Opus.png",
          "gemini": "Gemini.png", "grok": "Grok.png", "kimi": "Kimi.png", "deepseek": "DeepSeek.png", "doubao": "豆包.png",
-         "qwen": "Qwen_千问.png", "mimo": "小米MiMo.png", "glm": "GLM.png", "gemini_s": "Gemini_小.png"}
-# 头像裁切微调：(横向偏移, 纵向偏移, 缩放)，单位是自动估出来的头的大小
+         "qwen": "Qwen_千问.png", "mimo": "小米MiMo.png", "glm": "GLM.png", "gemini_s": "Gemini_小.png",
+         "astra_exrl": os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "custombots", "astra-exrl_头像.png"))}
+# 立绘按 (横向偏移, 纵向偏移, 缩放) 裁切，单位是头部大小；None 表示使用已裁好的完整头像。
 ART_TWEAK12 = {"astra": (0.05, 0.08, 0.8), "sol": (0.0, 0.17, 0.95), "fable": (0.0, 0.1, 0.84), "opus": (0.03, 0.04, 0.84),
                "gemini": (0.0, 0.08, 0.82), "grok": (0.0, 0.07, 0.82), "kimi": (0.0, 0.07, 0.82),
                "deepseek": (0.3, 0.16, 0.82), "doubao": (0.0, 0.0, 0.9), "qwen": (0.22, 0.08, 0.84),
                "mimo": (0.2, 0.03, 0.88), "glm": (0.0, 0.12, 0.84),
-               "gemini_s": (0.0, 0.08, 0.82)}
+               "gemini_s": (0.0, 0.08, 0.82), "astra_exrl": None}
 
 
 def style():
@@ -64,18 +65,26 @@ LABEL12 = {"gemini": "Carbon", "gemini_s": "Hydrogen"}
 # 回放里 PLAYER 的名字（不分大小写）→ 造型；对不上的名字不自动对应
 NAME_KEY = {"astra": "astra", "sol": "sol", "hydrogen": "gemini_s", "grok": "grok", "kimi": "kimi",
             "fable": "fable", "opus": "opus", "carbon": "gemini", "glm": "glm", "deepseek": "deepseek",
-            "qwen": "qwen", "千问": "qwen", "mimo": "mimo", "doubao": "doubao", "豆包": "doubao"}
+            "qwen": "qwen", "千问": "qwen", "mimo": "mimo", "doubao": "doubao", "豆包": "doubao",
+            "astra-exrl": "astra_exrl", "astra_exrl": "astra_exrl", "astraexrl": "astra_exrl"}
+
+
+def _player_key(name):
+    name = name.strip().lower()
+    key = NAME_KEY.get(name.rstrip("0123456789"))
+    return key if key == "astra_exrl" else NAME_KEY.get(name)
 
 
 def roster_from_names(players):
-    """回放的 PLAYER 名字全都认得 → 按名字给出造型名单；否则 None。"""
-    keys = []
-    for (_, _, nm) in players:
-        k = NAME_KEY.get(nm.strip().lower()) or NAME_KEY.get(nm.strip())
-        if k is None:
-            return None
-        keys.append(k)
-    return keys
+    """按 PLAYER 名字选择造型。社区 EXRL 对局中，未知选手沿用其席位的默认造型。"""
+    keys = [_player_key(nm) for _, _, nm in players]
+    if all(keys):
+        return keys
+    if "astra_exrl" in keys:
+        defaults = default_roster(len(players))
+        return [key or NAME_KEY.get(nm.strip().lower().rstrip("0123456789")) or defaults[slot]
+                for key, (slot, _, nm) in zip(keys, players)]
+    return None
 
 
 def default_roster_10():
@@ -99,7 +108,7 @@ def _team_keys(roster, players, team):
             continue
         if roster and s < len(roster):
             ks.add(roster[s])
-        ks.add(NAME_KEY.get(nm.strip().lower(), nm.strip().lower()))
+        ks.add(_player_key(nm) or nm.strip().lower())
     return ks
 
 

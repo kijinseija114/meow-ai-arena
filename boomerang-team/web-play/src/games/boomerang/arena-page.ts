@@ -32,6 +32,10 @@ interface SavedRatingSession { ts: number; count: 6 | 12 | 0; includeTeam: boole
 const LS_RATING_KEY = 'ep11_boomerang_rating_v1';
 const LS_PREF = 'ep11_boomerang_pref_v2';
 
+function arenaAvatar(id: string): string {
+  return id === 'ep11/astra_exrl' ? genUrl('ep11/vox/astra_exrl.png') : asset('img/avatars/' + id + '.webp');
+}
+
 const svg = (d: string) => `<svg class="bm-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICO = {
   play: svg('<path d="M5 3.5v9l7-4.5z" fill="currentColor" stroke="none"/>'),
@@ -205,7 +209,7 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
         label = byVer && ver(s) ? label + '·' + ver(s) : label + ' ' + (seen[label] = (seen[label] || 0) + 1);
       }
       const key = s.charKey || 'astra';
-      return { key, color: s.human ? YOU_COLOR : VOX_COLOR[key] || '#888', label, avatar: asset('img/avatars/' + (s.avatar || avatarForName(s.name)) + '.webp') };
+      return { key, color: s.human ? YOU_COLOR : VOX_COLOR[key] || '#888', label, avatar: arenaAvatar(s.avatar || avatarForName(s.name)) };
     });
   };
   const seatsFromReplay = (P: ParsedReplay, humanIdx = -1): SeatSpec[] => P.players.map((p, k) => {
@@ -723,7 +727,7 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
   human.edgeGuard = pref.guard !== false;
   const anchorOf = (id: string) => data.btAnchors[id]?.rating;
   const fmtR = (v?: number) => (v == null ? '' : (v > 0 ? '+' : '') + v.toFixed(0));
-  const avImg = (id: string, cls = 'av') => `<img class="${cls}" src="${asset('img/avatars/' + (botById(data, id)?.avatar || avatarForName(id)) + '.webp')}" alt="">`;
+  const avImg = (id: string, cls = 'av') => `<img class="${cls}" src="${arenaAvatar(botById(data, id)?.avatar || avatarForName(id))}" alt="">`;
   const botOptions = (sel: string, teamFirst = true) => {
     const g = (label: string, list: typeof data.bots) => `<optgroup label="${esc(label)}">${list.map((b) => `<option value="${b.id}"${b.id === sel ? ' selected' : ''}>${esc(b.name)}${anchorOf(b.id) != null ? '　' + fmtR(anchorOf(b.id)) : ''}</option>`).join('')}</optgroup>`;
     const solo = g('第 11 集海选原版（13 位）', data.bots.filter((b) => b.group === 'solo'));
@@ -903,7 +907,7 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
       </div>
       <div class="bm-card">
         <h3>实力分总榜（${board.length} 席）</h3>
-        <div class="bm-lb">${board.map((r, i) => `<div class="bm-lb-r${r.you ? ' you' : ''}"><span class="rk">${i + 1}</span><img src="${asset('img/avatars/' + r.avatar + '.webp')}" alt=""><span class="nm">${esc(r.name)}<i>${esc(r.version)}</i></span><span class="sc">${fmtR(r.rating)}</span></div>`).join('')}</div>
+        <div class="bm-lb">${board.map((r, i) => `<div class="bm-lb-r${r.you ? ' you' : ''}"><span class="rk">${i + 1}</span><img src="${arenaAvatar(r.avatar)}" alt=""><span class="nm">${esc(r.name)}<i>${esc(r.version)}</i></span><span class="sc">${fmtR(r.rating)}</span></div>`).join('')}</div>
       </div>`;
     sideEl.querySelectorAll<HTMLButtonElement>('[data-rcnt]').forEach((b) => b.onclick = () => { if (rating.active) return; rating.count = +b.dataset.rcnt! as 6 | 12 | 0; rating.schedule = buildRatingSchedule(rating.count, rating.includeTeam); renderRating(); ratingPreview(); });
     const pool = sideEl.querySelector<HTMLInputElement>('#rt-pool')!; pool.onchange = () => { rating.includeTeam = pool.checked; rating.schedule = buildRatingSchedule(rating.count, rating.includeTeam); renderRating(); };

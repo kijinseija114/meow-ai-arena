@@ -24,6 +24,10 @@
 
 和仓库其他部分一样以 [MIT 许可](../../LICENSE) 发布。署名：角色形象设计参考：小叶子XIYZ（B 站）；美术和制作：喵了个猫了个咪了个猫。体素小人不使用各家公司的商标图形；角色名里的模型名和公司名属于各自的权利人。
 
+## 自定义 Bot 小人
+
+[Astra EXRL 的模型 JSON](../../boomerang-team/custombots/astra-exrl.json) 可以在“管理 Bot”的模型栏导入。它沿用白龙小人的比例和三套表情，穿黑披肩与银扣白袍，身旁有一只蓝色云灵。[正面预览](../../boomerang-team/custombots/astra-exrl_正面.png) · [45° 预览](../../boomerang-team/custombots/astra-exrl_斜45.png) · [GLB 模型](../../boomerang-team/custombots/astra-exrl.glb)
+
 ## English
 
 The 13 voxel characters used in episode 11 (*Boomerang Brawl*), built from the [v2 character art](../../art/v2/README.md). This is a different kit from the episode-10 set one level up: smaller and more chibi, with three face sets and a "sliced in half" cut used when a boomerang hits. Definitions and rendering code live in [boomerang/renderer/src/](../../boomerang/renderer/README_en.md). Files per character: `.glb` model (one node per movable part, vertex colours, pivots at the joints), `.json` voxel data (readable with `voxkit.from_json`), and two 1024×1024 transparent previews. Exported with `export_voxchars.py`. MIT licensed; credit: Character design reference: 小叶子XIYZ (Bilibili); art and production: 喵了个猫了个咪了个猫.

@@ -1,7 +1,7 @@
 // 从仓库源码与 scripts/data/ 生成 public/gen/ep11/ 下的所有前端静态数据：
 //   - data.json（选手元数据、海选 BT 榜、1v1 矩阵、拍卖全记录、第 12 集 6 回合 & 3×3 矩阵 & 10 人贡献榜 & 实验 3 回炉升降榜、地图列表、精选回放清单）
 //   - maps/*.txt（官方地图与《纸上谈兵》团战地图，直接读取两个游戏的地图目录）
-//   - vox/<角色>.json（13 位体素小人）
+//   - vox/<角色>.json（正赛及扩展体素小人）
 //   - scenes/<图>.json/.bin/.webp（若已按 scripts/ep11-r3d/README.md 导出，自动解压复制）
 //   - replays/*.txt（12 局精选回放）
 //   - src/*.cpp.txt、src/dart.hpp.txt、RULES_ep11.md.txt、RULES_ep12.md.txt（源码浏览页用）
@@ -103,11 +103,14 @@ export default async function build() {
     console.log('[ep11] 未检测到 scripts/data/ep11_r3d/scenes/（3D 场景包不入库）；如需 3D 场景请按 scripts/ep11-r3d/README.md 导出。');
   }
 
-  // 3. 13 位体素小人
+  // 3. 正赛与扩展体素小人
   fs.rmSync(path.join(OUT, 'vox'), { recursive: true, force: true });
   fs.mkdirSync(path.join(OUT, 'vox'), { recursive: true });
   const charFiles = fs.readdirSync(path.join(R3D, 'vox'));
   for (const f of charFiles) fs.copyFileSync(path.join(R3D, 'vox', f), path.join(OUT, 'vox', f));
+  const customBots = path.join(ARENA_REPO, 'boomerang-team', 'custombots');
+  fs.copyFileSync(path.join(customBots, 'astra-exrl.json'), path.join(OUT, 'vox', 'astra_exrl.json'));
+  fs.copyFileSync(path.join(customBots, 'astra-exrl_头像.png'), path.join(OUT, 'vox', 'astra_exrl.png'));
 
   // 4. 精选回放
   const replays = readJson('data/replays.json');
@@ -254,7 +257,7 @@ export default async function build() {
   };
 
   writeOut('data.json', JSON.stringify(data));
-  console.log(`[ep11] data.json (${(fs.statSync(path.join(OUT, 'data.json')).size / 1024).toFixed(1)} KB), ${maps.length} maps, ${charFiles.length} vox, ${sceneCount} scenes, ${replays.length} replays, ${botMeta.length} bots`);
+  console.log(`[ep11] data.json (${(fs.statSync(path.join(OUT, 'data.json')).size / 1024).toFixed(1)} KB), ${maps.length} maps, ${charFiles.length + 1} vox, ${sceneCount} scenes, ${replays.length} replays, ${botMeta.length} bots`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {

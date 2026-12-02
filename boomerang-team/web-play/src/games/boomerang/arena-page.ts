@@ -8,6 +8,7 @@ import './arena.css';
 import { ALL_EPISODES } from '../../common/episodes';
 import { arenaCrumbsHtml, THEME_BTN } from '../../common/shell';
 import { asset, esc } from '../../common/ui';
+import { genUrl } from '../../common/wasm';
 import { copyText, hashArgs, toast } from '../../common/arena-kit';
 import {
   botById, buildRatingSchedule, DUEL_PRESETS, loadCuratedReplayText, loadEp11, loadMapText, pickEndlessFixture, SQUAD_MATES, SQUAD_PRESETS, TEAM_PRESETS, TIERS,
@@ -72,7 +73,11 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
   const data = await loadEp11();
   const ep = ALL_EPISODES.find((e) => e.id === 'ep11') || { id: 'ep11', num: '第 11–12 期', title: '回旋镖大作战' };
   const mapMeta = (id: string): MapMeta => data.maps.find((m) => m.id === id) || data.maps[0];
-  const thumbUrl = (id: string) => asset('img/ep11/maps/' + id + '.webp');
+  const mapsFor = (mode: GameMode) => data.maps.filter((m) => m.modes.includes(mode));
+  function compatibleMap(mode: GameMode, id: string, soloDefault: string) {
+    if (data.maps.some((m) => m.id === id && m.modes.includes(mode))) return id;
+    return MAP_OF_MODE[mode] || (mode === 2 ? 'canyon' : soloDefault);
+  }
   const thumb = !!args.thumb;
 
   let tab: Tab = (args.tab as Tab) || (initialMode === 'replay' ? 'replay' : initialMode);
@@ -127,8 +132,11 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
   // ---------------------------------------------------------------- 画面
   const gl = detectWebGL2();
   const view = gl ? new BoomerangView(hostEl) : null;
-  let v2d: BoomerangViewer2D | null = gl ? null : new BoomerangViewer2D(hostEl);
+  const topViews = new Map(data.maps.filter(m => m.topView).map(m => [m.id, genUrl(m.topView!)]));
+  let v2d: BoomerangViewer2D | null = gl ? null : new BoomerangViewer2D(hostEl, topViews);
   let use2d = !gl;
+  hostEl.classList.toggle('show2d', use2d);
+  const flat = { gt: 0, playing: false, ghost: false, delayView: false };
   (window as any).__ep11View = view;
   const human = new BoomerangHuman(stageEl, { screenToWorld: (x, y) => (use2d ? v2d?.screenToWorld(x, y) : view?.screenToWorld(x, y)) || null });
 
@@ -219,8 +227,11 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
     mode?: GameMode; map?: string; seed?: number; onEnd?: (P: ParsedReplay, m: BoomerangMatch) => void; shareCode?: string; restart?: () => void; title?: string };
   let S: Session = { kind: 'none', humanIdx: -1 };
   let loadToken = 0;
+  let sessionRequest = 0;
 
   const stopLive = () => {
+    ++sessionRequest;
+    flat.playing = false;
     if (S.match) { S.match.stop(); S.match = undefined; }
     human.setEnabled(false);
     view?.setLive(null);
@@ -232,26 +243,30 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
   /** 把任意一份回放（完整的、或只有第 0 步的预览）放进画面 */
   async function showP(P: ParsedReplay, seats: SeatSpec[], humanIdx: number, startGt?: number): Promise<boolean> {
     const tok = ++loadToken;
-    if (view && !use2d) {
+    if (view) {
       setStatus('正在载入 3D 场景…');
       try {
         const ok = await view.load(P, viewSeats(seats), { ...viewOpts(P, humanIdx), startGt });
         if (!ok || tok !== loadToken) return false;
+        if (view.sceneWarning) toast(view.sceneWarning);
       } catch (e: any) {
+        if (tok !== loadToken) return false;
         setStatus('3D 场景载入失败：' + (e?.message || e));
         return false;
       }
       setStatus('');
     }
-    if (v2d) v2d.update(P, P.frames[Math.max(0, Math.min(P.frames.length - 1, Math.floor(startGt ?? 0)))], { showGhost: false, humanDelayView: false });
+    flat.gt = Math.max(0, startGt ?? 0);
+    if (v2d && P.frames.length) v2d.update(P, P.frames[Math.min(P.frames.length - 1, Math.floor(flat.gt))], { showGhost: false, humanDelayView: false });
     return true;
   }
 
   // ---- 预览：开局前把这张图、这些人摆出来（引擎开一局取第 0 步）
   async function preview(mode: GameMode, map: string, seats: SeatSpec[], roundPlan?: RoundPlan) {
     stopLive();
-    const eng = await getEngine();
-    const mapText = await loadMapText(map);
+    const request = sessionRequest;
+    const [eng, mapText] = await Promise.all([getEngine(), loadMapText(map)]);
+    if (request !== sessionRequest) return;
     const form = resolveRoundFormation(roundPlan, map);
     const ng = eng.newGame({ mode, seed: 7, mapText, names: seats.map((s) => s.name), kings: form.kings, spawns: form.spawns, plans: form.plans });
     const P = parseReplayText(ng.headerText);
@@ -268,10 +283,11 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
   async function startLive(o: { mode: GameMode; map: string; seed: number; seats: SeatSpec[]; roundPlan?: RoundPlan; speed?: number; delay?: boolean;
     title?: string; onEnd?: (P: ParsedReplay, m: BoomerangMatch) => void; restart?: () => void }) {
     stopLive();
+    const request = sessionRequest;
     hideOverlays();
     sfx.resume();
-    const eng = await getEngine();
-    const mapText = await loadMapText(o.map);
+    const [eng, mapText] = await Promise.all([getEngine(), loadMapText(o.map)]);
+    if (request !== sessionRequest) return;
     const form = resolveRoundFormation(o.roundPlan, o.map);
     const hi = o.seats.findIndex((s) => s.human);
     const hasHuman = hi >= 0;
@@ -293,6 +309,7 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
         view?.setLive(() => match.clock.now());
         view?.setInteractive(!hasHuman);
         view?.setDelayView(!!o.delay && hasHuman);
+        flat.delayView = !!o.delay && hasHuman;
         if (view) { view.follow = followPref(o.mode, hasHuman); view.setFollow(view.follow); }
         if (hasHuman) {
           touchEl.hidden = !touchWanted();
@@ -328,6 +345,7 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
     const ok = await showP(P, seats, humanIdx, focusSec > 0 ? focusSec * 20 : -INTRO);
     if (!ok) return;
     view?.play(true);
+    flat.playing = true;
     (window as any).__ep11Replay = { map: P.mapName, mode: P.mode, steps: P.end?.steps ?? P.frames.length - 1, winner: P.end?.winner ?? -1, digest: P.end?.digest ?? '', frames: P.frames.length };
     renderBar();
   }
@@ -454,7 +472,7 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
         </div>`;
       $('b-restart').onclick = () => { if (S.restart) S.restart(); };
       $('b-guard').onclick = () => { human.edgeGuard = !human.edgeGuard; persist(); syncBarToggles(); if (human.active) focusStage(); };
-      $('b-delay').onclick = () => { const on = !view?.delayView; view?.setDelayView(on); syncBarToggles(); if (human.active) focusStage(); };
+      $('b-delay').onclick = () => { flat.delayView = !(view ?? flat).delayView; view?.setDelayView(flat.delayView); syncBarToggles(); if (human.active) focusStage(); };
     } else {
       barEl.className = 'bm-bar transport';
       barEl.innerHTML = `
@@ -473,22 +491,26 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
       $('b-share').onclick = () => shareCurrent();
       $('b-2d').onclick = () => toggle2d();
       const sc = $<HTMLInputElement>('scrub');
-      sc.oninput = () => { if (!view || S.kind === 'live') return; view.play(false); view.seek(view.minT + (+sc.value / 1000) * (view.maxT - view.minT)); };
+      sc.oninput = () => {
+        if (S.kind === 'live') return;
+        if (view) { view.play(false); view.seek(view.minT + (+sc.value / 1000) * (view.maxT - view.minT)); }
+        else { flat.playing = false; flat.gt = +sc.value / 1000 * ((S.P?.frames.length || 1) - 1); }
+      };
       barEl.querySelectorAll<HTMLButtonElement>('[data-sp]').forEach((b) => b.onclick = () => {
         const v = +b.dataset.sp!;
         if (S.kind === 'live' && S.match) { watchSpeed = v; S.match.setSpeed(v); } else { speedSel = v || 1; if (view) view.speed = speedSel; }
         syncBarToggles();
       });
     }
-    $('b-ghost').onclick = () => { const on = !view?.ghost; view?.setGhost(on); syncBarToggles(); if (human.active) focusStage(); };
+    $('b-ghost').onclick = () => { flat.ghost = !(view ?? flat).ghost; view?.setGhost(flat.ghost); syncBarToggles(); if (human.active) focusStage(); };
     syncBarToggles();
     ticksFor = null;
   }
   const isFs = () => !!(document.fullscreenElement || (document as any).webkitFullscreenElement);
   function syncBarToggles() {
     const gd = document.getElementById('b-guard'); if (gd) gd.setAttribute('aria-pressed', String(human.edgeGuard));
-    const g = document.getElementById('b-ghost'); if (g) g.setAttribute('aria-pressed', String(!!view?.ghost));
-    const d = document.getElementById('b-delay'); if (d) d.setAttribute('aria-pressed', String(!!view?.delayView));
+    const g = document.getElementById('b-ghost'); if (g) g.setAttribute('aria-pressed', String((view ?? flat).ghost));
+    const d = document.getElementById('b-delay'); if (d) d.setAttribute('aria-pressed', String((view ?? flat).delayView));
     const t = document.getElementById('b-2d'); if (t) t.setAttribute('aria-pressed', String(use2d));
     const sp = S.kind === 'live' ? (S.match?.clock.fast ? 0 : watchSpeed) : speedSel;
     barEl.querySelectorAll<HTMLButtonElement>('[data-sp]').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.sp! === sp)));
@@ -497,19 +519,22 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
     const fs = $('c-fs'); const fOn = isFs(); fs.innerHTML = fOn ? ICO.fsExit : ICO.fsEnter; fs.setAttribute('aria-pressed', String(fOn)); fs.title = fOn ? '退出全屏（Esc）' : '全屏';
   }
   function togglePlay() {
-    if (!view) return;
     if (S.kind === 'live' && S.match) { S.match.paused = !S.match.paused; return; }
-    view.play(!view.playing);
+    if (view) view.play(!view.playing);
+    else {
+      if (flat.gt >= (S.P?.frames.length || 1) - 1) flat.gt = 0;
+      flat.playing = !flat.playing;
+    }
   }
   function stepBy(d: number) {
-    if (!view) return;
     if (S.kind === 'live' && S.match) { S.match.paused = true; if (d > 0) S.match.stepOnce(); return; }
-    view.stepBy(d);
+    if (view) view.stepBy(d);
+    else { flat.playing = false; flat.gt = Math.max(0, Math.min((S.P?.frames.length || 1) - 1, Math.floor(flat.gt) + d)); }
   }
   function toggle2d() {
     if (!gl) return;
     use2d = !use2d;
-    if (use2d && !v2d) v2d = new BoomerangViewer2D(hostEl);
+    if (use2d && !v2d) v2d = new BoomerangViewer2D(hostEl, topViews);
     hostEl.classList.toggle('show2d', use2d);
     syncBarToggles();
   }
@@ -532,27 +557,48 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
   // 每帧：进度条、技能栏、准星
   let lastSkill = '';
   function onFrame(gt: number) {
-    if (use2d && v2d && S.P) v2d.update(S.P, S.P.frames[Math.max(0, Math.min(S.P.frames.length - 1, Math.floor(gt)))], { showGhost: !!view?.ghost, humanDelayView: !!view?.delayView, aimWorld: human.getAimWorld() });
-    if (!view) return;
+    if (!S.P?.frames.length) return;
+    if (use2d && v2d) v2d.update(S.P, S.P.frames[Math.max(0, Math.min(S.P.frames.length - 1, Math.floor(gt)))], { showGhost: (view ?? flat).ghost, humanDelayView: (view ?? flat).delayView, aimWorld: human.getAimWorld() });
     if (barKind === 'transport') {
       const sc = document.getElementById('scrub') as HTMLInputElement | null;
-      if (sc && document.activeElement !== sc) sc.value = String(Math.round((gt - view.minT) / Math.max(1, view.maxT - view.minT) * 1000));
+      const minT = view?.minT ?? 0, maxT = view?.maxT ?? S.P.frames.length - 1;
+      if (sc && document.activeElement !== sc) sc.value = String(Math.round((gt - minT) / Math.max(1, maxT - minT) * 1000));
       const tl = document.getElementById('tlab');
-      if (tl) tl.textContent = gt < 0 ? '入场' : `${(Math.min(gt, view.rp?.T ?? gt) / 20).toFixed(1)} s`;
+      if (tl) tl.textContent = gt < 0 ? '入场' : `${(Math.min(gt, view?.rp?.T ?? gt) / 20).toFixed(1)} s`;
       const pb = document.getElementById('b-play');
-      const playing = S.kind === 'live' ? !S.match?.paused : view.playing;
+      const playing = S.kind === 'live' ? !S.match?.paused : (view ?? flat).playing;
       if (pb && pb.dataset.on !== String(playing)) { pb.dataset.on = String(playing); pb.innerHTML = playing ? ICO.pause : ICO.play; }
       drawTicks();
     } else if (barKind === 'skills') updateSkills();
     if (S.kind === 'live' && S.humanIdx >= 0 && human.hasMouse()) {
       human.refreshAim();
-      view.setAim(human.getAimWorld());
-    } else view.setAim(null);
+      view?.setAim(human.getAimWorld());
+    } else view?.setAim(null);
   }
   if (view) view.onFrame = onFrame;
+  else {
+    let previous = performance.now();
+    const tick2d = (now: number) => {
+      const last = (S.P?.frames.length || 1) - 1;
+      if (S.match) flat.gt = S.match.clock.now();
+      else if (flat.playing) {
+        flat.gt = Math.min(last, flat.gt + Math.min(now - previous, 100) * 0.02 * speedSel);
+        if (flat.gt >= last) flat.playing = false;
+      }
+      previous = now;
+      onFrame(flat.gt);
+      requestAnimationFrame(tick2d);
+    };
+    requestAnimationFrame(tick2d);
+  }
 
   function updateSkills() {
-    const hs = view?.humanState();
+    const latest = S.P?.frames.at(-1);
+    const player = latest?.players[S.humanIdx], dart = latest?.darts[S.humanIdx]?.st;
+    const hs = view?.humanState() ?? (player && {
+      alive: player.alive, st: player.st, cd: player.cd,
+      dart: dart === 0 ? 'ready' : dart === 3 || dart === 4 ? 'ground' : dart === 6 ? 'none' : 'out',
+    });
     if (!hs) return;
     const P = S.P!;
     const dead = !hs.alive;
@@ -658,7 +704,7 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
   function resolveRoundFormation(rp?: RoundPlan, mapId?: string) {
     if (!rp) return {} as { spawns?: [number, number][]; kings?: [number, number]; plans?: [string, string] };
     const rd = data.ep12.rounds.find((x) => x.r === rp.r);
-    if (!rd) return {};
+    if (!rd || rd.map !== mapId) return {}; // 移植图使用自身的十人出生点
     const p0 = rd.plans.astra[rp.astraPlan], p1 = rd.plans.fable[rp.fablePlan];
     if (!p0 || !p1) return {};
     const dim: Record<string, [number, number]> = { caldera: [28, 20], piers: [32, 20], keeps: [30, 17] };
@@ -687,7 +733,7 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
   };
   const mapCards = (maps: MapMeta[], sel: string, attr: string) => `<div class="bm-maps">${maps.map((m) => `
     <button type="button" class="bm-mapcard${m.id === sel ? ' on' : ''}" ${attr}="${m.id}" aria-pressed="${m.id === sel}">
-      <span class="thumb" style="background-image:url('${thumbUrl(m.id)}')"></span>
+      <span class="thumb" style="background-image:url('${m.thumbnail ? genUrl(m.thumbnail) : asset('img/ep11/maps/' + m.id + '.webp')}')"></span>
       <span class="nm">${esc(m.name)}</span><span class="th">${esc(m.theme)}</span>
     </button>`).join('')}</div>`;
   const seg = (items: [string, string][], sel: string, attr: string) => `<div class="bm-segbar">${items.map(([v, l]) => `<button type="button" ${attr}="${v}" aria-pressed="${v === sel}">${l}</button>`).join('')}</div>`;
@@ -700,9 +746,7 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
   if (args.map) play.map = args.map;
   if (args.opp) play.opp = args.opp;
   const fixMap = () => {
-    if (play.mode >= 3) play.map = MAP_OF_MODE[play.mode];
-    else if (play.mode === 2) { if (mapMeta(play.map).group !== 'team4') play.map = 'canyon'; }
-    else if (mapMeta(play.map).group !== 'solo') play.map = 'twinlakes';
+    play.map = compatibleMap(play.mode, play.map, 'twinlakes');
   };
   const playSeats = (): { seats: SeatSpec[]; roundPlan?: RoundPlan } => {
     const tier = TIERS.find((t) => t.id === play.tier) || TIERS[1];
@@ -728,7 +772,7 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
     fixMap();
     const ep11 = play.ep === 11;
     const modes: [string, string][] = ep11 ? [['0', '1v1 单挑'], ['1', '4 人混战'], ['2', '4v4 团队']] : [['3', '歼灭'], ['4', '占点'], ['5', '刺王']];
-    const maps = ep11 ? data.maps.filter((m) => m.group === (play.mode === 2 ? 'team4' : 'solo')) : data.maps.filter((m) => m.group === 'team');
+    const maps = mapsFor(play.mode);
     const tierCards = TIERS.map((t) => `
       <button type="button" class="bm-tier${t.id === play.tier && !play.opp ? ' on' : ''}" data-tier="${t.id}" aria-pressed="${t.id === play.tier && !play.opp}">
         ${avImg(t.lead)}<span class="tl">${t.label}</span><span class="tn">${esc(displayName(t.lead))}</span><span class="tr">${fmtR(anchorOf(t.lead))}</span>
@@ -750,8 +794,8 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
         ${seg([['11', '第 11 集<small>单挑 · 混战 · 4v4</small>'], ['12', '第 12 集<small>5v5 团队赛</small>']], String(play.ep), 'data-ep')}
         <div class="bm-label">赛制</div>
         ${seg(modes, String(play.mode), 'data-mode')}
-        <div class="bm-label">地图<span class="muted">${ep11 ? (play.mode === 2 ? '4 张 4v4 专属图' : '6 张单挑 / 混战图') : '第 12 集三图三赛制'}</span></div>
-        ${mapCards(maps, play.map, ep11 ? 'data-map' : 'data-map12')}
+        <div class="bm-label">地图<span class="muted">${maps.length} 张可选</span></div>
+        ${mapCards(maps, play.map, 'data-map')}
         <p class="bm-mapdesc">${esc(mapMeta(play.map).desc)}</p>
         ${ep11 ? `
           <div class="bm-label">先热身：官方陪练<span class="muted">${play.mode === 2 ? '对面四个都是它' : play.mode === 1 ? '三席都是它' : '新手从弱陪练开始'}</span></div>
@@ -782,11 +826,10 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
     bindPlay();
   }
   function bindPlay() {
-    const re = () => { persist(); renderPlay(); doPreview(); };
+    const re = () => { renderPlay(); persist(); doPreview(); };
     sideEl.querySelectorAll<HTMLButtonElement>('[data-ep]').forEach((b) => b.onclick = () => { play.ep = +b.dataset.ep! as 11 | 12; play.mode = play.ep === 11 ? 0 : 3; play.opp = ''; re(); });
     sideEl.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) => b.onclick = () => { play.mode = +b.dataset.mode! as GameMode; re(); });
     sideEl.querySelectorAll<HTMLButtonElement>('[data-map]').forEach((b) => b.onclick = () => { play.map = b.dataset.map!; re(); });
-    sideEl.querySelectorAll<HTMLButtonElement>('[data-map12]').forEach((b) => b.onclick = () => { play.map = b.dataset.map12!; play.mode = (+Object.entries(MAP_OF_MODE).find(([, v]) => v === play.map)![0]) as GameMode; re(); });
     sideEl.querySelectorAll<HTMLButtonElement>('[data-tier]').forEach((b) => b.onclick = () => { play.tier = b.dataset.tier!; play.opp = ''; re(); });
     sideEl.querySelectorAll<HTMLButtonElement>('[data-spar]').forEach((b) => b.onclick = () => { play.opp = b.dataset.spar!; re(); });
     sideEl.querySelectorAll<HTMLButtonElement>('[data-side]').forEach((b) => b.onclick = () => { play.side = +b.dataset.side! as 0 | 1; re(); });
@@ -947,14 +990,12 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
   const defBots = (m: number) => (m === 0 ? ['astra-t', 'fable-t'] : m === 1 ? ['astra', 'fable', 'opus', 'carbon'] : m === 2 ? SQUAD_CANYON.slice() : [...TEAM_A, ...TEAM_F]);
   const fixWatch = () => {
     if (watch.bots.length !== needOf(watch.mode)) watch.bots = defBots(watch.mode);
-    if (watch.mode >= 3) watch.map = MAP_OF_MODE[watch.mode];
-    else if (watch.mode === 2) { if (mapMeta(watch.map).group !== 'team4') watch.map = 'canyon'; }
-    else if (mapMeta(watch.map).group !== 'solo') watch.map = 'stonecircle';
+    watch.map = compatibleMap(watch.mode, watch.map, 'stonecircle');
   };
   function renderWatch() {
     fixWatch();
     const m = watch.mode, team = m >= 2;
-    const maps = m >= 3 ? data.maps.filter((x) => x.group === 'team') : data.maps.filter((x) => x.group === (m === 2 ? 'team4' : 'solo'));
+    const maps = mapsFor(m);
     const presets: BotMatchPreset[] = m >= 3 ? TEAM_PRESETS : m === 2 ? SQUAD_PRESETS : DUEL_PRESETS;
     const sel = (i: number) => `<select data-wseat="${i}">${botOptions(watch.bots[i], m >= 3)}</select>`;
     const half = needOf(m) / 2;
@@ -963,7 +1004,8 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
         <h2>程序互打</h2>
         <p class="sub">26 份 C++ 程序编成 WebAssembly 在你的浏览器里实时对打，海选版、团队终版、陪练随意编排。</p>
         ${seg([['0', '1v1'], ['1', '4 人'], ['2', '4v4'], ['3', '歼灭'], ['4', '占点'], ['5', '刺王']], String(m), 'data-wmode')}
-        ${mapCards(maps, watch.map, m >= 3 ? 'data-wmap12' : 'data-wmap')}
+        ${mapCards(maps, watch.map, 'data-wmap')}
+        <p class="bm-mapdesc">${esc(mapMeta(watch.map).desc)}</p>
         ${team ? `<div class="bm-teams">
             <div class="bm-teamcol s0"><h4>${m >= 3 ? 'Astra 队 · 左 · 蓝' : '左队 · 蓝'}</h4>${Array.from({ length: half }, (_, i) => sel(i)).join('')}</div>
             <div class="bm-teamcol s1"><h4>${m >= 3 ? 'Fable 队 · 右 · 红' : '右队 · 红'}</h4>${Array.from({ length: half }, (_, i) => sel(i + half)).join('')}</div>
@@ -977,7 +1019,6 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
     const re = () => { renderWatch(); watchPreview(); };
     sideEl.querySelectorAll<HTMLButtonElement>('[data-wmode]').forEach((b) => b.onclick = () => { watch.mode = +b.dataset.wmode! as GameMode; watch.bots = defBots(watch.mode); re(); });
     sideEl.querySelectorAll<HTMLButtonElement>('[data-wmap]').forEach((b) => b.onclick = () => { watch.map = b.dataset.wmap!; re(); });
-    sideEl.querySelectorAll<HTMLButtonElement>('[data-wmap12]').forEach((b) => b.onclick = () => { watch.map = b.dataset.wmap12!; watch.mode = (+Object.entries(MAP_OF_MODE).find(([, v]) => v === watch.map)![0]) as GameMode; re(); });
     sideEl.querySelectorAll<HTMLSelectElement>('[data-wseat]').forEach((s) => s.onchange = () => { watch.bots[+s.dataset.wseat!] = s.value; watchPreview(); });
     sideEl.querySelector<HTMLButtonElement>('#w-start')!.onclick = () => runWatch();
     sideEl.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) => b.onclick = () => {
@@ -1020,20 +1061,26 @@ export async function startBoomerangArena(initialMode: 'play' | 'watch' | 'repla
         ${grp(11, '第 11 集 · 海选与 4v4')}
       </div>`;
     const fb = sideEl.querySelector<HTMLButtonElement>('#rp-focus');
-    if (fb && cur) fb.onclick = () => { view?.seek(cur.focusSec * 20); view?.play(true); };
+    if (fb && cur) fb.onclick = () => {
+      flat.gt = cur.focusSec * 20; flat.playing = true;
+      view?.seek(flat.gt); view?.play(true);
+    };
     sideEl.querySelectorAll<HTMLButtonElement>('[data-rid]').forEach((b) => b.onclick = () => loadCurated(b.dataset.rid!, false));
   }
   async function loadCurated(id: string, focus: boolean) {
     const meta = data.replays.find((r) => r.id === id);
     if (!meta) return;
+    stopLive();
+    const request = sessionRequest;
     curReplay = id;
     if (tab === 'replay') renderReplays();
     setStatus(`正在载入：${meta.title}…`);
     try {
       const P = parseReplayText(await loadCuratedReplayText(id));
+      if (request !== sessionRequest) return;
       setStatus('');
       await showReplay(P, focus ? meta.focusSec : 0, -1, meta.title);
-    } catch (e: any) { setStatus('载入回放失败：' + (e?.message || e)); }
+    } catch (e: any) { if (request === sessionRequest) setStatus('载入回放失败：' + (e?.message || e)); }
   }
 
   // ---------------------------------------------------------------- 标签切换

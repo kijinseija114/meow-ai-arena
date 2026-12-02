@@ -29,7 +29,9 @@ WORK = os.environ.get("DART_WORK") or os.path.join(HERE, "..", "work")
 GRADE = "eq=saturation=1.08:contrast=1.04,vignette=angle=PI/9"
 
 
-def run_prep(rp_path):
+def run_prep(rp_path, rp=None):
+    if (rp or replay.load(rp_path)).battlefield:
+        return
     r = subprocess.run([sys.executable, os.path.join(HERE, "prep.py"), rp_path], capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     if r.returncode != 0:
@@ -136,8 +138,8 @@ def main():
     os.makedirs(frames_dir, exist_ok=True)
     out = a.out or os.path.join(work, name + ".mp4")
     t0 = time.time()
-    run_prep(rp_path)
     rp = replay.load(rp_path)
+    run_prep(rp_path, rp)
     roster = a.roster.split(",") if a.roster else None
     tl = DEMO.DemoTimeline(rp, roster, director) if director else TLM.Timeline(rp, roster)
     fa, fb = 0, tl.n

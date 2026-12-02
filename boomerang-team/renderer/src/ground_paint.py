@@ -408,7 +408,7 @@ def _ep12_layers(img, st, C, g, cell, inside, solid, fsolid, wall, tall_f, dirt,
     return img, notick, extra
 
 
-def paint(grid, cell, spawns, out_png, seed=7, colors=None, style=None):
+def paint(grid, cell, spawns, out_png, seed=7, colors=None, style=None, mud=()):
     """grid[y][x]：0 地 1 墙 2 坑 3 草；cell：格子边长（米）；spawns：[(mx, my)]。返回辅助数据 dict。
     style：主题专属的画法（themes.py 的 gstyle）：pave 石板（all / near）、ring 坑边环形铺地、ripples 沙纹、strata 岩层线、
     planks 窄桥铺木板（数值 = 多窄算桥，米）、petals 花瓣、heather 石楠、litter 落叶、roots 树根、ticks 草笔触（none = 不画）。"""
@@ -736,6 +736,12 @@ def paint(grid, cell, spawns, out_png, seed=7, colors=None, style=None):
     if st.get("ash") or st.get("deck") or st.get("castle"):
         img, notick, ep12 = _ep12_layers(img, st, C, g, cell, inside, solid, fsolid, wall, tall_f, dirt, quiet, n_big, n_mid,
                                          n_sm, n_fine, XX, YY, Wm, Hm, nx, ny, area, seed, out_png)
+    for x0, y0, x1, y1 in mud:
+        # Include the patch in the island texture so it falls with the terrain.
+        mask = (XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1) & solid & ~wall
+        img = _mix(img, (100, 65, 47), mask * (0.82 + n_mid * 0.15))
+        img = _mix(img, (154, 116, 81), mask * _ss(n_sm, 0.46, 0.7) * 0.35)
+        notick = mask if notick is None else notick | mask
     # ---- 细碎明暗
     img *= (1 + (n_fine - 0.5) * 0.07)[..., None]
 
@@ -785,4 +791,4 @@ if __name__ == "__main__":
     import themes
     r = replay.load(sys.argv[1])
     th = themes.resolve(r)
-    paint(r.grid, r.cell, r.spawns(), sys.argv[2], colors=th["ground"], style=th["gstyle"])
+    paint(r.grid, r.cell, r.spawns(), sys.argv[2], colors=th["ground"], style=th["gstyle"], mud=r.mud)

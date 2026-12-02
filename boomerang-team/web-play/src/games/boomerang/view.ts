@@ -8,12 +8,14 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Replay, D_HAND, D_GROUND, D_RISE, D_GONE } from './r3d/rp.js';
 import { Stage, INTRO, OUTRO } from './r3d/stage.js';
-import { SceneTerrain, loadScenePack } from './r3d/scene.js';
+import { SceneTerrain, hasScene, loadScenePack } from './r3d/scene.js';
+import { GridTerrain } from './r3d/grid-terrain.js';
+import { BattleTerrain, disposeBattleModel, loadBattleScene } from './r3d/battle-terrain.js';
 import { loadVox } from './r3d/vox.js';
 import { Hud } from './r3d/hud.js';
 import { FLY_Z, ang_lerp } from './r3d/pose.js';
 import { sfx } from './sfx';
-import type { ParsedReplay } from './types';
+import { BATTLE_THEMES, type ParsedReplay } from './types';
 
 export { INTRO, OUTRO };
 
@@ -54,6 +56,7 @@ export class BoomerangView {
   seats: ViewSeat[] = [];
   human = -1;
   ready = false;
+  sceneWarning = '';
   private loadSeq = 0;
 
   // 时间
@@ -128,9 +131,23 @@ export class BoomerangView {
   async load(P: ParsedReplay, seats: ViewSeat[], opts: ViewLoadOpts): Promise<boolean> {
     const seq = ++this.loadSeq;
     this.ready = false;
+    if (this.P?.mapName !== P.mapName) {
+      this.renderer.clear();
+      this.hudCv.getContext('2d')?.clearRect(0, 0, this.hudCv.width, this.hudCv.height);
+      this.youEl.style.display = 'none';
+    }
     const keys = seats.map((s) => s.key);
-    const [pack] = await Promise.all([loadScenePack(P.mapName), loadVox(keys)]);
-    if (seq !== this.loadSeq) return false;
+    const imported = Object.hasOwn(BATTLE_THEMES, P.mapName);
+    const scenePack = imported ? loadBattleScene(P.mapName).catch(() => null)
+      : hasScene(P.mapName) ? loadScenePack(P.mapName).catch(() => null) : null;
+    const [pack] = await Promise.all([scenePack, loadVox(keys)]);
+    if (seq !== this.loadSeq) {
+      if (imported && pack) {
+        disposeBattleModel(pack.model);
+        if (pack.ball) disposeBattleModel(pack.ball);
+      }
+      return false;
+    }
     this.dispose();
     const rp = new Replay(P);
     const scene = new THREE.Scene();
@@ -142,10 +159,15 @@ export class BoomerangView {
       P.frames[0].players.forEach((p, k) => { if (P.players[k].team === 0) { sx += p.x; n++; } });
       leftTeam = n && sx / n > (P.nx * P.cell) / 2 ? 1 : 0;
     }
-    const terrain = new SceneTerrain(rp, pack, scene, { side: { left: raw[leftTeam], right: raw[1 - leftTeam] } });
+    const terrain = !pack ? new GridTerrain(rp, scene) : imported ? new BattleTerrain(rp, pack, scene)
+      : new SceneTerrain(rp, pack, scene, { side: { left: raw[leftTeam], right: raw[1 - leftTeam] } });
+    this.camera.near = terrain instanceof BattleTerrain ? .5 : .1;
+    this.camera.updateProjectionMatrix();
+    this.sceneWarning = imported && !pack ? '原版场景未能载入，当前使用战术网格。重新选择地图可重试。' : '';
     const Wm = rp.Wm, Hm = rp.Hm;
     terrain.addLights(scene, Wm / 2, Hm / 2, Math.max(Wm, Hm));
-    const stage = new Stage(scene, rp, keys, seats.map((s) => s.color), raw);
+    const stage = new Stage(scene, rp, keys, seats.map((s) => s.color), raw,
+      terrain instanceof BattleTerrain ? terrain.heightAt : undefined);
     scene.add(this.aimLine, this.aimRing);
     this.aimLine.visible = this.aimRing.visible = false;
     this.scene = scene; this.rp = rp; this.stage = stage; this.terrain = terrain; this.P = P; this.seats = seats;
@@ -251,9 +273,13 @@ export class BoomerangView {
     const w = this.el.clientWidth || 640, h = this.el.clientHeight || 360;
     const top = (this.hud ? this.hud.barBottom() : Math.round(w / 1920 * 118)) + 6;
     const box = { l: 8, r: w - 8, t: top, b: h - 6 };
-    const tgt = new THREE.Vector3(Wm / 2, 0, Hm / 2);
+    const ground = (x: number, y: number) => this.terrain?.heightAt?.(x, y) ?? 0;
+    const tgt = new THREE.Vector3(Wm / 2, ground(Wm / 2, Hm / 2), Hm / 2);
     const pts: THREE.Vector3[] = [];
-    for (const [x, z] of [[0, 0], [Wm, 0], [0, Hm], [Wm, Hm], [Wm / 2, 0], [Wm / 2, Hm], [0, Hm / 2], [Wm, Hm / 2]]) pts.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 1.3, z));
+    for (const [x, z] of [[0, 0], [Wm, 0], [0, Hm], [Wm, Hm], [Wm / 2, 0], [Wm / 2, Hm], [0, Hm / 2], [Wm, Hm / 2]]) {
+      const base = ground(x, z);
+      pts.push(new THREE.Vector3(x, base, z), new THREE.Vector3(x, base + 1.3, z));
+    }
     const v = new THREE.Vector3(), cam = this.camera;
     // 先按中心粗找距离，再把目标点挪到安全框正中
     let d = 6;
@@ -300,12 +326,30 @@ export class BoomerangView {
     const ray = new THREE.Raycaster();
     ray.setFromCamera(new THREE.Vector2(nx, ny), this.camera);
     const p = new THREE.Vector3();
-    if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -FLY_Z), p)) return null;
+    const ground = this.terrain?.heightAt;
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -FLY_Z);
+    if (!ray.ray.intersectPlane(plane, p)) return null;
+    if (ground) {
+      // 在真实坡面的飞行高度取点。限幅迭代避免在垂直崖缘来回切换表面。
+      const dir = ray.ray.direction;
+      if (dir.y < -.01) {
+        const f = (dist: number) => {
+          ray.ray.at(dist, p);
+          return p.y - ground(p.x, p.z) - FLY_Z;
+        };
+        let lo = 0, hi = ray.ray.origin.distanceTo(p) + 32;
+        for (let i = 0; i < 17; i++) {
+          const mid = (lo + hi) / 2;
+          if (f(mid) > 0) lo = mid; else hi = mid;
+        }
+        ray.ray.at(hi, p);
+      }
+    }
     return { x: p.x, y: p.z };
   }
   /** 地图坐标 -> 画面 CSS 像素 */
   project(x: number, y: number, z: number): [number, number] | null {
-    const v = new THREE.Vector3(x, z, y).project(this.camera);
+    const v = new THREE.Vector3(x, z + (this.terrain?.heightAt?.(x, y) ?? 0), y).project(this.camera);
     if (v.z > 1) return null;
     return [(v.x * 0.5 + 0.5) * this.el.clientWidth, (-v.y * 0.5 + 0.5) * this.el.clientHeight];
   }
@@ -393,10 +437,12 @@ export class BoomerangView {
     const alive = mp && mp.visible !== false && !mp.slice && (mp.ground ?? 1) > 0.3;
     if (this.aim && alive && this.liveClock) {
       const P = this.aimLine.geometry.attributes.position.array as Float32Array;
-      P[0] = mp.x; P[1] = 0.05; P[2] = mp.y; P[3] = this.aim.x; P[4] = 0.05; P[5] = this.aim.y;
+      const ground = this.terrain.heightAt;
+      P[0] = mp.x; P[1] = (ground?.(mp.x, mp.y) ?? 0) + 0.05; P[2] = mp.y;
+      P[3] = this.aim.x; P[4] = (ground?.(this.aim.x, this.aim.y) ?? 0) + 0.05; P[5] = this.aim.y;
       this.aimLine.geometry.attributes.position.needsUpdate = true;
       this.aimLine.computeLineDistances();
-      this.aimRing.position.set(this.aim.x, 0.05, this.aim.y);
+      this.aimRing.position.set(this.aim.x, P[4], this.aim.y);
       const hs = this.humanState(), col = hs?.dart === 'ready' ? '#FFFFFF' : hs?.dart === 'ground' ? '#FFB36B' : '#9FD8FF';
       (this.aimLine.material as THREE.LineDashedMaterial).color.set(col);
       (this.aimRing.material as THREE.MeshBasicMaterial).color.set(col);
@@ -409,15 +455,16 @@ export class BoomerangView {
     } else this.youEl.style.display = 'none';
     // 镜头：跟随（真人局可选）或者正片全景；有人出局轻微震动
     if (this.follow && mp && this.liveClock !== undefined) {
-      const tgt = new THREE.Vector3(clamp(mp.x, 0, rp.Wm), 0, clamp(mp.y, 0, rp.Hm));
+      const tgt = new THREE.Vector3(clamp(mp.x, 0, rp.Wm), this.terrain.heightAt?.(mp.x, mp.y) ?? 0, clamp(mp.y, 0, rp.Hm));
       const k = 1 - Math.exp(-dtm / 0.25);
       this.camTgt.lerp(tgt, dtm > 0 ? k : 1);
       const pitch = 58 * Math.PI / 180, d = Math.min(this.home.dist, Math.max(13, this.home.dist * 0.6));
-      this.camera.position.set(this.camTgt.x, Math.sin(pitch) * d, this.camTgt.z + Math.cos(pitch) * d);
+      this.camera.position.set(this.camTgt.x, this.camTgt.y + Math.sin(pitch) * d, this.camTgt.z + Math.cos(pitch) * d);
       this.camera.lookAt(this.camTgt);
     } else if (this.interactive) this.controls.update();
     const sh = this.shakeAt(gt);
     this.camera.position.add(sh);
+    this.terrain.revealSeats?.(poses, this.camera, this.canvas);
     this.renderer.render(this.scene, this.camera);
     this.camera.position.sub(sh);
     this.hud.draw(rp, this.stage.A, gt, (x: number, y: number, z: number) => this.project(x, y, z));

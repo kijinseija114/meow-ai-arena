@@ -708,6 +708,7 @@ struct Player {
     std::wstring cmdline;  // 非空时直接用这条命令行启动（BOTCMD，只用于测试；不进沙箱、进程数不限）
     int slot = 0;          // 座位号 0..7
     const dart::Config* cfg = nullptr;  // 这一局的参数（判回复时要用）
+    bool has_terrain = false, terrain_observer = false;
     int game = 0;
     HANDLE proc = nullptr, in_w = nullptr, rd_thread = nullptr, er_thread = nullptr;
     std::shared_ptr<OutState> out;
@@ -1003,7 +1004,7 @@ struct Player {
             faults.push_back({t, "invalid", "一行太长（" + std::to_string(ln.len) + " 字节）"});
             return;
         }
-        act = dart::parse_action(ln.text, *cfg);
+        act = dart::parse_bot_reply(ln.text, *cfg, has_terrain, terrain_observer);
         if (!act.ok) {
             ++invalid;
             faults.push_back({t, "invalid", safe_raw(ln.text, 60)});
@@ -1183,6 +1184,7 @@ std::string play_game(const Job& job, std::string* summary = nullptr) {
         P.box.seat = p;
         P.game = job.id;
         P.cfg = &g.cf;
+        P.has_terrain = g.M().has_terrain_rules();
     }
     const bool tdbg = std::getenv("ARENA_DEBUG_TIMING") != nullptr;  // 调试：在标准错误打各阶段墙钟
     const double t_start0 = now_ms();
@@ -1227,7 +1229,7 @@ std::string play_game(const Job& job, std::string* summary = nullptr) {
         const i64 t = g.t;
         if (want_replay) rep += dart::replay_state(g);
         dart::Action acts[MAXP];
-        for (int p = 0; p < nc; ++p) pl[size_t(p)]->ask(dart::protocol_step(g.observe(p)), t);
+        for (int p = 0; p < nc; ++p) pl[size_t(p)]->ask(dart::protocol_step(g.observe(p), pl[size_t(p)]->terrain_observer), t);
         bool done[MAXP] = {};
         for (;;) {
             bool all = true;
@@ -1277,7 +1279,7 @@ std::string play_game(const Job& job, std::string* summary = nullptr) {
     for (int p = 0; p < nc; ++p) {
         Player& P = *pl[size_t(p)];
         const dart::Player& C = g.p[p];
-        const int cause = int(dart::iclamp(C.cause, 0, 3));
+        const int cause = int(dart::iclamp(C.cause, 0, dart::K_SNOWBALL));
         auto kv = [](const char* k, i64 v) { return std::string(",\"") + k + "\":" + std::to_string(v); };
         o += std::string(p ? "," : "") + "{\"seat\":" + std::to_string(p) + ",\"name\":" + json_str(job.name[p]) +
              ",\"path\":" + json_str(narrow(job.path[p])) + kv("team", C.team) + kv("alive", C.alive ? 1 : 0) +
@@ -1329,7 +1331,7 @@ std::string play_game(const Job& job, std::string* summary = nullptr) {
         if (out.empty()) s += "无";
         for (size_t i = 0; i < out.size(); ++i) {
             const dart::Player& C = g.p[out[i]];
-            const int cause = int(dart::iclamp(C.cause, 0, 3));
+            const int cause = int(dart::iclamp(C.cause, 0, dart::K_SNOWBALL));
             s += std::string(i ? "，" : "") + who(out[i]) + "（" + steps_sec(C.dead_t) + " 秒 " + dart::CAUSE_NAME[cause] +
                  (C.killer >= 0 ? " by " + std::to_string(C.killer) + " 号" : std::string()) + "）";
         }

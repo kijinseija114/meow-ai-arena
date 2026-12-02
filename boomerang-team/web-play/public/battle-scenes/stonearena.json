@@ -1,0 +1,1 @@
+{"bounds":[-28.0,-28.0,28.0,28.0],"rotate":false,"scale":0.5714285714285714,"width":32.0,"height":32.0,"ground":[{"type":"cyl","mat":"stone_ground","c":[0,0],"r":27.0,"y0":-20,"y1":0}],"sky":["#D9E4EE","#9DB7D4"],"sun":{"az":150,"el":48,"energy":4.0,"color":[1.0,0.95,0.88]},"ambient":"#B0BEDC","amb_strength":0.75}

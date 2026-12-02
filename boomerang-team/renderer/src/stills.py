@@ -342,7 +342,10 @@ def map_still(name, samples=48, hud=False, out_png=None, theme=None):
     cached = os.path.join(WORK, "_g_map_%s.png" % name)
     if not out_png and not theme and "--reuse" in sys.argv and os.path.exists(cached):
         return cached
-    rp_path, m = mapfile.to_replay(os.path.join(MAPS_DIR, name + ".txt"), os.path.join(WORK, "map_%s.txt" % name))
+    map_path = os.path.join(MAPS_DIR, name + ".txt")
+    if not os.path.isfile(map_path):
+        map_path = os.path.join(os.path.dirname(ROOT), "workspace", "maps", name + ".txt")
+    rp_path, m = mapfile.to_replay(map_path, os.path.join(WORK, "map_%s.txt" % name))
     run_prep(rp_path)
     png = blender_still(rp_path, "map_" + name + ("_" + theme if theme else ""), 0, samples=samples)
     g = grade(png, os.path.join(WORK, "_g_map_%s.png" % name))

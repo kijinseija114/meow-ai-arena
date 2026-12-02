@@ -194,9 +194,10 @@ class FX:
             for p in ob.data.polygons:
                 p.use_smooth = True
         self.tilt = math.radians(90.0 - pitch_deg)      # 让片状特效稍微朝镜头立起来一点
+        self.pools = (self.ring, self.disc, self.star, self.spark, self.arc, self.conf, self.puff, self.streak, self.cube, self.beam)
 
     def reset(self):
-        for p in (self.ring, self.disc, self.star, self.spark, self.arc, self.conf, self.puff, self.streak, self.cube, self.beam):
+        for p in self.pools:
             p.reset()
 
     # ---- 摆一个
@@ -483,3 +484,8 @@ class FX:
                 if 0 <= v < 10:
                     self.puffs(p["cx"], p["cy"], -0.15, v, 2, 0.5, 0.5 + 0.25 * r[1], life=10, seed=p["id"], rise=-0.02,
                                alpha=0.75)
+        if rp.battlefield:
+            for pool in self.pools:
+                for ob in pool.obs[:pool.i]:
+                    if not ob.hide_render:
+                        ob.location.z += rp.ground_z(ob.location.x, -ob.location.y)

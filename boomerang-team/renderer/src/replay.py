@@ -31,6 +31,8 @@ class Replay:
         self.reason = ""
         self.theme = None
         self.points = []    # 占点（MODE 4）：[(名字, x 米, y 米, 半径 米)]
+        self.mud = []       # [(x0, y0, x1, y1)] in metres
+        self.snowballs = [] # [(initial x, initial y, radius)] in metres
         self.kings = (-1, -1)   # 刺王（MODE 5）：左、右队国王座位号
         self.ctl = {}       # 占点：t -> dict(owner=[3], taking=[3], prog=[3], score=[2])（score 是积分单位，显示除以 20）
         self.kst = {}       # 刺王：t -> (左王命数, 左王无敌步数, 右王命数, 右王无敌步数)
@@ -48,7 +50,12 @@ class Replay:
             _rotate180(self)
             self.blueleft = True
         self.T = max(self.states)
+        import battle_scene
+        self.battlefield = battle_scene.load(self)
         self._index_events()
+
+    def ground_z(self, x, y):
+        return self.battlefield.elevation(x, y) if self.battlefield else 0.0
 
     # ------------------------------------------------------------ 解析
     def _parse(self):
@@ -69,6 +76,10 @@ class Replay:
                 self.cfg["CELL"] = int(float(ln.split()[1]))
             elif ln.startswith("THEME "):
                 self.theme = ln.split()[1]
+            elif ln.startswith("MUD "):
+                self.mud.append(tuple(map(float, ln.split()[1:5])))
+            elif ln.startswith("SNOWBALL "):
+                self.snowballs.append(tuple(map(float, ln.split()[1:4])))
             elif ln.startswith("MAP "):
                 p = ln.split()
                 self.W = int(p[1])
@@ -126,8 +137,14 @@ class Replay:
             darts.append(dict(st=v[0], x=v[1], y=v[2], vx=v[3], vy=v[4], left=v[5], age=v[6]))
         tail = [int(x) for x in groups[1 + 2 * n]]
         self.states[t] = dict(t=t, chars=chars, darts=darts, collapsed=tail[0], warn=tail[1])
-        if len(groups) > 2 + 2 * n:          # 第 12 集 5v5：占点 11 个数 / 刺王 4 个数
-            ex = [int(x) for x in groups[2 + 2 * n]]
+        for group in groups[2 + 2 * n:]:
+            if group[:1] == ["SNOW"]:
+                values = list(map(int, group[1:]))
+                self.states[t]["snow"] = [(x / 1000, y / 1000, st)
+                                          for x, y, st in zip(values[::3], values[1::3], values[2::3])]
+                continue
+            # 第 12 集 5v5：占点 11 个数 / 刺王 4 个数
+            ex = [int(x) for x in group]
             if self.mode == 4 and len(ex) >= 11:
                 self.ctl[t] = dict(owner=ex[0:9:3], taking=ex[1:9:3], prog=ex[2:9:3], score=ex[9:11])
             elif self.mode == 5 and len(ex) >= 4:
@@ -252,6 +269,8 @@ class Replay:
         """地图（地形 + 塌陷图）的指纹，地形缓存用。"""
         s = "%d,%d,%g|" % (self.W, self.H, self.cell) + "|".join("".join(map(str, r)) for r in self.grid)
         s += "|" + "|".join(",".join(map(str, r)) for r in self.wave)
+        if self.mud:
+            s += "|mud:" + repr(self.mud)
         th = ("_" + self.theme) if (self.theme and self.theme != "meadow") else ""
         return self.mapname + "_" + hashlib.md5(s.encode()).hexdigest()[:8] + th
 
@@ -298,6 +317,17 @@ class Replay:
     # ------------------------------------------------------------ 插值
     def S(self, t):
         return self.states[min(max(int(t), 0), self.T)]
+
+    def snow_at(self, index, gt):
+        gt = min(max(gt, 0), self.T)
+        a, b = self.S(gt).get("snow"), self.S(gt + 1).get("snow")
+        if a is None:
+            x, y, _ = self.snowballs[index]
+            return x, y, 0
+        x, y, state = a[index]
+        nx, ny, _ = b[index] if b else a[index]
+        alpha = gt - int(gt)
+        return x + (nx - x) * alpha, y + (ny - y) * alpha, state
 
     def char_pos(self, k, gt):
         """座位 k 在游戏时间 gt（步，可带小数，可超出两端）的位置（米）。"""
@@ -363,7 +393,11 @@ def _rotate180(rp):
     rp.grid = [list(reversed(r)) for r in reversed(rp.grid)]
     rp.wave = [list(reversed(r)) for r in reversed(rp.wave)]
     rp.points = [(nm, rp.Wm - x, rp.Hm - y, r) for (nm, x, y, r) in rp.points]
+    rp.mud = [(rp.Wm - x1, rp.Hm - y1, rp.Wm - x0, rp.Hm - y0) for x0, y0, x1, y1 in rp.mud]
+    rp.snowballs = [(rp.Wm - x, rp.Hm - y, r) for x, y, r in rp.snowballs]
     for t, S in rp.states.items():
+        if "snow" in S:
+            S["snow"] = [(rp.Wm - x, rp.Hm - y, st) for x, y, st in S["snow"]]
         for c in S["chars"]:
             c["x"], c["y"] = Wmm - c["x"], Hmm - c["y"]
             c["vx"], c["vy"] = -c["vx"], -c["vy"]
@@ -374,7 +408,7 @@ def _rotate180(rp):
             d["vx"], d["vy"] = -d["vx"], -d["vy"]
     DIR_BC = ("THROW", "SLASH", "KICK", "DASH")
     POS_BC = ("RELEASE", "TURN", "DROP", "RECALL", "CALL", "LOST", "STOP", "RESPAWN")
-    POS_CD = ("CLASH", "BLOCK", "FALL")
+    POS_CD = ("CLASH", "BLOCK", "FALL", "SNOWHIT", "SNOWROLL")
     for t, L in rp.events.items():
         out = []
         for e in L:

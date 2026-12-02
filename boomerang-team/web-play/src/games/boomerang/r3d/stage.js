@@ -25,14 +25,15 @@ class Ribbon {
     this.ob = new THREE.Mesh(g, mat); this.ob.frustumCulled = false; this.ob.renderOrder = 4; this.ob.visible = false;
     root.add(this.ob);
   }
-  update(pts, col, style) {
+  update(pts, col, style, heightAt) {
     if (pts.length < 2) { this.ob.visible = false; return; }
     this.ob.visible = true;
     const n = this.n, R = this.ROWS, m = R.length, k = pts.length;
     const co = this.g.attributes.position.array, cl = this.g.attributes.color.array;
     for (let i = 0; i < n; i++) {
       const j = Math.min(i, k - 1);
-      const [x, y, z, st] = pts[j], a = pts[Math.max(j - 1, 0)], b = pts[Math.min(j + 1, k - 1)];
+      const [x, y, localZ, st] = pts[j], a = pts[Math.max(j - 1, 0)], b = pts[Math.min(j + 1, k - 1)];
+      const z = localZ + (heightAt?.(x, y) ?? 0);
       const dx = a[0] - b[0], dy = -(a[1] - b[1]), L = Math.hypot(dx, dy);
       const [px, py] = L < 1e-6 ? [0, 0] : [-dy / L, dx / L];
       const t = j / Math.max(1, k - 1);
@@ -79,19 +80,32 @@ function ghostLine() {
   return l;
 }
 
+const up = new THREE.Vector3(0, 0, 1);
+function groundSlope(z, before, after) {
+  // 与离线渲染一致，在垂直断层只取同一岸上的切线。
+  if (Math.abs(after - z) > .12) { after = z; before = 2 * before - z; }
+  else if (Math.abs(before - z) > .12) { before = z; after = 2 * after - z; }
+  return Math.abs(after - before) < .24 ? (after - before) / .12 : 0;
+}
+
 export class Stage {
   /** rp：rp.js 的 Replay；keys：每个座位的造型；colors：每个座位的主色；teamHex：原始队号 0/1 的显示色 */
-  constructor(scene, rp, keys, colors, teamHex) {
+  constructor(scene, rp, keys, colors, teamHex, heightAt) {
     this.rp = rp; this.keys = keys.slice(); this.teamHex = teamHex;
     const root = this.root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
     this.A = new Animator(rp, keys);
     const team = rp.mode >= 2;
     const geometryCache = new Map();
+    this.heightAt = heightAt;
+    this.footNormal = new THREE.Vector3();
+    this.footTilt = new THREE.Quaternion();
     this.rigs = []; this.colors = colors.slice();
     for (let k = 0; k < rp.n; k++) {
       const tc = team ? teamHex[rp.players[k][1]] || null : null;
       const crown = rp.mode === 5 && rp.kings.includes(k);
-      this.rigs.push(new VoxRig(root, keys[k], this.colors[k], tc, tc, { crown, geometryCache }));
+      const base = heightAt ? new THREE.Group() : root;
+      if (heightAt) root.add(base);
+      this.rigs.push(new VoxRig(base, keys[k], this.colors[k], tc, tc, { crown, geometryCache }));
     }
     this.darts = []; this.blurs = []; this.trails = []; this.dashes = [];
     for (let k = 0; k < rp.n; k++) {
@@ -101,6 +115,7 @@ export class Stage {
     }
     this.lin = this.colors.map((c) => { const q = new THREE.Color(c); return [q.r, q.g, q.b]; });
     this.fx = new FX(root, this.colors, teamHex);
+    this.fx.heightAt = heightAt;
     this.points = rp.mode === 4 && rp.points.length ? new Points(root, rp, teamHex) : null;
     this.ghosts = null;
     this.buildSlices();
@@ -141,6 +156,25 @@ export class Stage {
     scene.remove(this.root);
   }
 
+  alignFootMarks(rig) {
+    const tilt = this.footTilt;
+    let lastX, lastY, z;
+    for (const mark of [rig.ring, rig.blob, rig.blob2]) {
+      if (!mark?.visible) continue;
+      const x = mark.position.x, y = -mark.position.y;
+      if (x !== lastX || y !== lastY) {
+        z = this.heightAt(x, y);
+        const dx = groundSlope(z, this.heightAt(x-.06, y), this.heightAt(x+.06, y));
+        const dy = groundSlope(z, this.heightAt(x, y-.06), this.heightAt(x, y+.06));
+        tilt.setFromUnitVectors(up, this.footNormal.set(-dx, dy, 1).normalize());
+        lastX = x; lastY = y;
+      }
+      if (mark === rig.ring) mark.quaternion.premultiply(tilt);
+      else mark.quaternion.copy(tilt);
+      mark.position.z = z - rig.bl.position.z + (mark === rig.ring ? .016 : .012);
+    }
+  }
+
   /** opts.seatT(k)：这个座位画哪一刻（"和 AI 一样晚看到对手"时对手比自己晚 4 步）；opts.ghostSeats：哪些座位画 0.2 秒残影 */
   apply(gt, pieces, opts = {}) {
     const A = this.A, rp = this.rp, poses = [], movers = [];
@@ -149,7 +183,9 @@ export class Stage {
       const tk = opts.seatT ? opts.seatT(k, gt) : gt;
       const pose = A.char_pose(k, tk);
       if (opts.filterPose) opts.filterPose(k, pose);
+      if (this.heightAt) this.rigs[k].bl.position.z = this.heightAt(pose.x, pose.y);
       this.rigs[k].apply(pose);
+      if (this.heightAt) this.alignFootMarks(this.rigs[k]);
       poses.push(pose);
       if (pose.visible !== false && Math.abs(pose.z || 0) < 0.5 && (pose.ground ?? 1) > 0.5) movers.push([pose.x, pose.y, 0 < tk && tk < rp.T ? A.speed(k, tk) : 0]);
       const d = A.dart_state(k, tk), ob = this.darts[k], bl = this.blurs[k];
@@ -158,17 +194,18 @@ export class Stage {
       else {
         ob.visible = true;
         const s = d.scale * (d.mode === 'fly' ? 1 : 0.78);
-        ob.position.set(d.x, -d.y, d.z);
+        const dartHeight = d.z + (this.heightAt?.(d.x, d.y) ?? 0);
+        ob.position.set(d.x, -d.y, dartHeight);
         ob.rotation.set(d.tilt, d.mode === 'fly' ? 0.12 : d.tilt * 0.6, d.spin);
         ob.scale.setScalar(s);
         setObjColor(ob, 1, 1, 1, 1 - d.glow * 0.6);
         const fly = d.mode === 'fly';
         bl.visible = fly;
-        if (fly) { bl.position.set(d.x, -d.y, d.z - 0.01); bl.rotation.set(0, 0, d.spin * 0.37); }
+        if (fly) { bl.position.set(d.x, -d.y, dartHeight - 0.01); bl.rotation.set(0, 0, d.spin * 0.37); }
       }
-      this.trails[k].update(A.trail(k, tk), this.lin[k], trailStyle);
+      this.trails[k].update(A.trail(k, tk), this.lin[k], trailStyle, this.heightAt);
       const [pts, w] = A.dash_trail(k, tk);
-      this.dashes[k].update(w > 0.02 ? pts : [], [1, 1, 1], (j, t, st) => { const v = dashStyle(j, t, st); v[1] *= w; return v; });
+      this.dashes[k].update(w > 0.02 ? pts : [], [1, 1, 1], (j, t, st) => { const v = dashStyle(j, t, st); v[1] *= w; return v; }, this.heightAt);
       if (this.ghosts) {
         const G = this.ghosts[k];
         const show = gt > 0 && (!opts.ghostSeats || opts.ghostSeats(k));
@@ -176,9 +213,10 @@ export class Stage {
           const gp = A.char_pose(k, Math.max(0, gt - delay));
           if (gp.slice || gp.visible === false || (gp.ground ?? 1) < 0.01) { G.rig.setVisible(false); G.line.visible = false; }
           else {
-            G.rig.apply({ ...gp, flash: 0, dart: null });
+            const gh = this.heightAt?.(gp.x, gp.y) ?? 0;
+            G.rig.apply({ ...gp, z: (gp.z || 0) + gh, flash: 0, dart: null });
             const P = G.line.geometry.attributes.position.array;
-            P[0] = gp.x; P[1] = -gp.y; P[2] = 0.06; P[3] = pose.x; P[4] = -pose.y; P[5] = 0.06;
+            P[0] = gp.x; P[1] = -gp.y; P[2] = gh + 0.06; P[3] = pose.x; P[4] = -pose.y; P[5] = (this.heightAt?.(pose.x, pose.y) ?? 0) + 0.06;
             G.line.geometry.attributes.position.needsUpdate = true;
             G.line.computeLineDistances();
             G.line.visible = pose.visible !== false && !pose.slice && Math.hypot(gp.x - pose.x, gp.y - pose.y) > 0.08;

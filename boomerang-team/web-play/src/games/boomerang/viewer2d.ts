@@ -1,6 +1,7 @@
 // 经典 2D 战术俯视查看器（Canvas 2D）：支持一键与 3D 渲染器互切，也作为无 WebGL2 浏览器的零依赖降级方案。
 import type { ParsedReplay, ReplayFrame } from './types';
 
+import { terrainPalette, mudColor, mudPatch, snowpassIce } from './terrain-style.js';
 import { displayName, teamHex } from './teams';
 
 export interface RenderOptions {
@@ -8,24 +9,6 @@ export interface RenderOptions {
   humanDelayView: boolean;  // 真人和 AI 一样晚 4 步看到对手
   aimWorld?: { x: number; y: number } | null;
 }
-
-// 2D 俯视只要几种颜色：地面、草丛、墙、坑里有没有液面（照各图主题的主色）
-const PAL2D: Record<string, { ground: string; bush: string; stone: string; liquid: '' | 'lava' | 'water' }> = {
-  meadow: { ground: '#9CCB6E', bush: '#4E9A45', stone: '#8E96A3', liquid: '' },
-  blossom: { ground: '#A9CF7A', bush: '#E79AB6', stone: '#99909E', liquid: '' },
-  heath: { ground: '#A7B871', bush: '#8D6BA8', stone: '#7F8796', liquid: '' },
-  sunset: { ground: '#C9B36A', bush: '#C7783E', stone: '#9B7F73', liquid: '' },
-  ruins: { ground: '#A5BE79', bush: '#5E8F4B', stone: '#A59F8E', liquid: '' },
-  glacier: { ground: '#E8F2F8', bush: '#9CC3D9', stone: '#9FB2C8', liquid: '' },
-  dunes: { ground: '#E3C985', bush: '#7EA35A', stone: '#B99A6E', liquid: '' },
-  canyon: { ground: '#D59A62', bush: '#8F9A4E', stone: '#A2654B', liquid: '' },
-  oldtown: { ground: '#D6CDBE', bush: '#6DA357', stone: '#B4563F', liquid: '' },
-  forest: { ground: '#7FAE5A', bush: '#3F7F3C', stone: '#7A5B42', liquid: '' },
-  caldera: { ground: '#6E6266', bush: '#B46A3C', stone: '#4A4862', liquid: 'lava' },
-  harbor: { ground: '#E8D8A8', bush: '#7FA65A', stone: '#9A7A5A', liquid: 'water' },
-  keeps: { ground: '#9CC86A', bush: '#4F9A45', stone: '#A9A2B2', liquid: 'water' },
-};
-const getTheme = (name: string) => { const p = PAL2D[name] || PAL2D.meadow; return { liquidKind: p.liquid, stone: { side: p.stone }, bush: [p.bush, p.bush], ground: { base: p.ground } }; };
 
 export class BoomerangViewer2D {
   canvas: HTMLCanvasElement;
@@ -36,14 +19,19 @@ export class BoomerangViewer2D {
   private mapW = 16;
   private mapH = 16;
   private trails: { x: number; y: number }[][] = [];
+  private observer: ResizeObserver;
+  private floorUrl?: string;
+  private floorImage?: HTMLImageElement;
+  private lastFrame?: [ParsedReplay, ReplayFrame, RenderOptions];
 
-  constructor(private container: HTMLElement) {
+  constructor(private container: HTMLElement, private topViews: ReadonlyMap<string, string>) {
     this.canvas = document.createElement('canvas');
     this.canvas.style.width = '100%';
     this.canvas.style.height = '100%';
-    this.canvas.style.display = 'block';
     this.container.appendChild(this.canvas);
     this.ctx = this.canvas.getContext('2d')!;
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(container);
     this.resize();
   }
 
@@ -74,6 +62,20 @@ export class BoomerangViewer2D {
   }
 
   update(rp: ParsedReplay, frame: ReplayFrame, opts: RenderOptions) {
+    this.lastFrame = [rp, frame, opts];
+    const url = this.topViews.get(rp.mapName);
+    if (url !== this.floorUrl) {
+      this.floorUrl = url;
+      this.floorImage = undefined;
+      if (url) {
+        const img = new Image();
+        this.floorImage = img;
+        img.onload = () => {
+          if (img === this.floorImage && this.lastFrame) this.update(...this.lastFrame);
+        };
+        img.src = url;
+      }
+    }
     this.mapW = rp.nx * rp.cell;
     this.mapH = rp.ny * rp.cell;
     const w = this.container.clientWidth || 640;
@@ -81,43 +83,79 @@ export class BoomerangViewer2D {
     this.fit(w, h);
 
     const ctx = this.ctx;
-    const theme = getTheme(rp.theme);
+    const theme = terrainPalette(rp.theme);
     const s = this.scale;
     const ox = this.offX, oy = this.offY;
     const tx = (x: number) => ox + x * s;
     const ty = (y: number) => oy + y * s;
 
     // 背景
-    ctx.fillStyle = theme.liquidKind === 'lava' ? '#2B1618' : theme.liquidKind === 'water' ? '#135E84' : '#1E242E';
+    ctx.fillStyle = theme.liquid === 'lava' ? '#2B1618' : theme.liquid === 'water' ? '#135E84' : '#1E242E';
     ctx.fillRect(0, 0, w, h);
+    const floor = this.floorImage?.complete && this.floorImage.naturalWidth ? this.floorImage : null;
+    if (floor) ctx.drawImage(floor, ox, oy, this.mapW * s, this.mapH * s);
 
     // 网格地形
     const pulse = 0.5 + 0.5 * Math.sin(performance.now() * 0.015);
     const cs = rp.cell * s + 0.6;
-    for (let y = 0; y < rp.ny; y++) {
+    const ice = floor ? null : snowpassIce(rp);
+    const terrainRows = floor && !frame.fallen && frame.warn < 0 ? 0 : rp.ny;
+    for (let y = 0; y < terrainRows; y++) {
       for (let x = 0; x < rp.nx; x++) {
         const idx = y * rp.nx + x;
         const wv = rp.wave[idx] ?? -1;
+        const px = ox + x * rp.cell * s;
+        const py = oy + y * rp.cell * s;
+        if (floor) {
+          if (wv >= 0 && wv < frame.fallen) {
+            ctx.fillStyle = '#161b24';
+            ctx.fillRect(px, py, cs, cs);
+          } else if (wv >= 0 && wv === frame.warn) {
+            ctx.fillStyle = `rgba(255, 65, 35, ${0.25 + pulse * 0.45})`;
+            ctx.fillRect(px, py, cs, cs);
+          }
+          continue;
+        }
         let c = rp.grid[idx];
         if (wv >= 0 && wv < frame.fallen) c = 2;
         if (c === 2) {
-          ctx.fillStyle = theme.liquidKind === 'lava' ? '#D94B18' : theme.liquidKind === 'water' ? '#189CD2' : '#161B24';
+          ctx.fillStyle = theme.liquid === 'lava' ? '#D94B18' : theme.liquid === 'water' ? '#189CD2' : '#161B24';
         } else if (c === 1) {
-          ctx.fillStyle = theme.stone.side;
+          ctx.fillStyle = theme.stone;
         } else if (c === 3) {
-          ctx.fillStyle = theme.bush[1];
+          ctx.fillStyle = theme.bush;
         } else {
-          ctx.fillStyle = theme.ground.base;
+          ctx.fillStyle = ice?.[idx] ?? theme.ground;
         }
-        const px = ox + x * rp.cell * s;
-        const py = oy + y * rp.cell * s;
         ctx.fillRect(px, py, cs, cs);
+        if (c === 0 || c === 3) for (const mud of rp.mud) {
+          const patch = mudPatch(mud, x * rp.cell, y * rp.cell, rp.cell);
+          if (patch) {
+            ctx.fillStyle = (x + y * 3) % 7 === 0 ? '#996f4d' : mudColor;
+            ctx.fillRect(tx(patch.x), ty(patch.y), patch.w * s + 0.2, patch.h * s + 0.2);
+          }
+        }
         if (c !== 2 && wv >= 0 && wv === frame.warn) {
           ctx.fillStyle = `rgba(255, 65, 35, ${0.25 + pulse * 0.45})`;
           ctx.fillRect(px, py, cs, cs);
         }
       }
     }
+
+    rp.snowballs.forEach((spawn, i) => {
+      const ball = frame.snowballs?.[i] || spawn;
+      if ('state' in ball && ball.state === 2) return;
+      const x = tx(ball.x), y = ty(ball.y), r = s * spawn.r;
+      const shade = ctx.createRadialGradient(x - r * 0.3, y - r * 0.4, 0, x, y, r);
+      shade.addColorStop(0, '#ffffff'); shade.addColorStop(0.65, '#eaf5ff'); shade.addColorStop(1, '#a3c4d8');
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = shade; ctx.fill();
+      ctx.strokeStyle = '#52738b'; ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.65, 0.4 + ball.x / spawn.r, 1.8 + ball.x / spawn.r);
+      ctx.strokeStyle = '#b0cbdc'; ctx.stroke();
+    });
 
     // 占点圈
     if (rp.mode === 4 && rp.points.length) {
@@ -240,7 +278,14 @@ export class BoomerangViewer2D {
         ctx.fillStyle = '#FFFFFF';
         ctx.font = `600 ${Math.max(10, Math.round(s * 0.42))}px sans-serif`;
         ctx.textAlign = 'center';
-        ctx.fillText(rp.players[k] ? displayName(rp.players[k].name) : `P${k}`, 0, 0.78 * s);
+        const label = rp.players[k] ? displayName(rp.players[k].name) : `P${k}`;
+        if (floor) {
+          ctx.strokeStyle = '#26313c';
+          ctx.lineWidth = 3;
+          ctx.lineJoin = 'round';
+          ctx.strokeText(label, 0, 0.78 * s);
+        }
+        ctx.fillText(label, 0, 0.78 * s);
         ctx.restore();
       }
 
@@ -301,6 +346,9 @@ export class BoomerangViewer2D {
   }
 
   destroy() {
+    this.floorImage = undefined;
+    this.lastFrame = undefined;
+    this.observer.disconnect();
     this.canvas.remove();
   }
 }

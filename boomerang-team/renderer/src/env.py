@@ -999,6 +999,9 @@ def build_env(rp, seed=5, decor=True, clouds=True, team_colors=None):
     """team_colors：(team 0, team 1) 的队伍色（cast.team_colors 按队伍身份算好）；双堡的旗、屋顶和远景城塔按它上色。"""
     apply_theme(rp)
     P12.set_teams(rp, team_colors)
+    if rp.battlefield is not None:
+        import battle_scene_bl
+        return battle_scene_bl.build(Env(), rp)
     d = os.path.join(CACHE, rp.map_key())
     assert os.path.exists(os.path.join(d, "ok.json")), "先跑 prep.py：" + d
     env = Env()
@@ -1392,6 +1395,10 @@ def set_ambient(env, rp, gt, movers=()):
 
 def set_collapse(env, rp, gt):
     """按游戏时间 gt（步）摆好地形：哪个岛体状态可见，哪些碎块在抖 / 在掉 / 已经没了。"""
+    if rp.battlefield is not None:
+        import battle_scene_bl
+        battle_scene_bl.collapse(env, rp, gt)
+        return
     set_liquids(env, rp, gt)
     warn_n = rp.cfg.get("COL_WARN", 30)
     ws = rp.wave_steps

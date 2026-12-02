@@ -19,17 +19,10 @@ from PIL import Image, ImageDraw  # noqa: E402
 import hud as HUD  # noqa: E402
 import replay  # noqa: E402
 import timeline as TLM  # noqa: E402
+from make_video import run_prep  # noqa: E402
 
 BLENDER = os.environ.get("DART_BLENDER") or shutil.which("blender") or "blender"
 WORK = os.path.join(os.environ.get("DART_WORK") or os.path.join(os.path.dirname(HERE), "work"), "stills12")
-
-
-def run_prep(path):
-    r = subprocess.run([sys.executable, os.path.join(HERE, "prep.py"), path], capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
-    if r.returncode != 0:
-        print(r.stdout[-1500:], r.stderr[-3000:])
-        raise SystemExit("地图预处理失败")
 
 
 def resolve(rp, tl, spec):
@@ -53,7 +46,7 @@ def resolve(rp, tl, spec):
     if kind == "life":
         return frame_of(rp.lifeloss[i][0] + 2.5)
     if kind == "kill":
-        ks = sorted(t for (t, k, c, kl) in rp.death_list if c in (1, 2))
+        ks = sorted(t for (t, k, c, kl) in rp.death_list if c in (1, 2, 4))
         return frame_of(ks[i] + 1.4)
     return frame_of(float(spec))
 
@@ -103,8 +96,8 @@ def main():
         else:
             specs.append(a[i].split("@", 1))
             i += 1
-    run_prep(path)
     rp = replay.load(path)
+    run_prep(path, rp)
     roster = opt["roster"].split(",") if opt["roster"] else None
     tl = TLM.Timeline(rp, roster)
     shots = [dict(name=nm, f=resolve(rp, tl, sp)) for nm, sp in specs]

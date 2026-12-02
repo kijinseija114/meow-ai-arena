@@ -1,6 +1,7 @@
 """本地 5v5 对战。每个种子左右各打一局，输出胜负、折算胜率和故障数。
 
 python match.py team template mid --vs weak --map 歼灭 --games 4
+python match.py team weak --vs mid --map 草甸迎击 一线天 --games 2
 python match.py team weak --vs mid --map 刺王 --布阵 我的阵 对方阵 --战术 我的.txt 对方.txt
 python match.py 推演 --map 占点 --冻结 冻结版 --名单 astra sol hydrogen grok kimi --布阵 正式 --对方布阵 对方正式
 
@@ -216,7 +217,7 @@ def main():
     for p in (team,sim):
         p.add_argument("--名单","--names-a",nargs=5)
         p.add_argument("--对方名单","--names-b",nargs=5)
-        p.add_argument("--map",nargs="+")
+        p.add_argument("--map",nargs="+",help="地图中文名、文件名（不含 .txt）或路径，可指定多张")
         p.add_argument("--布阵",nargs="+",default=[],help="先本队再对方。填文件夹时自动读取其中的战术.txt")
         p.add_argument("--战术",nargs="+",default=[],help="单独指定战术文件；用 - 表示空")
         p.add_argument("--games",type=int,default=40)
@@ -296,7 +297,7 @@ def main():
         w = sum(score(g)==1 for g in games)
         l = sum(score(g)==0 for g in games)
         faults = sum(p["faults_total"] for g in games for p in g["players"])
-        print(f"{('歼灭','占点','刺王')[m.mode-3]}  本队 {w} 胜 {l} 负 {count-w-l} 平，胜率 {rate:.2%}，"
+        print(f"{m.title} · {('歼灭','占点','刺王')[m.mode-3]}  本队 {w} 胜 {l} 负 {count-w-l} 平，胜率 {rate:.2%}，"
               f"平均局长 {statistics.mean(g['steps'] for g in games)/20:.1f} 秒，故障 {faults} 次。")
         if faults:
             print("故障：" + fault_summary(games))

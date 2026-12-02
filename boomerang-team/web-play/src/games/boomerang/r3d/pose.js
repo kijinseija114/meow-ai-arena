@@ -433,6 +433,8 @@ export class Animator {
     } else if (cause === 2 && killer >= 0) {
       const [kx, ky] = rp.char_pos(killer, Td), L = Math.hypot(px - kx, py - ky);
       if (L > 1e-6) d = [(px - kx) / L, (py - ky) / L];
+    } else if (cause === 4) {
+      d = [-1, 0]; // 冰道向西下坡
     } else {
       const [x0, y0] = rp.char_pos(k, Td - 1);
       d = [px - x0, py - y0];
@@ -483,7 +485,7 @@ export class Animator {
       p.ring = 0; p.scale = 1;
       return p;
     }
-    if (cause === 1 || cause === 2) {
+    if (cause === 1 || cause === 2 || cause === 4) {
       if (u > 10.5) { p.visible = false; return p; }
       const dist = 2.7 * (1 - Math.exp(-u / 4.5));
       p.x = px + d[0] * dist; p.y = py + d[1] * dist;
@@ -673,7 +675,7 @@ export class Animator {
         const si = this.slice_info(k);
         out.push([Td, 'slice', { pos: si.pos, dir: d, side: si.s, seat: killer >= 0 ? killer : k, victim: k }]);
         for (const [qx, qy, ok] of this.slice_spots(k)) if (ok) out.push([Td + SLICE_POOF, 'poof', { pos: [qx, qy], z: 0.25, seat: k, size: 0.7 }]);
-      } else if (cause === 1 || cause === 2) {
+      } else if (cause === 1 || cause === 2 || cause === 4) {
         const pp = this._dead_pose(k, Td + 8.6);
         out.push([Td + 8.6, 'poof', { pos: [pp.x, pp.y], z: pp.z + 0.5, seat: k, size: 1 }]);
       } else {

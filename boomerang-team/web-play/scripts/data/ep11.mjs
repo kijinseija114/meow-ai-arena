@@ -1,6 +1,6 @@
 // 从仓库源码与 scripts/data/ 生成 public/gen/ep11/ 下的所有前端静态数据：
 //   - data.json（选手元数据、海选 BT 榜、1v1 矩阵、拍卖全记录、第 12 集 6 回合 & 3×3 矩阵 & 10 人贡献榜 & 实验 3 回炉升降榜、地图列表、精选回放清单）
-//   - maps/*.txt（13 张官方地图，直接读取仓库 boomerang/ 与 boomerang-team/）
+//   - maps/*.txt（官方地图与《纸上谈兵》团战地图，直接读取两个游戏的地图目录）
 //   - vox/<角色>.json（13 位体素小人）
 //   - scenes/<图>.json/.bin/.webp（若已按 scripts/ep11-r3d/README.md 导出，自动解压复制）
 //   - replays/*.txt（12 局精选回放）
@@ -53,11 +53,32 @@ function writeOut(rel, data) {
   fs.writeFileSync(dst, data);
 }
 
+function importedMaps() {
+  const dir = path.join(ARENA_REPO, 'boomerang-team', 'workspace', 'maps');
+  const maps = [];
+  for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.txt'))) {
+    const txt = fs.readFileSync(path.join(dir, file), 'utf8');
+    const field = (name) => txt.match(new RegExp('^(?:// )?' + name + ' (.+)$', 'm'))?.[1].trim();
+    if (field('SOURCE') !== '纸上谈兵') continue;
+    const id = field('NAME'), name = field('TITLE');
+    for (const suffix of ['.webp', '-top.webp']) {
+      const image = id + suffix;
+      writeOut('maps/' + image, fs.readFileSync(path.join(dir, 'previews', image)));
+    }
+    maps.push({ order: Number(field('ORDER') || 0), meta: {
+      id, name, group: 'team', modes: field('MODES').split(/\s+/).map(Number),
+      desc: field('DESC'), theme: field('SOURCE'), thumbnail: `ep11/maps/${id}.webp`, topView: `ep11/maps/${id}-top.webp`,
+    } });
+  }
+  return maps.sort((a, b) => a.order - b.order).map((m) => m.meta);
+}
+
 export default async function build() {
   fs.mkdirSync(OUT, { recursive: true });
 
-  // 1. 13 张官方地图（确保均含 CELL 500 头部）
-  for (const m of MAPS) {
+  // 1. 地图与选图卡片
+  const maps = [...MAPS, ...importedMaps()];
+  for (const m of maps) {
     let txt = fs.readFileSync(findMapFile(m.id), 'utf8');
     if (!/^CELL\s+\d+/m.test(txt)) txt = 'CELL 500\n' + txt;
     writeOut(`maps/${m.id}.txt`, txt);
@@ -195,7 +216,7 @@ export default async function build() {
     totalGames11: duelMatrix.totalGames,
     totalGames12: 10600,
     totalMatrixGames12: 54000,
-    maps: MAPS,
+    maps,
     bots: botMeta,
     standings11,
     gaps11: haixuan.gaps,
@@ -233,7 +254,7 @@ export default async function build() {
   };
 
   writeOut('data.json', JSON.stringify(data));
-  console.log(`[ep11] data.json (${(fs.statSync(path.join(OUT, 'data.json')).size / 1024).toFixed(1)} KB), ${MAPS.length} maps, ${charFiles.length} vox, ${sceneCount} scenes, ${replays.length} replays, ${botMeta.length} bots`);
+  console.log(`[ep11] data.json (${(fs.statSync(path.join(OUT, 'data.json')).size / 1024).toFixed(1)} KB), ${maps.length} maps, ${charFiles.length} vox, ${sceneCount} scenes, ${replays.length} replays, ${botMeta.length} bots`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))) {

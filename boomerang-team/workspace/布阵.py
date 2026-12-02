@@ -54,13 +54,24 @@ class Map:
         name = next((k for k, v in MAPS.items() if v == str(name)), name)
         self.path = Path(name)
         if not self.path.is_file():
-            self.path = KIT / "maps" / (str(name) + ".txt")
+            folder = KIT / "maps"
+            self.path = folder / (str(name) + ".txt")
+            if not self.path.is_file():
+                for candidate in folder.glob("*.txt"):
+                    if f"// TITLE {name}" in candidate.read_text(encoding="utf-8-sig").splitlines():
+                        self.path = candidate
+                        break
         self.path = self.path.resolve()
+        self.title = self.path.stem
         self.zones = []
         self.points = []
+        self.mud = []
+        self.snowballs = []
         lines = iter(self.path.read_text(encoding="utf-8-sig").splitlines())
         for line in lines:
             w = line.split()
+            if w[:2] == ["//", "TITLE"]:
+                self.title = " ".join(w[2:])
             if not w or w[0] == "//":
                 continue
             if w[0] == "MODES":
@@ -72,6 +83,10 @@ class Map:
                 self.spawn = list(zip(nums[::2], nums[1::2]))
             elif w[0] == "DEPLOY":
                 self.zones.append(tuple(float(x) for x in w[1:]))
+            elif w[0] == "MUD":
+                self.mud.append(tuple(map(float, w[1:])))
+            elif w[0] == "SNOWBALL":
+                self.snowballs.append((float(w[1]), float(w[2])))
             elif w[0] == "POINT":
                 self.points.append((w[1], *[round(float(v)*1000) for v in w[2:]]))
             elif w[0] == "GRID":
@@ -179,8 +194,13 @@ def draw(m, data, names):
     grid = [list(row) for row in m.grid]
     for j,row in enumerate(grid):
         for i,c in enumerate(row):
-            if m.in_zone((i+.5)/2,(j+.5)/2) and c in '."':
+            x, y = (i+.5)/2, (j+.5)/2
+            if c in '."' and any(x0 <= x <= x1 and y0 <= y <= y1 for x0,y0,x1,y1 in m.mud):
+                row[i] = "%"
+            elif m.in_zone(x,y) and c in '."':
                 row[i] = ":" if c == "." else "*"
+    for x,y in m.snowballs:
+        grid[int(y*2)][int(x*2)] = "O"
     for point,x,y,_ in m.points:
         grid[y//500][x//500] = point
     for i,n in enumerate(names,1):
@@ -188,6 +208,10 @@ def draw(m, data, names):
         grid[int(y*2)][int(x*2)] = str(i)
     print("\n".join("".join(row) for row in grid))
     print("每格 0.5 米，: 布阵区，* 布阵区草丛，# 墙，~ 坑")
+    if m.mud:
+        print("% 泥塘")
+    if m.snowballs:
+        print("O 雪球起点")
     print("  ".join(f"{i} {n} {data['站位'][n]}" for i,n in enumerate(names,1)))
     if m.mode == 5:
         print("国王",data["国王"])

@@ -244,6 +244,14 @@ export function parseStateLine(line: string, n: number, mode: GameMode, kings: [
     events: [],
   };
   const extra = parts[2 + 2 * n];
+  const snow = parts[parts.length - 1];
+  if (snow.startsWith('SNOW ')) {
+    const values = snow.slice(5).split(/\s+/).map(Number);
+    frame.snowballs = [];
+    for (let i = 0; i + 2 < values.length; i += 3) {
+      frame.snowballs.push({ x: values[i] / 1000, y: values[i + 1] / 1000, state: values[i + 2] });
+    }
+  }
   if (mode === 4 && extra) {
     const v = extra.split(/\s+/).map(Number);
     frame.control = {
@@ -305,6 +313,8 @@ export function parseReplayText(text: string): ParsedReplay {
   const wave: number[] = [];
   let waveSteps: number[] = [];
   const points: { name: string; x: number; y: number; r: number }[] = [];
+  const mud: ParsedReplay['mud'] = [];
+  const snowballs: ParsedReplay['snowballs'] = [];
   let kings: [number, number] = [-1, -1];
   const players: ParsedReplay['players'] = [];
   const frames: ReplayFrame[] = [];
@@ -328,6 +338,12 @@ export function parseReplayText(text: string): ParsedReplay {
       modeName = w[2] || 'duel';
     } else if (ln.startsWith('MAPNAME ')) {
       mapName = ln.slice(8).trim();
+    } else if (ln.startsWith('MUD ')) {
+      const [x0, y0, x1, y1] = ln.slice(4).trim().split(/\s+/).map(Number);
+      mud.push({ x0, y0, x1, y1 });
+    } else if (ln.startsWith('SNOWBALL ')) {
+      const [x, y, r, laneY] = ln.slice(9).trim().split(/\s+/).map(Number);
+      snowballs.push({ x, y, r, laneY });
     } else if (ln.startsWith('MAP ')) {
       const w = ln.split(/\s+/);
       nx = +w[1]; ny = +w[2]; cell = (+w[3] || 500) / 1000;
@@ -405,7 +421,7 @@ export function parseReplayText(text: string): ParsedReplay {
   return {
     mode, modeName, mapName,
     theme: THEME_BY_MAP[mapName] || 'meadow',
-    seed, nx, ny, cell, grid, wave, waveSteps, cfg, points, kings, players, frames, end,
+    seed, nx, ny, cell, grid, wave, waveSteps, cfg, points, mud, snowballs, kings, players, frames, end,
     finished: !!end,
   };
 }

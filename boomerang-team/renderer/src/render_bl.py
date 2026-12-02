@@ -16,9 +16,11 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 
 import cast  # noqa: E402
+import battle_scene_bl  # noqa: E402
 import chars as CH  # noqa: E402
 import env as ENV  # noqa: E402
 import fx as FXM  # noqa: E402
+import modes_bl  # noqa: E402
 import replay  # noqa: E402
 import scene_lib as SL  # noqa: E402
 import timeline as TLM  # noqa: E402
@@ -138,7 +140,8 @@ class Stage:
         # 队伍色按队伍身份（Astra 队蓝、Fable 队红），换边局也不变；小人、地上的圈、特效、城堡都用这一份
         self.team_colors = cast.team_colors(self.roster, rp.players)
         self.env = ENV.build_env(rp, decor=decor, team_colors=self.team_colors)
-        ENV.std_light()
+        if rp.battlefield is None:
+            ENV.std_light()
         cd = bpy.data.cameras.new("cam")
         cd.lens = TLM.LENS
         cd.sensor_width = TLM.SENSOR
@@ -168,8 +171,8 @@ class Stage:
                         self.rigs[k].build_slice(si, life=A.life)
         self.points = None
         if getattr(rp, "points", None):         # 第 12 集占点：地上三个圈
-            import modes_bl
             self.points = modes_bl.Points(rp, ENV.new_coll("points"), self.team_colors)
+        self.snow = modes_bl.Snowballs(rp, coll) if rp.snowballs else None
         self.darts = [CH.make_dart_any(self.colors[k], coll, "dart%d" % k, scale=1.42) for k in range(n)]
         self.blurs = [CH.make_blur_disc(self.colors[k], coll, "blur%d" % k) for k in range(n)]
         self.trails = [Ribbon("trail%d" % k, coll) for k in range(n)]
@@ -232,6 +235,8 @@ class Stage:
     def apply_gt(self, gt, gt_hold=None):
         rp, A = self.rp, self.anim
         ENV.set_collapse(self.env, rp, gt)
+        if self.snow:
+            self.snow.update(gt)
         movers = []
         gt0, gh0 = gt, gt_hold
         for k in range(rp.n):
@@ -254,6 +259,8 @@ class Stage:
                         else:
                             pose.pop(key_, None)
             self.rigs[k].apply(pose)
+            if rp.battlefield:
+                battle_scene_bl.align_foot_marks(self.rigs[k], rp)
             if self.ghost and int(self.ghost["seat"]) == k and hasattr(self.rigs[k], "objs"):
                 ga = self.ghost_alpha(gt)
                 r = self.rigs[k]

@@ -116,7 +116,7 @@ export class FX {
   put(pool, x, y, z, s, col, a, rot = 0, flat = true, sy = null) {
     const ob = pool.take();
     if (!ob || a <= 0.003 || s <= 0) { if (ob) ob.visible = false; return; }
-    ob.position.set(x, -y, z);
+    ob.position.set(x, -y, z + (this.heightAt?.(x, y) ?? 0));
     ob.scale.set(s, sy === null ? s : sy, s);
     ob.rotation.set(flat ? 0 : this.tilt, 0, rot);
     const m = ob.material;
@@ -127,7 +127,7 @@ export class FX {
     const ob = this.beam.take();
     if (!ob) return;
     if (a <= 0.003) { ob.visible = false; return; }
-    ob.position.set(x, -y, 0); ob.scale.set(rr, rr, h); ob.rotation.set(0, 0, 0);
+    ob.position.set(x, -y, this.heightAt?.(x, y) ?? 0); ob.scale.set(rr, rr, h); ob.rotation.set(0, 0, 0);
     ob.material.color.setRGB(col[0], col[1], col[2]); ob.material.opacity = a;
   }
   sparks(x, y, z, u, n, speed, col, seed = 0, life = 7, size = 0.12, col2 = null, up = 0.5) {
@@ -214,6 +214,7 @@ export class FX {
           if (k <= 0.01) { ob.visible = false; continue; }
           const sz = 0.088 * (0.6 + 0.6 * r2) * k;
           ob.position.set(x + d[0] * along + sd[0] * out, -(y + d[1] * along + sd[1] * out), zz);
+          ob.position.z += this.heightAt?.(x, y) ?? 0;
           if (zz > 0.06) ob.rotation.set(u * (0.3 + r1), u * (0.2 + r2), j); else ob.rotation.set(0, 0, j);
           ob.scale.set(sz, sz, sz);
           const cc = j % 3 ? pale : vc;
@@ -252,6 +253,7 @@ export class FX {
           if (zz < 0.03) zz = 0.03;
           const ob = this.conf.take(); if (!ob) break;
           ob.position.set(x + Math.cos(ang) * d, -(y + Math.sin(ang) * d), zz);
+          ob.position.z += this.heightAt?.(x, y) ?? 0;
           if (zz > 0.04) ob.rotation.set(u * (0.5 + r1), u * (0.3 + r2), ang); else ob.rotation.set(0, 0, ang);
           ob.scale.set(1, 1, 1);
           const cc = cols[j % cols.length];

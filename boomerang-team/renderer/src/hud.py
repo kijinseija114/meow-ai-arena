@@ -50,7 +50,7 @@ TEAM_NAME = ("红队", "蓝队")
 MODE_NAME = {0: "单挑", 1: "四人乱斗", 2: "4 v 4", 3: "歼灭", 4: "占点", 5: "刺王"}
 NEUTRAL = (196, 190, 182)
 GOLD = (255, 196, 46)
-CAUSE_SHORT = {1: "镖", 2: "砍", 3: "坠落"}
+CAUSE_SHORT = {1: "镖", 2: "砍", 3: "坠落", 4: "雪球"}
 DEFAULT_ROSTER = {n: cast.default_roster(n) for n in (2, 4, 8)}
 
 FONT_VF = os.environ.get("DART_FONT") or r"C:\Windows\Fonts\NotoSansSC-VF.ttf"
@@ -264,6 +264,9 @@ class Hud:
         for (t_, k, B) in sorted(((B.deaths[k][0], k, B) for B, k in A.all_deaths()), key=lambda e: (e[0], e[1])):
             t, cause, killer = B.deaths[k]
             Td, cause, d, wg = B.death_info(k)
+            if cause == 4:
+                self.feed.append((Td, [("av", k), ("name", k), ("txt", "被雪球撞出了局")]))
+                continue
             if k in getattr(rp, "kings", ()):
                 segs = None
                 if cause == 1 and killer >= 0:
@@ -370,7 +373,7 @@ class Hud:
                 a = ease((u - 2.0) / 3.0) * (1 - ease((gt + 9.0) / 5.0))
                 if a > 0.02:
                     x, y = rp.char_pos(k, 0)
-                    px, py = tl.screen(f, (x, -y, 1.55))
+                    px, py = tl.screen(f, (x, -y, rp.ground_z(x, y) + 1.55))
                     tags.append((k, int(px), int(py), round(a, 2)))
         key.append(tuple(tags))
         # 胜者横幅
@@ -619,7 +622,7 @@ class Hud:
                 if a < 0.02:
                     continue
                 x, y = rp.char_pos(k, nxt)
-                q = tl.screen_exact(f, (x, -y, 0.9))
+                q = tl.screen_exact(f, (x, -y, rp.ground_z(x, y) + 0.9))
                 if q is None:
                     continue
                 tot = float(rp.cfg.get("RESPAWN", 60))

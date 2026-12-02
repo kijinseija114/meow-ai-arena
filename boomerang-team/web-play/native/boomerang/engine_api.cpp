@@ -36,6 +36,7 @@ namespace {
 std::unique_ptr<dart::Game> g_game;
 std::vector<std::string> g_names;
 size_t g_ev_done = 0;
+bool g_terrain_observer[dart::MAXP]{};
 std::string g_out;
 
 std::string from_hex(const std::string& hex) {
@@ -150,6 +151,10 @@ void handle_new(const std::string& req, std::string& out) {
         out += "ERR 参数错误: " + cerr + "\n";
         return;
     }
+    if (!m->modes[mode]) {
+        out += "ERR 地图不支持这个模式\n";
+        return;
+    }
     const int np = cf.nplayers();
     dart::Formation f = dart::Formation::defaults(*m, mode);
     if (has_spawn) {
@@ -171,6 +176,7 @@ void handle_new(const std::string& req, std::string& out) {
     }
 
     g_game.reset(new dart::Game(cf, m, true, seed, &f));
+    std::fill_n(g_terrain_observer, dart::MAXP, false);
     g_ev_done = 0;
     char buf[256];
     std::snprintf(buf, sizeof buf, "OK %d %d %d %d %lld %lld\n", g_game->n, m->nx, m->ny, m->nwave, g_game->cf.steps, g_game->cf.delay);
@@ -208,7 +214,7 @@ void handle(const std::string& req, std::string& out) {
         out += dart::replay_state(g);
         out += ghost_line(g);
         for (int k = 0; k < g.n; ++k) {
-            const std::string ob = dart::protocol_step(g.observe(k));
+            const std::string ob = dart::protocol_step(g.observe(k), g_terrain_observer[k]);
             int nlines = 0;
             for (char ch : ob) if (ch == '\n') ++nlines;
             out += "OBS " + std::to_string(k) + " " + std::to_string(nlines) + "\n";
@@ -234,7 +240,7 @@ void handle(const std::string& req, std::string& out) {
                 acts[k] = dart::Action();
                 okf[k] = 1;
             } else {
-                acts[k] = dart::parse_action(ln, g.cf);
+                acts[k] = dart::parse_bot_reply(ln, g.cf, g.M().has_terrain_rules(), g_terrain_observer[k]);
                 okf[k] = acts[k].ok ? 1 : 0;
             }
         }

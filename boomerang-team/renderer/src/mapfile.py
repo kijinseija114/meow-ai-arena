@@ -9,7 +9,7 @@ CH = {".": "0", "#": "1", "~": "2", '"': "3"}
 
 def read_map(path):
     m = dict(cell=1.0, theme=None, title=None, name=os.path.splitext(os.path.basename(path))[0], modes=[], spawn={},
-             grid=[], wave=[], W=0, H=0)
+             grid=[], wave=[], hazards=[], W=0, H=0)
     lines = [ln.rstrip("\r\n") for ln in open(path, encoding="utf-8")]
     i = 0
     while i < len(lines):
@@ -20,6 +20,10 @@ def read_map(path):
                 m[p[0].lower()] = float(p[1]) if p[0] == "CELL" else p[1]
         elif ln.startswith("NAME "):
             m["name"] = ln.split()[1]
+        elif ln.startswith("CELL "):
+            m["cell"] = int(ln.split()[1]) / 1000
+        elif ln.startswith(("MUD ", "SNOWBALL ")):
+            m["hazards"].append(ln)
         elif ln.startswith("MODES"):
             m["modes"] = [int(v) for v in ln.split()[1:]]
         elif ln.startswith("SPAWN "):
@@ -62,6 +66,7 @@ def to_replay(map_path, out_path, mode=None):
          "SEED 0", "MODE %d %s" % (mode, ["duel", "ffa", "team", "elimination", "control", "king"][mode]), "MAPNAME " + m["name"]]
     if m["theme"]:
         L.append("THEME " + m["theme"])
+    L.extend(m["hazards"])
     L.append("MAP %d %d" % (m["W"], m["H"]))
     L += ["".join(CH.get(c, "2") for c in row.ljust(m["W"], "~")[:m["W"]]) for row in m["grid"]]
     L += ["WAVE"] + [row.ljust(m["W"], ".")[:m["W"]] for row in m["wave"]]

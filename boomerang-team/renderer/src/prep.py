@@ -110,7 +110,7 @@ def prep_map(rp, pool, force=False, seed=3):
     stale = not os.path.exists(gfile) or open(gfile).read().strip() != gkey
     if os.path.exists(ok) and not force and ("--ground" in sys.argv or stale):       # 只重画地面贴图（主题或画法变了）
         aux = ground_paint.paint(rp.grid, rp.cell, rp.spawns(), os.path.join(d, "ground.png"), seed=seed + 4,
-                                 colors=th["ground"], style=dict(th["gstyle"], _wave=rp.wave))
+                                 colors=th["ground"], style=dict(th["gstyle"], _wave=rp.wave), mud=rp.mud)
         np.savez_compressed(os.path.join(d, "aux.npz"), **aux)
         open(gfile, "w").write(gkey)
         print("ground repaint", rp.map_key(), th["name"], flush=True)
@@ -175,7 +175,7 @@ def prep_map(rp, pool, force=False, seed=3):
     np.savez_compressed(os.path.join(d, "labels.npz"), labels=labels.astype(np.int16), near=near.astype(np.int16),
                         origin=np.array(origin, dtype=np.float32), res=np.float32(res))
     aux = ground_paint.paint(rp.grid, rp.cell, rp.spawns(), os.path.join(d, "ground.png"), seed=seed + 4,
-                             colors=th["ground"], style=dict(th["gstyle"], _wave=rp.wave))
+                             colors=th["ground"], style=dict(th["gstyle"], _wave=rp.wave), mud=rp.mud)
     np.savez_compressed(os.path.join(d, "aux.npz"), **aux)
     open(gfile, "w").write(gkey)
     json.dump(dict(map=rp.mapname, W=rp.W, H=rp.H, cell=rp.cell, states=R + 1, pieces=len(meta),
@@ -187,11 +187,14 @@ def prep_map(rp, pool, force=False, seed=3):
 def main():
     force = "--force" in sys.argv
     files = [a for a in sys.argv[1:] if not a.startswith("--")]
+    maps = [rp for rp in map(replay.load, files) if rp.battlefield is None]
+    if files and not maps and "--decor" not in sys.argv:
+        return
     os.makedirs(CACHE, exist_ok=True)
     with Pool(5) as pool:
         prep_decor(pool, force and "--decor" in sys.argv)
-        for f in files:
-            prep_map(replay.load(f), pool, force)
+        for rp in maps:
+            prep_map(rp, pool, force)
 
 
 if __name__ == "__main__":

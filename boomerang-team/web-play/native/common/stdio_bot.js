@@ -6,8 +6,9 @@
 //   fd_write（写标准输出 / 标准错误）：交给 Module.arenaOut(fd, 文本)，由 Worker 按行收集。
 // 这样选手的代码一个字都不用改：cin、scanf、getline、getchar 最后都落到 fd_read 上。
 addToLibrary({
-  fd_read__async: 'auto',
-  fd_read: async (fd, iov, iovcnt, pnum) => {
+  fd_read__async: true,
+  fd_read__deps: ['$Asyncify'],
+  fd_read: (fd, iov, iovcnt, pnum) => Asyncify.handleAsync(async () => {
     if (fd !== 0) { HEAPU32[pnum >> 2] = 0; return 0; }
     const io = Module.arenaIO;
     if (!io.buf || io.pos >= io.buf.length) {
@@ -24,7 +25,7 @@ addToLibrary({
     }
     HEAPU32[pnum >> 2] = num;
     return 0;
-  },
+  }),
   fd_write: (fd, iov, iovcnt, pnum) => {
     let num = 0;
     const parts = [];

@@ -287,6 +287,8 @@ MAP_THEME = {
     "twinlakes": "meadow", "yinyang": "blossom", "stonecircle": "heath", "skybridge": "sunset", "ruins": "ruins",
     "icefloes": "glacier", "hourglass": "dunes", "canyon": "canyon", "oldtown": "oldtown", "forest": "forest",
     "caldera": "caldera", "piers": "harbor", "keeps": "keeps",
+    "meadow": "meadow", "dragonbridge": "canyon", "battery": "ruins", "snowpass": "glacier",
+    "stonearena": "heath", "sakurahill": "blossom", "riverisle": "harbor", "tidalshoal": "dunes",
     "wheatfield": "sunset", "fjord": "glacier", "shards": "heath", "fortress": "ruins", "isles": "dunes",
 }
 

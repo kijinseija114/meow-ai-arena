@@ -10,10 +10,54 @@ import math
 import numpy as np
 
 import scene_lib as SL
-from geom import MeshBuilder
+from geom import MeshBuilder, icosphere
 
 TEAM_LIN = None
 SEG = 72
+
+
+class Snowballs:
+    def __init__(self, rp, coll):
+        self.rp = rp
+        self.objects = []
+        if rp.battlefield:
+            import bpy
+            template = bpy.data.collections.new("纸上谈兵 · 雪球")
+            previous = set(bpy.data.objects)
+            bpy.ops.import_scene.gltf(filepath=str(rp.battlefield.glb.with_name("snowball.glb")))
+            for part in set(bpy.data.objects) - previous:
+                for source in list(part.users_collection):
+                    source.objects.unlink(part)
+                template.objects.link(part)
+            for i, (_, _, radius) in enumerate(rp.snowballs):
+                ball = bpy.data.objects.new(f"snowball{i}", None)
+                ball.instance_type = 'COLLECTION'
+                ball.instance_collection = template
+                ball.scale = (radius / 1.5,) * 3
+                coll.objects.link(ball)
+                self.objects.append(ball)
+            return
+        vertices, faces = icosphere(2)
+        colors = [SL.hexc("#b5d3e3" if z < -0.28 or x * y > 0.36 else "#f3fbff")
+                  for x, y, z in vertices]
+        mat = SL.mat_vcol("M_snowball", rough=0.82)
+        for i, (_, _, radius) in enumerate(rp.snowballs):
+            mesh = MeshBuilder()
+            mesh.add(vertices * radius, faces, vcolors=colors)
+            self.objects.append(mesh.build(f"snowball{i}", [mat], coll))
+
+    def update(self, gt):
+        for i, (ob, (x0, y0, radius)) in enumerate(zip(self.objects, self.rp.snowballs)):
+            x, y, state = self.rp.snow_at(i, gt)
+            ob.hide_render = state == 2
+            floor = self.rp.ground_z(x, y)
+            if state == 1 and self.rp.battlefield:
+                # 崖沿为垂直断面，离开支撑后雪球按 20 Hz 裁判步在重力下落到谷底。
+                for age in range(1, 16):
+                    px, py, _ = self.rp.snow_at(i, max(0, gt - age))
+                    floor = max(floor, self.rp.ground_z(px, py) - 4.905 * (age / 20) ** 2)
+            ob.location = (x, -y, floor + radius)
+            ob.rotation_euler = ((y - y0) / radius, (x - x0) / radius, 0)
 
 
 def _lin(h):

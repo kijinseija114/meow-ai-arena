@@ -8,7 +8,7 @@ const INK = 'rgb(46,40,36)', SUB = 'rgb(128,118,108)', PANEL = 'rgba(255,252,246
 const FONT = '"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
 const NEUTRAL = 'rgb(196,190,182)', GOLD = 'rgb(255,196,46)';
 const MODE_NAME = { 0: '单挑', 1: '四人乱斗', 2: '4 v 4', 3: '歼灭', 4: '占点', 5: '刺王' };
-const CAUSE_SHORT = { 1: '镖', 2: '砍', 3: '坠落' };
+const CAUSE_SHORT = { 1: '镖', 2: '砍', 3: '坠落', 4: '雪球' };
 const ease = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const font = (size, weight = 'Bold') => `${{ Bold: 700, Medium: 500, Regular: 400, Black: 900 }[weight] || 700} ${size}px ${FONT}`;
@@ -166,7 +166,9 @@ export class Hud {
       const [, cause0, killer] = B.deaths[k];
       const [Td, cause, , wg] = B.death_info(k);
       let segs;
-      if (rp.mode === 5 && kings.includes(k)) {
+      if (cause === 4) {
+        segs = [['av', k], ['name', k], ['txt', '被滚落的雪球击中']];
+      } else if (rp.mode === 5 && kings.includes(k)) {
         segs = cause === 1 && killer >= 0 ? [['av', killer], ['name', killer], ['txt', '的飞镖终结了国王'], ['av', k], ['name', k]]
           : cause === 2 && killer >= 0 ? [['av', killer], ['name', killer], ['txt', '一刀终结了国王'], ['av', k], ['name', k]]
             : killer >= 0 ? [['av', killer], ['name', killer], ['txt', '把国王'], ['av', k], ['name', k], ['txt', '踢下了悬崖']]

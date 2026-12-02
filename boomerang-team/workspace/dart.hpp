@@ -395,9 +395,19 @@ constexpr char CELL_CHAR[4] = {'.', '#', '~', '"'};  // 地图文件里的字符
 // 地图（人工设计，从地图文件读，格式见 RULES 第 4 节 / parse_map）。第三版起可以是长方形：nx 列 × ny 行。
 struct Point { std::string name; i64 x = 0, y = 0, r = 0; };
 struct Deploy { i64 x0, y0, x1, y1; };
+struct SnowballStart { i64 x, y, r, lane_y, speed; }; // 坐标 / 半径为毫米，释放速度为毫米/秒
+enum SnowState { SNOW_READY, SNOW_ROLLING, SNOW_GONE };
+struct Snowball {
+    i64 x, y;
+    i64 speed = 0; // 毫米/步
+    int state = SNOW_READY, by = -1;
+};
 struct Map {
     std::vector<Deploy> deploy;
     std::vector<Point> points;
+    std::vector<Deploy> mud;
+    std::vector<SnowballStart> snowballs;
+    bool has_terrain_rules() const { return !mud.empty() || !snowballs.empty(); }
     bool in_deploy(int seat, i64 x, i64 y) const {
         return in_side_deploy(seat >= 5, x, y);
     }
@@ -627,11 +637,17 @@ inline std::string parse_map(const std::string& text, Map& M) {
                 if (!parse_meters(wd[size_t(2 + 2 * k)], M.spx[md][k]) || !parse_meters(wd[size_t(3 + 2 * k)], M.spy[md][k]))
                     return where + "：出生点坐标要是米数（例如 3.5）";
             have_spawn[md] = true;
-        } else if (key == "DEPLOY") {
+        } else if (key == "DEPLOY" || key == "MUD") {
             Deploy z{};
             if (wd.size() != 5 || !parse_meters(wd[1], z.x0) || !parse_meters(wd[2], z.y0) ||
-                !parse_meters(wd[3], z.x1) || !parse_meters(wd[4], z.y1) || z.x0 > z.x1 || z.y0 > z.y1) return where + "：布阵区格式有误";
-            M.deploy.push_back(z);
+                !parse_meters(wd[3], z.x1) || !parse_meters(wd[4], z.y1) || z.x0 > z.x1 || z.y0 > z.y1) return where + "：" + key + " 矩形格式有误";
+            (key == "MUD" ? M.mud : M.deploy).push_back(z);
+        } else if (key == "SNOWBALL") {
+            SnowballStart s{};
+            if (wd.size() != 6 || !parse_meters(wd[1], s.x) || !parse_meters(wd[2], s.y) ||
+                !parse_meters(wd[3], s.r) || !parse_meters(wd[4], s.lane_y) || !parse_meters(wd[5], s.speed) ||
+                s.r <= 0 || s.speed < TICKS || s.speed > 20000) return where + "：雪球格式有误";
+            M.snowballs.push_back(s);
         } else if (key == "POINT") {
             Point pt;
             if (wd.size() != 5 || !parse_meters(wd[2], pt.x) || !parse_meters(wd[3], pt.y) ||
@@ -683,6 +699,14 @@ inline std::string parse_map(const std::string& text, Map& M) {
         }
     }
     if (!have_grid) return "没有 GRID";
+    for (const auto& z : M.mud)
+        if (z.x0 < 0 || z.y0 < 0 || z.x1 > M.width() || z.y1 > M.height() || z.x0 == z.x1 || z.y0 == z.y1)
+            return "泥地须在场内，并有正的宽高";
+    for (const auto& s : M.snowballs) {
+        int c = M.at(cell_index(s.x), cell_index(s.y));
+        if (c == C_WALL || c == C_PIT || s.lane_y < 0 || s.lane_y >= M.height() || s.r > imin(M.width(), M.height())/2)
+            return "雪球起点须在可站地形上，球道和半径须在地图范围内";
+    }
     if (!have_wave) default_waves(M);
     M.nwave = 0;
     for (signed char v : M.w) M.nwave = int(imax(M.nwave, i64(v) + 1));
@@ -702,6 +726,20 @@ inline std::string parse_map(const std::string& text, Map& M) {
     if (M.modes[M_CONTROL] && (M.points.size() != 3 || M.nwave != 0)) return "占点图需要三个点和不塌陷的地图";
     if (!any) return "MODES 至少要有一种形式";
     return "";
+}
+// 文件和回放中的地形机制使用同一组米制指令。
+inline std::string terrain_lines(const Map& m) {
+    std::string out;
+    char buf[128];
+    for (const auto& z : m.mud) {
+        std::snprintf(buf, sizeof buf, "MUD %.3f %.3f %.3f %.3f\n", z.x0/1000., z.y0/1000., z.x1/1000., z.y1/1000.);
+        out += buf;
+    }
+    for (const auto& s : m.snowballs) {
+        std::snprintf(buf, sizeof buf, "SNOWBALL %.3f %.3f %.3f %.3f %.3f\n", s.x/1000., s.y/1000., s.r/1000., s.lane_y/1000., s.speed/1000.);
+        out += buf;
+    }
+    return out;
 }
 // 写成地图文件（parse_map 能读回来）
 inline std::string map_file_text(const Map& M) {
@@ -727,6 +765,7 @@ inline std::string map_file_text(const Map& M) {
         std::snprintf(buf, sizeof buf, " %.3f %.3f %.3f\n", pt.x/1000., pt.y/1000., pt.r/1000.);
         o += "POINT " + pt.name + buf;
     }
+    o += terrain_lines(M);
     o += "GRID " + std::to_string(M.nx) + " " + std::to_string(M.ny) + "\n";
     for (int y = 0; y < M.ny; ++y) {
         for (int x = 0; x < M.nx; ++x) o += CELL_CHAR[M.at(x, y)];
@@ -903,9 +942,8 @@ inline void move_body(const Map& M, i64 r, i64& x, i64& y, i64& vx, i64& vy) {
 }
 // 圆是否碰到墙
 inline bool circle_hits_wall(const Map& M, i64 r, i64 x, i64 y) {
-    const int cx = cell_index(x), cy = cell_index(y);
-    for (int gy = cy - 1; gy <= cy + 1; ++gy)
-        for (int gx = cx - 1; gx <= cx + 1; ++gx) {
+    for (int gy = cell_index(y-r); gy <= cell_index(y+r); ++gy)
+        for (int gx = cell_index(x-r); gx <= cell_index(x+r); ++gx) {
             if (!M.inside(gx, gy) || M.at(gx, gy) != C_WALL) continue;
             const i64 qx = iclamp(x, i64(gx) * CELL, i64(gx + 1) * CELL), qy = iclamp(y, i64(gy) * CELL, i64(gy + 1) * CELL);
             if ((x - qx) * (x - qx) + (y - qy) * (y - qy) < r * r) return true;
@@ -952,8 +990,8 @@ constexpr const char* DSTATE_NAME[7] = {"hand", "out", "back", "ground", "rise",
 inline bool dart_flying(i64 st) { return st == D_OUT || st == D_BACK || st == D_CALL; }
 
 enum Act { A_NONE = 0, A_THROW = 1, A_MELEE = 2, A_DASH = 3, A_RECALL = 4 };
-enum Cause { K_NONE = 0, K_DART = 1, K_SLASH = 2, K_FALL = 3 };
-constexpr const char* CAUSE_NAME[4] = {"none", "dart", "slash", "fall"};
+enum Cause { K_NONE = 0, K_DART = 1, K_SLASH = 2, K_FALL = 3, K_SNOWBALL = 4 };
+constexpr const char* CAUSE_NAME[] = {"none", "dart", "slash", "fall", "snowball"};
 
 struct Action {
     i64 mx = 0, my = 0;  // 移动方向（长度 ≥ 1000 = 全速；更短 = 按比例慢走；0 = 停下）
@@ -990,6 +1028,7 @@ struct Player {
     i64 dead_t = -1, cause = K_NONE, killer = -1;
     i64 px = 0, py = 0;      // 这一步开始时的位置
     i64 mvx = 0, mvy = 0;    // 这一步的移动意图
+    i64 muddy_steps = 0;     // 上次在泥地中移动后，仍限速的步数
     i64 lives = 0, inv = 0, revivals = 0;
     i64 retired = 0;         // 程序已被结束（之后动作一律为 0）
     i64 unknown = 0;         // 只在选手的模拟里：位置未知（看不见），不参与模拟
@@ -1025,11 +1064,11 @@ inline i64 dart_step_len(const Config& cf, const Dart& D) {
 
 enum EventType {
     EV_THROW, EV_RELEASE, EV_TURN, EV_CATCH, EV_DROP, EV_PICK, EV_RECALL, EV_LOST, EV_SLASH, EV_KICK, EV_SWING, EV_DASH, EV_STOP,
-    EV_HIT, EV_CUT, EV_KICKHIT, EV_FALL, EV_DEATH, EV_WARN, EV_COLLAPSE, EV_END, EV_BLOCK, EV_CALL, EV_CANCEL, EV_CLASH, EV_CAPTURE, EV_RESPAWN, EV_LIFE, EV_COUNT
+    EV_HIT, EV_CUT, EV_KICKHIT, EV_FALL, EV_DEATH, EV_WARN, EV_COLLAPSE, EV_END, EV_BLOCK, EV_CALL, EV_CANCEL, EV_CLASH, EV_CAPTURE, EV_RESPAWN, EV_LIFE, EV_SNOWROLL, EV_SNOWHIT, EV_COUNT
 };
 constexpr const char* EV_NAME[EV_COUNT] = {"THROW", "RELEASE", "TURN", "CATCH", "DROP", "PICK", "RECALL", "LOST", "SLASH", "KICK", "SWING",
                                            "DASH", "STOP", "HIT", "CUT", "KICKHIT", "FALL", "DEATH", "WARN", "COLLAPSE", "END",
-                                           "BLOCK", "CALL", "CANCEL", "CLASH", "CAPTURE", "RESPAWN", "LIFE"};
+                                           "BLOCK", "CALL", "CANCEL", "CLASH", "CAPTURE", "RESPAWN", "LIFE", "SNOWROLL", "SNOWHIT"};
 struct Event { i64 t, type, a, b, c, d; };
 
 struct Scoreboard {
@@ -1147,6 +1186,7 @@ struct Obs : Scoreboard {
     i64 lives[MAXP]{}, inv[MAXP]{};
     i64 t = 0;
     int n = 0, seat = 0;
+    std::vector<Snowball> snowballs;
     Player p[MAXP];
     Dart d[MAXP];            // d[k] = k 号的镖
     const Player& me() const { return p[seat]; }
@@ -1163,6 +1203,7 @@ struct Game : Scoreboard {
     int n = 0;
     Player p[MAXP];
     Dart d[MAXP];
+    std::vector<Snowball> snowballs;
     i64 t = 0;
     bool over = false;
     i64 winner = -2;         // 结束后：1v1 = 胜者座位，4v4 = 胜队，四人局 = 最后存活者；-1 = 平局 / 没人活；-2 = 未结束
@@ -1173,6 +1214,7 @@ struct Game : Scoreboard {
     // 反应延迟用的历史：最近 DELAY+1 步开始时的状态（只在裁判的对局里有；选手从观察建的 Game 没有）
     struct Snap {
         i64 t = -1;
+        std::vector<Snowball> snowballs;
         Player p[MAXP];
         Dart d[MAXP];
         i64 vis[MAXP];   // vis[k] = 那一刻看得见 k 的座位掩码
@@ -1198,13 +1240,14 @@ struct Game : Scoreboard {
             if (!cf.custom_jitter && cf.spawn_jit == 1000) cf.spawn_jit = 500;
         }
         formation = f ? *f : Formation::defaults(*map, cf);
+        for (const auto& start : map->snowballs) snowballs.push_back({start.x, start.y});
         init_players();
         hist = std::make_shared<std::vector<Snap>>(size_t(iclamp(cf.delay, 0, MAX_DELAY) + 1));
         snapshot();
     }
     // 选手用：从当前局面建一份，之后自己 step。看不见的对手标记为 unknown（不移动、不会被打中、不出手）。
     // 注意：观察里别人是 DELAY 步以前的样子，这里照原样放进来（要往前推，自己写）。
-    Game(const GameInfo& gi, const Obs& o) : cf(gi.cfg), map(gi.map), n(gi.n) {
+    Game(const GameInfo& gi, const Obs& o) : cf(gi.cfg), map(gi.map), n(gi.n), snowballs(o.snowballs) {
         for (int k = 0; k < n; ++k) { spx[k] = gi.spx[k]; spy[k] = gi.spy[k]; }
         static_cast<Scoreboard&>(*this) = o;
         for (int side = 0; side < 2; ++side) formation.king[side] = gi.king[side];
@@ -1313,6 +1356,7 @@ struct Game : Scoreboard {
         if (!hist || hist->empty()) return;
         Snap& S = (*hist)[size_t(t % i64(hist->size()))];
         S.t = t;
+        S.snowballs = snowballs;
         for (int k = 0; k < n; ++k) {
             S.p[k] = p[k];
             S.d[k] = d[k];
@@ -1388,6 +1432,7 @@ struct Game : Scoreboard {
             const Snap& C = (*hist)[size_t(tt % i64(hist->size()))];
             if (C.t == tt) S = &C;
         }
+        o.snowballs = S ? S->snowballs : snowballs;
         for (int k = 0; k < n; ++k) {
             const bool old = S && k != seat;
             const Player& P = old ? S->p[k] : p[k];
@@ -1403,6 +1448,7 @@ struct Game : Scoreboard {
                 o.inv[k] = P.inv;
                 Q.x = P.x; Q.y = P.y; Q.vx = P.vx; Q.vy = P.vy; Q.face = P.face; Q.st = P.st; Q.timer = P.timer;
                 Q.ax = P.ax; Q.ay = P.ay; Q.cd = P.cd; Q.expose = P.expose;
+                Q.muddy_steps = P.muddy_steps;
             } else {
                 Q.st = S_FREE;
             }
@@ -1530,6 +1576,7 @@ struct Game : Scoreboard {
         q.y = q.py = q.unknown ? 0 : formation.y[k];
         q.vx = q.vy = q.ax = q.ay = q.cd = q.expose = q.msg = 0;
         q.dashing = q.dash_pit = 0;
+        q.muddy_steps = 0;
         q.kicked_by = q.kick_t = q.dead_t = q.killer = -1;
         q.cause = K_NONE;
         q.face = iatan2(M().height()/2 - q.y, M().width()/2 - q.x);
@@ -1561,6 +1608,88 @@ struct Game : Scoreboard {
             if (owner[i] >= 0) ++score[owner[i]];
         }
     }
+    // 泥地只限制主动移动，包含冲刺；受击滑行和飞镖保留原速度。
+    bool mud_slow(Player& player) const {
+        for (const auto& z : M().mud) {
+            if (player.x >= z.x0 && player.x <= z.x1 && player.y >= z.y0 && player.y <= z.y1) {
+                player.muddy_steps = 4 * TICKS;
+                return true;
+            }
+        }
+        if (player.muddy_steps == 0) return false;
+        --player.muddy_steps;
+        return true;
+    }
+
+    // 人和镖都用本步的实际线段触球。新触发的球在下一步移动，连锁触发与球的编号顺序无关。
+    template<class DartMoves, class Hit>
+    void step_snowballs(const Map& m, const DartMoves& darts, Hit hit) {
+        std::vector<int> release(snowballs.size(), -1);
+        for (size_t i = 0; i < snowballs.size(); ++i) {
+            auto& ball = snowballs[i];
+            if (ball.state == SNOW_GONE) continue;
+            const auto& s = M().snowballs[i];
+            if (cell_of_point(cf, m, ball.x, ball.y, t) == C_PIT) { ball.state = SNOW_GONE; continue; }
+            if (ball.state == SNOW_READY) {
+                for (int k = 0; k < n; ++k) {
+                    const auto& q = p[k];
+                    const auto& dart = darts[k];
+                    if ((q.alive && !q.unknown && seg_near_origin(q.px-ball.x, q.py-ball.y, q.x-ball.x, q.y-ball.y, s.r+cf.body_r) &&
+                         !wall_between(m, ball.x, ball.y, q.x, q.y)) ||
+                        (dart.on && seg_near_origin(dart.x0-ball.x, dart.y0-ball.y, dart.x1-ball.x, dart.y1-ball.y, s.r+cf.dart_r) &&
+                         !wall_between(m, ball.x, ball.y, dart.x1, dart.y1))) {
+                        if (release[i] < 0 || k < release[i]) release[i] = k;
+                        break;
+                    }
+                }
+                continue;
+            }
+
+            const i64 x0 = ball.x, y0 = ball.y;
+            // 先斜下两侧崖坡，抵达谷底后沿冰道向西。初速按地图缩尺换算，西坡持续加速。
+            const i64 dy = iclamp(s.lane_y - y0, -rdiv(ball.speed, 2), rdiv(ball.speed, 2));
+            const i64 dx = -isqrt(ball.speed * ball.speed - dy * dy);
+            const i64 slices = imax(1, (ball.speed + CELL/4 - 1) / (CELL/4));
+            for (i64 j = 1; j <= slices; ++j) {
+                const i64 x = x0 + rdiv(dx*j, slices), y = y0 + rdiv(dy*j, slices);
+                if (circle_hits_wall(m, s.r, x, y) || cell_of_point(cf, m, x, y, t) == C_PIT) {
+                    ball.state = SNOW_GONE;
+                    break;
+                }
+                ball.x = x;
+                ball.y = y;
+            }
+            ball.speed = imin(3 * rdiv(s.speed, TICKS), ball.speed + imax(1, rdiv(s.speed, 4*TICKS*TICKS)));
+            for (int k = 0; k < n; ++k) {
+                const auto& q = p[k];
+                if (!q.alive || q.unknown || q.inv > 0) continue;
+                const i64 ax = x0 - q.px, ay = y0 - q.py, bx = ball.x - q.x, by = ball.y - q.y;
+                const i64 r = s.r + cf.body_r;
+                // 从球后推下它时，球已经远离触发者；从前面挡住球仍会被撞。
+                if (ax*ax + ay*ay <= r*r && ax*(bx-ax) + ay*(by-ay) > 0) continue;
+                if (seg_near_origin(ax, ay, bx, by, r) && !wall_between(m, ball.x, ball.y, q.x, q.y)) {
+                    ev(EV_SNOWHIT, i, k, ball.x, ball.y);
+                    hit(k, K_SNOWBALL, ball.by, 2);
+                }
+            }
+            for (size_t j = 0; j < snowballs.size(); ++j) {
+                const auto& other = snowballs[j];
+                if (other.state == SNOW_READY &&
+                    seg_near_origin(x0-other.x, y0-other.y, ball.x-other.x, ball.y-other.y, s.r+M().snowballs[j].r) &&
+                    !wall_between(m, ball.x, ball.y, other.x, other.y) &&
+                    (release[j] < 0 || ball.by < release[j])) release[j] = ball.by;
+            }
+        }
+        for (size_t i = 0; i < release.size(); ++i) {
+            if (release[i] < 0 || snowballs[i].state != SNOW_READY) continue;
+            auto& ball = snowballs[i];
+            ball.by = release[i];
+            ball.speed = rdiv(M().snowballs[i].speed, TICKS);
+            ball.state = SNOW_ROLLING;
+            ev(EV_SNOWROLL, i, ball.by, ball.x, ball.y);
+        }
+    }
+
     void step(const Action* acts) {
         if (over) return;
         const Map& m = LM();
@@ -1591,10 +1720,12 @@ struct Game : Scoreboard {
             Player& P = p[k];
             if (!P.alive || P.unknown) continue;
             P.dashing = 0;
+            const bool slow = mud_slow(P);
             if (P.st == S_DASH && dash_moving(P)) {
                 // 冲刺移动：速度固定 = 方向 × DASH_V（被墙挡住就沿墙滑），这几步不判落坑、不推人也不被推
                 // （前摇、收势不进这里：和其他出手动作一样按"不能移动"减速，照常判落坑、推人）
-                i64 vx = rdiv(P.ax * cf.dash_v, UNIT), vy = rdiv(P.ay * cf.dash_v, UNIT);
+                const i64 dash_speed = slow ? rdiv(cf.dash_v * 2, 5) : cf.dash_v;
+                i64 vx = rdiv(P.ax * dash_speed, UNIT), vy = rdiv(P.ay * dash_speed, UNIT);
                 move_body(m, cf.body_r, P.x, P.y, vx, vy);
                 P.dashing = P.timer > cf.dash_post + 1 ? 1 : 0;  // 最后一步冲刺移动照常判落坑（停下来的地方要站得住）
                 ++P.dash_steps;
@@ -1622,14 +1753,16 @@ struct Game : Scoreboard {
             if (P.st == S_FREE) pct = 100;
             else if (P.st == S_THROW || P.st == S_THROWN) pct = cf.throw_move;
             i64 tvx = 0, tvy = 0;
+            const i64 run_speed = slow ? rdiv(cf.run_v * 2, 5) : cf.run_v;
             if (pct > 0 && (P.mvx || P.mvy)) {
                 i64 L = ilen(P.mvx, P.mvy);
-                const i64 sp = rdiv(cf.run_v * pct * imin(L, 1000), 100 * 1000);
+                const i64 sp = rdiv(run_speed * pct * imin(L, 1000), 100 * 1000);
                 scale_to(P.mvx, P.mvy, sp, tvx, tvy);
             }
             i64 dvx = tvx - P.vx, dvy = tvy - P.vy;
             cap_len(dvx, dvy, cf.acc);
             i64 vx = P.vx + dvx, vy = P.vy + dvy;
+            if (slow) cap_len(vx, vy, run_speed);
             move_body(m, cf.body_r, P.x, P.y, vx, vy);
             P.vx = vx;  // 速度 = 去掉了撞墙分量的速度（位置可能还被墙推开了一点）
             P.vy = vy;
@@ -1997,6 +2130,7 @@ struct Game : Scoreboard {
                 }
             }
         }
+        if (!snowballs.empty()) step_snowballs(m, mv, kill);
         // 6. 被踢：打断当前动作，开始滑行
         for (int q = 0; q < n; ++q) {
             if (kick_by[q] < 0 || !p[q].alive) continue;
@@ -2071,7 +2205,7 @@ struct Game : Scoreboard {
                     if (dret[k]) ++p[kr].ret_kills;
                     if (dcurve[k]) ++p[kr].curve_kills;
                 } else if (dcause[k] == K_SLASH) ++p[kr].k_slash;
-                else ++p[kr].k_fall;
+                else if (dcause[k] == K_FALL) ++p[kr].k_fall;
             }
             ev(EV_DEATH, k, dcause[k], dkiller[k]);
         }
@@ -2183,7 +2317,9 @@ struct Game : Scoreboard {
                 mix(v);
             const Dart& D = d[k];
             for (i64 v : {D.st, D.x, D.y, D.vx, D.vy, D.left, D.age}) mix(v);
+            if (!M().mud.empty()) mix(P.muddy_steps);
         }
+        for (const auto& b : snowballs) { mix(b.x); mix(b.y); mix(b.speed); mix(b.state); mix(b.by); }
         if (cf.mode >= M_ELIM) {
             for (int i = 0; i < 3; ++i) { mix(owner[i]); mix(taking[i]); mix(prog[i]); }
             for (int i = 0; i < 2; ++i) { mix(score[i]); mix(captures[i]); }
@@ -2198,8 +2334,16 @@ struct Game : Scoreboard {
 // ------------------------------------------------------------------ 协议（文本，见 RULES.md 第 9 节）
 
 // 协议里的地图：MAP n 后面 n 行数字（0 地面 1 墙 2 坑 3 草丛），WAVE 后面 n 行塌陷波次（0-9 a-z，. 永不）
-inline std::string map_text(const Map& M) {
-    std::string o = "MAP " + std::to_string(M.nx) + " " + std::to_string(M.ny) + " " + std::to_string(CELL) + "\n";
+inline std::string map_text(const Map& M, bool bot_terrain = false) {
+    std::string o = "MAP " + std::to_string(M.nx) + " " + std::to_string(M.ny) + " " + std::to_string(CELL);
+    // 旧版 read_map 只读 MAP 首行的三个整数。附加字段沿用协议的毫米单位。
+    if (bot_terrain && M.has_terrain_rules()) {
+        for (const auto& z : M.mud)
+            o += " MUD " + std::to_string(z.x0) + " " + std::to_string(z.y0) + " " + std::to_string(z.x1) + " " + std::to_string(z.y1);
+        for (const auto& s : M.snowballs)
+            o += " SNOWBALL " + std::to_string(s.x) + " " + std::to_string(s.y) + " " + std::to_string(s.r) + " " + std::to_string(s.lane_y) + " " + std::to_string(s.speed);
+    }
+    o += '\n';
     for (int y = 0; y < M.ny; ++y) {
         for (int x = 0; x < M.nx; ++x) o += char('0' + M.at(x, y));
         o += '\n';
@@ -2217,13 +2361,22 @@ inline bool read_map(std::istream& is, Map& M) {
     if (!(is >> tok) || tok != "MAP") return false;
     std::getline(is, rest);
     int nx = 0, ny = 0;
-    {
-        int cell = 0;
-        const int got = std::sscanf(rest.c_str(), "%d %d %d", &nx, &ny, &cell);
-        if (got != 3 || cell != CELL) return false;
-    }
+    int cell = 0;
+    std::istringstream fields(rest);
+    if (!(fields >> nx >> ny >> cell) || cell != CELL) return false;
     if (nx < 2 || nx > 200 || ny < 2 || ny > 200) return false;
     M = Map();
+    while (fields >> tok) {
+        if (tok == "MUD") {
+            Deploy z{};
+            if (!(fields >> z.x0 >> z.y0 >> z.x1 >> z.y1)) return false;
+            M.mud.push_back(z);
+        } else if (tok == "SNOWBALL") {
+            SnowballStart s{};
+            if (!(fields >> s.x >> s.y >> s.r >> s.lane_y >> s.speed)) return false;
+            M.snowballs.push_back(s);
+        } else return false;
+    }
     M.nx = nx;
     M.ny = ny;
     M.c.assign(size_t(nx) * ny, 0);
@@ -2255,7 +2408,7 @@ inline std::string protocol_header(const GameInfo& gi) {
     o += "SEAT " + std::to_string(gi.seat) + " " + std::to_string(gi.n) + " " + std::to_string(gi.step_ms) + " " + std::to_string(gi.first_ms) + "\n";
     o += "TEAMS";
     for (int i = 0; i < gi.n; ++i) o += " " + std::to_string(gi.team[i]);
-    o += "\n" + map_text(gi.M());
+    o += "\n" + map_text(gi.M(), true);
     o += "SPAWN";
     for (int i = 0; i < gi.n; ++i) o += " " + std::to_string(gi.spx[i]) + " " + std::to_string(gi.spy[i]);
     o += "\n";
@@ -2274,7 +2427,7 @@ inline std::string protocol_header(const GameInfo& gi) {
     return o;
 }
 
-inline std::string protocol_step(const Obs& ob) {
+inline std::string protocol_step(const Obs& ob, bool terrain = false) {
     std::string o;
     o.reserve(1024);
     auto num = [&](i64 v) {
@@ -2282,7 +2435,13 @@ inline std::string protocol_step(const Obs& ob) {
         o += ' ';
     };
     auto nl = [&]() { o.back() = '\n'; };
-    num(ob.t); nl();
+    num(ob.t);
+    if (terrain) {
+        o += "TERRAIN ";
+        for (int k = 0; k < ob.n; ++k) num(ob.p[k].muddy_steps);
+        for (const auto& b : ob.snowballs) { num(b.x); num(b.y); num(b.speed); num(b.state); num(b.by); }
+    }
+    nl();
     for (int i = 0; i < ob.n; ++i) {
         const Player& P = ob.p[i];
         for (i64 v : {P.alive, P.vis, P.x, P.y, P.vx, P.vy, P.face, P.st, P.timer, P.ax, P.ay, P.cd, P.expose, P.kills, P.msg}) num(v);
@@ -2334,6 +2493,20 @@ inline Action parse_action(const std::string& line, const Config& cf) {
     a.mx = v[0]; a.my = v[1]; a.act = v[2]; a.ax = v[3]; a.ay = v[4]; a.msg = v[5];
     a.ok = action_in_range(a, cf);
     return a;
+}
+
+// 仅有特殊地形的地图支持显式订阅；旧 bot 的六整数回复始终得到原 v2 观察。
+inline Action parse_bot_reply(const std::string& line, const Config& cfg, bool has_terrain, bool& subscribed) {
+    constexpr size_t len = 8; // " TERRAIN"
+    if (has_terrain) {
+        const size_t end = line.find_last_not_of(" \t\r") + 1;
+        if (end >= len && line.compare(end-len, len, " TERRAIN") == 0) {
+            Action a = parse_action(line.substr(0, end-len), cfg);
+            if (a.ok) subscribed = true;
+            return a;
+        }
+    }
+    return parse_action(line, cfg);
 }
 
 inline bool read_info(std::istream& is, GameInfo& gi) {
@@ -2401,9 +2574,26 @@ inline bool read_obs(std::istream& is, const GameInfo& gi, Obs& o) {
     o.mode = int(gi.cfg.mode);
     o.n = gi.n;
     o.seat = gi.seat;
+    i64 mud[MAXP]{};
+    o.snowballs.clear();
+    if (gi.M().has_terrain_rules()) {
+        std::string line, tag;
+        std::getline(is, line);
+        std::istringstream fields(line);
+        if (fields >> tag) {
+            if (tag != "TERRAIN") return false;
+            for (int k = 0; k < o.n; ++k) if (!(fields >> mud[k])) return false;
+            o.snowballs.resize(gi.M().snowballs.size());
+            for (auto& b : o.snowballs)
+                if (!(fields >> b.x >> b.y >> b.speed >> b.state >> b.by)) return false;
+        } else if (o.t == 0) {
+            for (const auto& s : gi.M().snowballs) o.snowballs.push_back({s.x, s.y});
+        }
+    }
     for (int i = 0; i < gi.n; ++i) {
         Player& P = o.p[i];
         P = Player();
+        P.muddy_steps = mud[i];
         if (!(is >> P.alive >> P.vis >> P.x >> P.y >> P.vx >> P.vy >> P.face >> P.st >> P.timer >> P.ax >> P.ay >> P.cd >> P.expose >> P.kills >>
               P.msg))
             return false;
@@ -2431,6 +2621,7 @@ inline std::string replay_header(const Game& g, const std::string* names) {
     o += "MODE " + std::to_string(g.cf.mode) + " " + MODE_NAME[iclamp(g.cf.mode, 0, 5)] + "\n";
     o += "MAPNAME " + (g.M().name.empty() ? std::string("_") : g.M().name) + "\n";
     o += map_text(g.M());
+    o += terrain_lines(g.M());
     o += "WAVES " + std::to_string(g.M().nwave);
     for (int r = 0; r < g.M().nwave; ++r) o += " " + std::to_string(wave_fall_step(g.cf, r));
     o += "\n";
@@ -2474,6 +2665,10 @@ inline std::string replay_state(const Game& g) {
     if (g.cf.mode == M_KING) {
         o += "| ";
         for (int k : g.formation.king) { num(g.p[k].lives); num(g.p[k].inv); }
+    }
+    if (!g.snowballs.empty()) {
+        o += "| SNOW ";
+        for (const auto& b : g.snowballs) { num(b.x); num(b.y); num(b.state); }
     }
     o.back() = '\n';
     return o;
@@ -2666,7 +2861,9 @@ int run_bot() {
     Obs o;
     while (read_obs(std::cin, gi, o)) {
         const Action a = bot.decide(o);
-        std::cout << a.mx << ' ' << a.my << ' ' << a.act << ' ' << a.ax << ' ' << a.ay << ' ' << a.msg << '\n' << std::flush;
+        std::cout << a.mx << ' ' << a.my << ' ' << a.act << ' ' << a.ax << ' ' << a.ay << ' ' << a.msg;
+        if (gi.M().has_terrain_rules()) std::cout << " TERRAIN";
+        std::cout << '\n' << std::flush;
     }
     return 0;
 }

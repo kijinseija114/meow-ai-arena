@@ -195,7 +195,7 @@ var CFG_DEFAULT = {BODY_R:400, DART_R:320, RANGE:7200, SLASH_REACH:1500, SLASH_C
 function dashPre(C){ return C.DASH_PRE || 0; }
 var ST_NAME = ['站立','扔镖蓄势','扔镖收势','挥砍起手','挥砍收势','踢起手','踢收势','冲刺','被踢硬直','原地召回','出局'];
 var DART_NAME = ['在手','去程','回程','地上','召回中','消失','召回飞行'];
-var CAUSE_NAME = ['','被镖打中','被挥砍','落坑'];
+var CAUSE_NAME = ['','被镖打中','被挥砍','落坑','被雪球撞中'];
 var FAULT_NAME = {timeout:'本步超时', invalid:'输出非法', crash:'程序崩溃', lost:'程序丢失', timeout_limit:'超时次数过多（被结束）', start_fail:'启动失败', output_limit:'输出过长（被结束）'};
 var P_STRIDE = 18, D_STRIDE = 7, A_STRIDE = 6;
 
@@ -220,7 +220,7 @@ function parseReplay(text){
   var lastNon = lines.length - 1; while (lastNon > 0 && lines[lastNon].trim() === '') lastNon--;
 
   var R = {version: first[1] || '?', engine:'', cfg:{}, seed:null, mode:null, modeText:'', W:0, H:0, cell:1000, mapName:'', map:null, wave:null, waves:[], dashSeg:[], P:0,
-    players:[], points:[], kings:[], limits:null, frames:[], acts:[], events:[], faults:[], end:null, results:[], incomplete:false,
+    players:[], points:[], kings:[], mud:[], snowballs:[], snowFrames:[], limits:null, frames:[], acts:[], events:[], faults:[], end:null, results:[], incomplete:false,
     notes:[], skipped:0, steps:0, eventsByStep:[], faultsByStep:[]};
   var sawMap = false, sawPlayers = false, truncatedTail = false;
   var i = firstIdx + 1;
@@ -243,6 +243,12 @@ function parseReplay(text){
     }
     else if (kw === 'SEED'){ R.seed = rest; }
     else if (kw === 'MAPNAME'){ R.mapName = rest; }
+    else if (kw === 'MUD' || kw === 'SNOWBALL'){
+      var geom = toNums(rest);
+      if (!geom || geom.length !== (kw === 'MUD' ? 4 : 5)) err(lineNo, kw + ' 的地图参数无效。');
+      if (kw === 'MUD') R.mud.push(geom);
+      else R.snowballs.push({radius:geom[2] * 1000});
+    }
     else if (kw === 'MODE'){ var mp = rest.split(/\s+/); R.mode = Number(mp[0]); R.modeText = mp[1] || ''; }
     else if (kw === 'MAP'){
       // 第三版：MAP 宽 高（长方形）；只有一个数 = 第二版正方形（宽 = 高）
@@ -304,8 +310,14 @@ function parseReplay(text){
       if (!sawPlayers || !sawMap) err(lineNo, '状态行 S 出现在 MAP / PLAYERS 之前，文件头不完整。');
       var P = R.P, parts = ln.split('|');
       var head = parts[0].trim().split(/\s+/);
+      var snow = null;
+      if (R.snowballs.length){
+        var tail = parts.pop().trim();
+        if (tail.startsWith('SNOW ')) snow = toNums(tail.slice(5));
+      }
       var extra = R.mode === 4 ? 11 : R.mode === 5 ? 4 : 0;
       var bad = (parts.length !== 2 + 2 * P + (extra ? 1 : 0)) || head.length !== 2 || !isFinite(Number(head[1]));
+      if (R.snowballs.length && (!snow || snow.length !== R.snowballs.length * 3)) bad = true;
       var arr = null;
       if (!bad){
         // 32 席起的 vis 掩码会超过有符号 32 位。
@@ -326,6 +338,7 @@ function parseReplay(text){
       var st = Number(head[1]);
       if (st !== R.frames.length) err(lineNo, '步数不连续：期望第 ' + R.frames.length + ' 步，实际是第 ' + st + ' 步。');
       R.frames.push(arr);
+      if (snow) R.snowFrames.push(snow);
     }
     else if (kw === 'A'){
       var ap = ln.split('|'), ah = ap[0].trim().split(/\s+/), at = Number(ah[1]);
@@ -464,6 +477,8 @@ function describeAll(R){
       case 'CUT': txt = a + '号 挥砍命中 ' + b + '号' + (sameTeam(a, b) ? '【误伤队友】' : ''); key = true; cat = 'hit'; break;
       case 'KICKHIT': txt = a + '号 踢中 ' + b + '号（被踢退）'; key = true; cat = 'hit'; break;
       case 'FALL': txt = a + '号 掉进坑里' + (b >= 0 ? '（记给 ' + b + '号）' : ''); key = true; cat = 'hit'; break;
+      case 'SNOWROLL': txt = (b >= 0 ? b + '号触发' : '') + '雪球 ' + (a + 1) + ' 滚落'; key = true; break;
+      case 'SNOWHIT': txt = '雪球 ' + (a + 1) + ' 撞中 ' + b + '号'; key = true; cat = 'hit'; break;
       case 'WARN': txt = '第 ' + a + ' 波开始预警'; key = true; cat = 'col'; break;
       case 'COLLAPSE': txt = '第 ' + a + ' 波塌成了坑'; key = true; cat = 'col'; break;
       case 'CAPTURE': txt = c + '队占领 ' + R.points[a].name; key = true; break;
@@ -489,6 +504,7 @@ function describeAll(R){
 
   function explainDeath(v, t, cause, killer){
     var pre = '';
+    if (cause === 4) return '被滚落的雪球撞中';
     if (cause === 1){
       var h = findEv(t, 'HIT', function(e){ return e.b === v; });
       if (h) return (h.a === v ? '被自己的镖（' + dartPhase(h.c) + '）打中' : '被 ' + h.a + '号 的镖（' + dartPhase(h.c) + '）打中') + (sameTeam(h.a, v) ? '（队友误伤）' : '');
@@ -548,6 +564,7 @@ var dpr = 1, cw = 100, ch = 100;
 var view = {k:0.03, ox:0, oy:0, fit:true};
 var selSeat = -1, povSeat = -1;
 var bgCache = {};
+var battleFloor = null;
 var rows = [];
 var shownEvents = [];
 var uiState = {dbg:false, ray:false, zone:true, allEv:false};
@@ -602,6 +619,15 @@ function loadText(text, name){
   R = res; $('fname').textContent = name || '';
   $('empty').style.display = 'none';
   assignColors(); bgCache = {};
+  battleFloor = null;
+  if (['meadow','dragonbridge','battery','snowpass','stonearena','sakurahill','riverisle','tidalshoal'].includes(R.mapName)){
+    var image = new Image();
+    image.onload = function(){
+      if (R !== res) return;
+      battleFloor = image; bgCache = {}; dirty = true;
+    };
+    image.src = 'maps/previews/' + R.mapName + '-top.webp';
+  }
   selSeat = -1; povSeat = -1;
   var sel = $('pov'); sel.innerHTML = '<option value="-1">全知（看见所有人）</option>';
   for (var p = 0; p < R.P; p++){ var o = document.createElement('option'); o.value = p; o.textContent = '以 ' + p + '号（' + R.players[p].name + '）的视角'; sel.appendChild(o); }
@@ -826,6 +852,18 @@ function fitView(){
 function hash2(x, y, s){ var h = (x * 374761393 + y * 668265263 + s * 2246822519) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 function getBg(c){
   if(bgCache[c])return bgCache[c];
+  if (battleFloor){
+    if (!c) return battleFloor;
+    var floor = document.createElement('canvas');
+    floor.width = battleFloor.naturalWidth; floor.height = battleFloor.naturalHeight;
+    var paint = floor.getContext('2d'), dx = floor.width / R.W, dy = floor.height / R.H;
+    paint.drawImage(battleFloor, 0, 0); paint.fillStyle = '#101722';
+    for (var j=0;j<R.H;j++) for (var i=0;i<R.W;i++){
+      var wave = R.wave[j*R.W+i];
+      if (wave >= 0 && wave < c) paint.fillRect(i*dx, j*dy, dx, dy);
+    }
+    bgCache = {}; bgCache[c] = floor; return floor;
+  }
   var NW=R.W,NH=R.H,S=44,cvs=document.createElement('canvas');cvs.width=NW*S;cvs.height=NH*S;
   var b=cvs.getContext('2d');b.fillStyle='#080e18';b.fillRect(0,0,cvs.width,cvs.height);
   function contours(test){return gridContours(NW,NH,function(x,y){return test(cellKindAt(R,x,y,c));});}
@@ -839,6 +877,20 @@ function getBg(c){
   var land=contours(function(k){return k!==2&&k!==-1;});
   path(land,8);b.fillStyle='#182334';b.fill();
   path(land,0);var ground=b.createLinearGradient(0,0,cvs.width,cvs.height);ground.addColorStop(0,'#46536a');ground.addColorStop(1,'#303c51');b.fillStyle=ground;b.fill();b.strokeStyle='#718097';b.lineWidth=1.5;b.stroke();
+  if (R.mud.length){
+    b.save(); b.clip();
+    var scale = S * 1000 / R.cell;
+    R.mud.forEach(function(m){
+      var x = m[0]*scale, y = m[1]*scale, w = (m[2]-m[0])*scale, h = (m[3]-m[1])*scale;
+      b.fillStyle='#815f45'; b.fillRect(x,y,w,h);
+      b.fillStyle='#a07a56';
+      for (var j=0;j<Math.floor(h/24);j++) for (var i=0;i<Math.floor(w/30);i++){
+        var dx=hash2(i,j,1)*12, dy=hash2(i,j,2)*10;
+        b.fillRect(x+i*30+dx,y+j*24+dy,8,2);
+      }
+    });
+    b.restore();
+  }
   var grass=contours(function(k){return k===3;});path(grass,0);b.fillStyle='#316e48';b.fill();b.strokeStyle='#508d61';b.lineWidth=1;b.stroke();
   // 合并整片墙体，圆角外轮廓；无格子接缝，圆角仅是画法，碰撞仍按栅格。
   var walls=contours(function(k){return k===1;});path(walls,8);b.fillStyle='rgba(0,0,0,.4)';b.fill();
@@ -976,6 +1028,17 @@ function draw(){
   g.imageSmoothingEnabled = true;
   g.drawImage(getBg(c), 0, 0, NW * R.cell, NH * R.cell);
   g.strokeStyle = 'rgba(160,190,230,.35)'; g.lineWidth = Wpx(1.5); g.strokeRect(0, 0, NW * R.cell, NH * R.cell);
+  R.snowballs.forEach(function(ball,i){
+    var last=R.snowFrames[f], next=R.snowFrames[D.f2], k=3*i;
+    if (last[k+2] === 2) return;
+    var x=last[k]+(next[k]-last[k])*a, y=last[k+1]+(next[k+1]-last[k+1])*a, r=ball.radius;
+    var ice=g.createRadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r);
+    ice.addColorStop(0,'#fff'); ice.addColorStop(.65,'#d9edf5'); ice.addColorStop(1,'#85a7bd');
+    circle(x,y,r); g.fillStyle=ice; g.fill(); g.lineWidth=Wpx(1.5); g.strokeStyle='#456477'; g.stroke();
+    // 冰纹随雪球位移转动，静止时保持同一朝向。
+    var spin=(x+y)/r;
+    g.beginPath(); g.arc(x,y,.65*r,spin,spin+1.2); g.strokeStyle='#98b9cb'; g.stroke();
+  });
 
   var modeBase = R.P * (P_STRIDE + D_STRIDE) + 2;
   R.points.forEach(function(pt,i){

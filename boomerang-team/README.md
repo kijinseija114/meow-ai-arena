@@ -64,8 +64,11 @@ cd boomerang-team
 python build_engine.py
 cd workspace
 python match.py team weak --vs mid --map caldera --games 4
+python match.py team weak --vs mid --map 草甸迎击 一线天 --games 2
 python match.py team ../bots/gpt-6.2-astra/player.cpp ../bots/gpt-6.2-sol/player.cpp ../bots/gemini-4-hydrogen/player.cpp ../bots/grok-4.7/player.cpp ../bots/kimi-k3.1-pro/player.cpp --名单 astra sol hydrogen grok kimi --vs ../bots/claude-fable-5.2/player.cpp ../bots/claude-opus-5.5/player.cpp ../bots/gemini-4-carbon/player.cpp ../bots/glm-5.3/player.cpp ../bots/deepseek-v4.1-flash/player.cpp --对方名单 fable opus carbon glm deepseek --map piers --布阵 ../rounds/R4/Astra队/正式 ../rounds/R4/Fable队/正式 --games 10
 ```
+
+5v5 歼灭还可选《纸上谈兵》的八张地图。草甸迎击有泥塘，一线天可触发四颗滚落的雪球。网页和本地的选图方法见[团队赛选手包](workspace/README.md#纸上谈兵可选地图5v5-歼灭)。
 
 **2. 浏览器看回放**：打开 [`workspace/viewer.html`](workspace/viewer.html)，把 [`replays/`](replays/README.md) 中任意 `.txt` 拖进去即可播放（28 局，覆盖 6 回合代表局与全场经典局）。
 

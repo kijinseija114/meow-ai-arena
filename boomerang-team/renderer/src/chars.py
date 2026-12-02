@@ -742,12 +742,13 @@ class CharRig:
             self.blob.hide_render = True
             self.ring.hide_render = True
         else:
-            hgt = max(0.0, p.get("z", 0.0))
+            ground_z = p.get("ground_z", 0.0)
+            hgt = max(0.0, p.get("z", 0.0) - ground_z)
             bs = max(0.3, 1.0 - hgt * 0.35)
-            self.blob.location = (gx, -gy, 0.012)
+            self.blob.location = (gx, -gy, ground_z + 0.012)
             self.blob.scale = (bs, bs, 1)
             self.blob.color = (1, 1, 1, ga * max(0.25, 1.0 - hgt * 0.4))
-            self.ring.location = (gx, -gy, 0.016)
+            self.ring.location = (gx, -gy, ground_z + 0.016)
             self.ring.rotation_euler = (0, 0, hz)
             self.ring.color = (1, 1, 1, ga * p.get("ring", 1.0))
 

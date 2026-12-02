@@ -6,7 +6,7 @@ export const MODE_LABEL: Record<GameMode, string> = {
   0: '1v1 单挑',
   1: '4 人混战',
   2: '4v4 团队乱斗',
-  3: '5v5 歼灭（火山口）',
+  3: '5v5 歼灭',
   4: '5v5 占点（三座栈桥）',
   5: '5v5 刺王（双堡）',
 };
@@ -19,10 +19,16 @@ export const MODE_PLAYERS: Record<GameMode, number> = {
   0: 2, 1: 4, 2: 8, 3: 10, 4: 10, 5: 10,
 };
 
+export const BATTLE_THEMES: Record<string, string> = {
+  meadow: 'meadow', dragonbridge: 'canyon', battery: 'ruins', snowpass: 'glacier',
+  stonearena: 'heath', sakurahill: 'blossom', riverisle: 'harbor', tidalshoal: 'dunes',
+};
+
 export const THEME_BY_MAP: Record<string, string> = {
   twinlakes: 'meadow', yinyang: 'blossom', icefloes: 'glacier', ruins: 'ruins', skybridge: 'sunset', stonecircle: 'heath',
   hourglass: 'dunes', canyon: 'canyon', oldtown: 'oldtown', forest: 'forest',
   caldera: 'caldera', piers: 'harbor', keeps: 'keeps',
+  ...BATTLE_THEMES,
 };
 
 export interface BotMeta {
@@ -51,6 +57,8 @@ export interface MapMeta {
   group: 'solo' | 'team4' | 'team';
   modes: number[];
   desc: string;
+  thumbnail?: string;
+  topView?: string;
 }
 
 export interface Standing11 {
@@ -231,7 +239,7 @@ export interface PlayerState {
   msg: number;
   visMask: number;
   deadT: number;
-  cause: number;              // 0=none 1=dart 2=slash 3=fall
+  cause: number;              // 0=none 1=dart 2=slash 3=fall 4=snowball
   killer: number;
   lives: number;              // 刺王模式国王剩命
   inv: number;                // 无敌帧
@@ -274,6 +282,7 @@ export interface ReplayFrame {
   fallen: number;
   warn: number;
   control?: ControlState;
+  snowballs?: { x: number; y: number; state: number }[];
   ghostT?: number;
   ghosts?: GhostPlayer[];
   events: FrameEvent[];
@@ -298,6 +307,8 @@ export interface ParsedReplay {
   waveSteps: number[];        // 每波塌陷步号
   cfg: Record<string, number>;
   points: ControlPointDef[];
+  mud: { x0: number; y0: number; x1: number; y1: number }[];
+  snowballs: { x: number; y: number; r: number; laneY: number }[];
   kings: [number, number];    // 刺王模式两队国王座位号
   players: { seat: number; team: number; name: string; botId?: string; charKey: string; color: string; avatar: string }[];
   frames: ReplayFrame[];

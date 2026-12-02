@@ -382,7 +382,7 @@ class VoxRig:
         else:
             self.blob.hide_render = False
             self.blob.location = (H["base"].x + s.x * H["hw"] * 0.8 * min(1.0, c["th_low"] / 1.5),
-                                  H["base"].y + s.y * H["hw"] * 0.8 * min(1.0, c["th_low"] / 1.5), 0.012)
+                                  H["base"].y + s.y * H["hw"] * 0.8 * min(1.0, c["th_low"] / 1.5), g0 + 0.012)
             self.blob.scale = (1.0, 1.0, 1)
             self.blob.color = (1, 1, 1, ga)
         b2 = getattr(self, "blob2", None)
@@ -391,7 +391,7 @@ class VoxRig:
             if H["land"][0] and ga > 0.01 and c["carry"] >= 0.24:
                 b2.hide_render = False
                 q = H["base"] + d * c["carry"]
-                b2.location = (q.x, q.y, 0.012)
+                b2.location = (q.x, q.y, g0 + 0.012)
                 b2.scale = (0.9, 0.9, 1)
                 b2.color = (1, 1, 1, ga * max(0.3, 1.0 - hgt * 1.5))
             else:
@@ -504,11 +504,12 @@ class VoxRig:
             self.blob.hide_render = True
             self.ring.hide_render = True
         else:
-            hgt = max(0.0, zz)
+            ground_z = p.get("ground_z", 0.0)
+            hgt = max(0.0, zz - ground_z)
             bs = max(0.3, 1.0 - hgt * 0.35)
-            self.blob.location = (gx, -gy, 0.012)
+            self.blob.location = (gx, -gy, ground_z + 0.012)
             self.blob.scale = (bs, bs, 1)
             self.blob.color = (1, 1, 1, ga * max(0.25, 1.0 - hgt * 0.4))
-            self.ring.location = (gx, -gy, 0.016)
+            self.ring.location = (gx, -gy, ground_z + 0.016)
             self.ring.rotation_euler = (0, 0, hz)
             self.ring.color = (1, 1, 1, ga * p.get("ring", 1.0))

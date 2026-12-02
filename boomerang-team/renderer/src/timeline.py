@@ -124,9 +124,10 @@ def land_points(rp, collapsed):
     for y in range(rp.H):
         for x in range(rp.W):
             if m[y][x]:
+                h = rp.ground_z((x + 0.5) * cs, (y + 0.5) * cs)
                 for (ax, ay) in ((0, 0), (1, 0), (0, 1), (1, 1)):
-                    pts.append(((x + ax) * cs, -(y + ay) * cs, 0.0))
-                pts.append(((x + 0.5) * cs, -y * cs, 1.35))       # 站在上沿的人的头顶
+                    pts.append(((x + ax) * cs, -(y + ay) * cs, h))
+                pts.append(((x + 0.5) * cs, -y * cs, h + 1.35))       # 站在上沿的人的头顶
     if not pts:
         pts = [(rp.Wm / 2, -rp.Hm / 2, 0.0)]
     return pts
@@ -155,12 +156,14 @@ class Timeline:
                 if not ch["alive"]:
                     continue
                 x, y = ch["x"] / 1000.0, ch["y"] / 1000.0
+                h = rp.ground_z(x, y)
                 for (ox, oy) in ((-pad, -pad), (pad, -pad), (-pad, pad), (pad, pad)):
-                    pts.append((x + ox, -(y + oy), 0.0))
-                pts.append((x, -y + pad, 1.4))
+                    pts.append((x + ox, -(y + oy), h))
+                pts.append((x, -y + pad, h + 1.4))
                 d = rp.states[t]["darts"][k]
                 if d["st"] in (1, 2, 6):
-                    pts.append((d["x"] / 1000.0, -d["y"] / 1000.0, 0.7))
+                    dx, dy = d["x"] / 1000.0, d["y"] / 1000.0
+                    pts.append((dx, -dy, rp.ground_z(dx, dy) + 0.7))
             for (nm, px, py, r) in getattr(rp, "points", []):
                 for (ox, oy) in ((-r, -r), (r, r)):
                     pts.append((px + ox, -(py + oy), 0.0))
@@ -193,7 +196,7 @@ class Timeline:
         T = rp.T
         # ---- 关键时刻
         AD = A.all_deaths()                     # 第 12 集：占点有复活，同一个人可以出局好几次
-        kills = sorted((B.death_info(k)[0], k) for B, k in AD if B.deaths[k][1] in (1, 2))
+        kills = sorted((B.death_info(k)[0], k) for B, k in AD if B.deaths[k][1] in (1, 2, 4))
         falls = sorted((B.death_info(k)[0], k) for B, k in AD if B.deaths[k][1] == 3)
         self.final = None
         self.final_anim = A
@@ -247,6 +250,7 @@ class Timeline:
         for f, g in enumerate(gts):
             c = sum(1 for s in rp.wave_steps if g >= s + 14)      # 塌完一小会儿再收紧
             tx, ty, d = fits[c] if act is None else act[f]
+            tz = 0.0
             pitch = PITCH
             yaw = 0.0
             if g < 0:                                             # 入场：从稍远处推进来
@@ -269,6 +273,7 @@ class Timeline:
                             sep = 0.0
                     tx += (vx - tx) * 0.9 * w
                     ty += (-vy + 0.35 - ty) * 0.9 * w
+                    tz = rp.ground_z(vx, vy) * 0.9 * w
                     d += (min(d, 10.5 + sep * 1.5) - d) * w
                     pitch += (CLOSE_PITCH - pitch) * w
                     if sep > 0.3:
@@ -285,16 +290,17 @@ class Timeline:
                 dw = max(8.6, min(d, 8.6 + spread * 2.4))
                 tx += (wx - tx) * w
                 ty += (-wy + 2.0 - ty) * w        # 胜者放在画面偏下，头顶的饰物不被横幅挡住
+                tz += (sum(rp.ground_z(x, y) for x, y in ws) / len(ws) - tz) * w
                 d += (dw - d) * w
                 pitch += (WIN_PITCH - pitch) * w
-            raw.append((tx, ty, d, pitch, yaw))
+            raw.append((tx, ty, d, pitch, yaw, tz))
         sig = 13.0 if act is None else 20.0
         rad = int(sig * 3)
         ker = [math.exp(-0.5 * (j / sig) ** 2) for j in range(-rad, rad + 1)]
         ks = sum(ker)
         cams = []
         for f in range(n):
-            acc = [0.0, 0.0, 0.0, 0.0, 0.0]
+            acc = [0.0] * 6
             for j in range(-rad, rad + 1):
                 q = raw[min(max(f + j, 0), n - 1)]
                 w = ker[j + rad] / ks
@@ -303,6 +309,7 @@ class Timeline:
                 acc[2] += q[2] * w
                 acc[3] += q[3] * w
                 acc[4] += q[4] * w
+                acc[5] += q[5] * w
             cams.append(acc)
         # ---- 震动和击杀时的一顿（按帧算，不受顿帧影响）
         imp = []     # (帧号, 强度)
@@ -346,7 +353,7 @@ class Timeline:
                     sx += e * math.sin(f * 2.3)
                     sy += e * math.cos(f * 3.1)
             c = cams[f]
-            self.frames.append(dict(gt=gts[f], cam=(c[0], c[1], c[2] * zoom), shake=(sx, sy), pitch=c[3], yaw=c[4]))
+            self.frames.append(dict(gt=gts[f], cam=(c[0], c[1], c[2] * zoom), shake=(sx, sy), pitch=c[3], yaw=c[4], target_z=c[5]))
         self.n = n
         import os as _os
         if _os.environ.get("DART_TLPATCH"):            # 慢放 / 近景时间表补丁（见 tlpatch.py）
@@ -361,7 +368,7 @@ class Timeline:
         yw = math.radians(fr.get("yaw", 0.0))
         c, s_ = math.cos(yw), math.sin(yw)
         ox, oy = sx, back[1] * d + up[1] * sy             # 先按不转的机位算偏移，再绕目标点转 yaw
-        return (tx + ox * c - oy * s_, ty + ox * s_ + oy * c, back[2] * d + up[2] * sy)
+        return (tx + ox * c - oy * s_, ty + ox * s_ + oy * c, back[2] * d + up[2] * sy + fr.get("target_z", 0.0))
 
     def screen_exact(self, f, P, w=1920, h=1080):
         """和 Blender 相机完全一致的投影（含俯角、转角、震动、焦距）：世界点 → 像素坐标；在镜头后面返回 None。"""
@@ -387,6 +394,8 @@ class Timeline:
 
     def screen(self, f, P, w=1920, h=1080):
         """世界点在第 f 帧画面上的像素坐标。"""
+        if self.rp.battlefield:
+            return self.screen_exact(f, P, w, h)
         return to_px(project(self.frames[f]["cam"], P, self.frames[f].get("pitch", PITCH)), w, h)
 
 

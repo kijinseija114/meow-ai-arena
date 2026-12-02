@@ -276,6 +276,8 @@ class Animator:
         if death is not None and gt >= death[0] + 1.0:
             p = self._dead_pose(k, gt, death)
             p["life"] = self.life
+            p["ground_z"] = rp.ground_z(p["x"], p["y"])
+            p["z"] += p["ground_z"]
             return p
         x, y = rp.char_pos(k, gt)
         v = self.speed(k, gt) if 0 < gt < rp.T else 0.0
@@ -508,6 +510,8 @@ class Animator:
             ha = p["hand_a"]
             p["dart"] = dict(pos=(ha[0] + dart["off"][0], ha[1] + dart["off"][1], ha[2] + dart["off"][2]),
                              rot=dart["rot"], scale=dart.get("scale", 1.0))
+        p["ground_z"] = rp.ground_z(x, y)
+        p["z"] += p["ground_z"]
         return p
 
     def death_info(self, k):
@@ -530,6 +534,15 @@ class Animator:
             kx, ky = rp.char_pos(killer, Td)
             L = math.hypot(px - kx, py - ky)
             d = ((px - kx) / L, (py - ky) / L) if L > 1e-6 else d
+        elif cause == 4:
+            for event in rp.events.get(t, ()):
+                if event[0] == "SNOWHIT" and event[2] == k:
+                    x0, y0, _ = rp.snow_at(event[1], t)
+                    x1, y1, _ = rp.snow_at(event[1], Td)
+                    length = math.hypot(x1 - x0, y1 - y0)
+                    if length:
+                        d = (x1 - x0) / length, (y1 - y0) / length
+                    break
         else:
             x0, y0 = rp.char_pos(k, Td - 1.0)
             d = (px - x0, py - y0)            # 落坑：保留最后一步的位移（米/步）
@@ -547,7 +560,7 @@ class Animator:
         base = self.char_pose(k, Td - 0.02)
         # 被切的一瞬：站直、双手一扬——切面是水平的，站直时正好落在一层方块的缝上，是一个平整的面；朝向不用再拧
         base.update(face="tight", flash=0.0, tint=(1.0, 1.0, 1.0), ground=0.0, ring=0.0, dart=None,
-                    z=0.0, lean=0.0, roll=0.0, spin=0.0, twist=0.0, sx=1.0, sy=1.0, sz=1.0, body_dz=0.0, hop=0.0,
+                    z=base["ground_z"], lean=0.0, roll=0.0, spin=0.0, twist=0.0, sx=1.0, sy=1.0, sz=1.0, body_dz=0.0, hop=0.0,
                     head=(0.0, 0.0, 0.0), head_dz=0.0, hair=(0.0, 0.0), hand_a=(0.0, 0.36, 0.6), hand_b=(0.0, -0.36, 0.6),
                     foot_a=(0.0, 0.085, 0.04), foot_b=(0.0, -0.085, 0.04), foot_a_pitch=0.0, foot_b_pitch=0.0, scale=1.0)
         base.pop("flip", None)
@@ -593,7 +606,7 @@ class Animator:
             p["ring"] = 0.0
             p["scale"] = 1.0
             return p
-        if cause in (1, 2):
+        if cause in (1, 2, 4):
             # 被打飞：沿受击方向抛出去，翻着跟头，半秒后"噗"地消失
             if u > 10.5:
                 p["visible"] = False
@@ -735,7 +748,8 @@ class Animator:
                 x1, y1 = x0, y0
                 sc = 1 - a
             dx, dy = x1 - x0, y1 - y0
-            return dict(mode="fly", x=x0 + dx * a, y=y0 + dy * a, z=z, spin=spin, tilt=0.0, st=st, scale=sc,
+            x, y = x0 + dx*a, y0 + dy*a
+            return dict(mode="fly", x=x, y=y, z=z+rp.ground_z(x, y), spin=spin, tilt=0.0, st=st, scale=sc,
                         glow=0.0, hang=hang)
         if st == D_GROUND:
             tl = max([t for t in self._land[k] if t <= i] or [-99])
@@ -749,7 +763,7 @@ class Animator:
                 spin = 2.15 * tl + k * 1.3 + 6.0 * (1 - math.exp(-u / 3.0))
             else:
                 spin = 2.15 * tl + k * 1.3 + 6.0
-            return dict(mode="ground", x=x0, y=y0, z=z, spin=spin, tilt=tilt, st=st, scale=1.0, glow=0.0, hang=0.0)
+            return dict(mode="ground", x=x0, y=y0, z=z+rp.ground_z(x0, y0), spin=spin, tilt=tilt, st=st, scale=1.0, glow=0.0, hang=0.0)
         if st == D_RISE:
             n = float(self.cfg.get("RECALL_PRE", 12))
             pr = clamp(1 - (d0["left"] - a) / n)
@@ -759,7 +773,7 @@ class Animator:
             if d1["st"] == D_CALL:
                 x, y = x0 + (x1 - x0) * a, y0 + (y1 - y0) * a
                 z = lerp(z, FLY_Z, a)
-            return dict(mode="rise", x=x, y=y, z=z, spin=2.15 * tl + k * 1.3 + 6.0 + 10.0 * pr * pr,
+            return dict(mode="rise", x=x, y=y, z=z+rp.ground_z(x, y), spin=2.15 * tl + k * 1.3 + 6.0 + 10.0 * pr * pr,
                         tilt=0.22 * math.sin(gt * 2.7) * (1 - pr), st=st, scale=1.0, glow=0.35 + 0.35 * math.sin(gt * 2.4) ** 2,
                         hang=0.0)
         return None
@@ -793,7 +807,7 @@ class Animator:
                 for j in range(n + 1):
                     t = max(a["T0"], gt - j * dt)
                     x, y = rp.char_pos(k, min(t, a["T1"] + 0.0) if gt > a["T1"] else t)
-                    pts.append((x, y, 0.45, 0))
+                    pts.append((x, y, 0.45+rp.ground_z(x, y), 0))
                     if t <= a["T0"]:
                         break
                 return pts, 1 - ease((gt - a["T1"]) / 3.0)
@@ -865,7 +879,7 @@ class Animator:
                     if not ok:
                         continue
                     out.append((Td + SLICE_POOF, "poof", dict(pos=(qx, qy), z=0.25, seat=k, size=0.7)))
-            elif cause in (1, 2):
+            elif cause in (1, 2, 4):
                 pp = self._dead_pose(k, Td + 8.6, self.deaths[k])
                 out.append((Td + 8.6, "poof", dict(pos=(pp["x"], pp["y"]), z=pp["z"] + 0.5, seat=k, size=1.0)))
             else:

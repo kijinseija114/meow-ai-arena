@@ -6,6 +6,7 @@
 
 - **真人对战与定级**：WASD 移动、鼠标瞄准、左键投镖、右键挥砍/飞踢、空格冲刺，支持 1v1、4 人混战、4v4、5v5 三赛制及 Bradley–Terry 多局定级。
 - **程序互打实验台**：在浏览器内用原版 C++ 裁判引擎（`engine.wasm`）和全部 26 份程序（13 份第 11 集海选版、10 份第 12 集团队终版、3 档陪练，均编译为 Asyncify WebAssembly）实时对打，并内置赛后对照实验预设。
+- **《纸上谈兵》团战地图**：在真人对战的「第 12 集 → 歼灭」或程序互打的「歼灭」下选择八张移植地图。草甸迎击的泥塘会减速，一线天的雪球可由角色或飞镖触发。
 - **3D / 2D 战场与名场面回放**：支持正片同款 Three.js 体素 3D 渲染与 2D 画布视图，可开关 0.2 秒 AI 延迟残影、慢放、单步与拖动。
 - **赛事总览与矩阵探索**：第 12 集 6 回合 3×3“如果当时”矩阵探索器、10 人贡献榜、终版回炉升降榜、第 11 集 13 人海选榜与暗标拍卖复盘。
 
@@ -22,7 +23,7 @@
 | `native/boomerang/engine_api.cpp` | WebAssembly 裁判外壳（直接封装 `../../workspace/dart.hpp`，支持 Mode 0..5 与 0.2s 延迟残影） |
 | `native/common/` | 完整程序型 Bot 的 Emscripten Asyncify 标准输入输出桥接（`stdio_bot.js`、`bits/stdc++.h`） |
 | `scripts/build-wasm.mjs`、`scripts/episodes/ep11.mjs` | 直接从本仓库 `../../boomerang/` 与 `../../boomerang-team/` 编译 `engine.wasm` 与全部 26 个 Bot WASM |
-| `scripts/data/ep11.mjs` | 生成 `public/gen/ep11/` 静态数据（`data.json`、13 张地图、13 位体素小人、12 局精选回放、规则与源码文本、场景包） |
+| `scripts/data/ep11.mjs` | 生成 `public/gen/ep11/` 静态数据（`data.json`、21 张地图、移植图缩略图、13 位体素小人、12 局精选回放、规则与源码文本、场景包） |
 | `scripts/data/ep11_src/`、`scripts/data/ep11_r3d/vox/` | 榜单/矩阵/拍卖元数据 JSON、12 局精选压缩回放、13 位体素小人 JSON |
 | `scripts/ep11-r3d/` | 从正片 Blender 渲染器导出并压缩 13 张图 3D 场景包的管线脚本（`export_scene.py`、`export_scene12.py`、`pack_scenes.py`、`br_bins.mjs`、`thumbs.mjs`、`node-arena.mjs`、`gen_4v4.mjs`） |
 | `public/` | 图标、极简主题外壳、首屏主视觉图、17 张角色/陪练头像与 13 张地图缩略图 |
@@ -43,7 +44,16 @@ npm ci           # 或 npm install
 npm run build:data
 ```
 
-`npm run build:data` 会从本仓库的 `../../boomerang/`、`../../boomerang-team/` 和本目录的 `scripts/data/` 生成 `public/gen/ep11/`（含 `data.json`、13 张地图、13 位体素小人、12 局精选回放以及规则和 26 份源码文本）。若尚未导出 3D 场景包，脚本会跳过 `scenes/` 并给出提示，此时 2D 视图与页面榜单/源码均可正常使用。
+`npm run build:data` 从本仓库的 `../../boomerang/`、`../../boomerang-team/` 和本目录的 `scripts/data/` 生成 `public/gen/ep11/`。八张《纸上谈兵》地图的选图卡片和 2D 俯视底图均由原版 Blender 场景渲染。3D 对局直接载入 `public/battle-scenes/` 中的场景文件，角色、飞镖、雪球和塌陷由团战回放驱动。其余地图优先加载已导出的 3D 场景包，缺少场景包时也可使用网格战场。
+
+修改原作地形或布景后，在仓库根目录运行以下命令重新导出。命令末尾加 `-- meadow` 可只生成草甸迎击。
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P boomerang-team/export_battle_scenes.py
+blender -b --factory-startup --python-exit-code 1 -P boomerang-team/render_battle_map_previews.py
+```
+
+导出后重新运行 `npm run build:data` 同步选图卡片和 2D 底图。
 
 ### 3. 编译引擎与 26 份程序为 WebAssembly
 
@@ -51,8 +61,8 @@ npm run build:data
 
 ```bash
 npm run build:wasm
-# 仅编译引擎与少量对手以加速体验：
-node scripts/build-wasm.mjs ep11 --only engine,weak,mid,strong,astra,astra-t,fable-t
+# 仅玩 5v5 时，可只编译裁判、三档陪练与真人对战使用的完整团战阵容：
+node scripts/build-wasm.mjs ep11 --only engine,weak,mid,strong,astra-t,sol-t,hydrogen-t,grok-t,kimi-t,fable-t,opus-t,carbon-t,glm-t,deepseek-t
 ```
 
 产物输出到 `public/gen/ep11/wasm/`（`engine.mjs` / `engine.wasm` 以及各 `<id>.mjs` / `<id>.wasm`）。编译时会自动读取本仓库的 `boomerang-team/workspace/dart.hpp`、第 11 集 13 份海选程序、第 12 集 10 份团队终版（对 `astra-t` 自动应用 2 行四人局国王索引兼容补丁，与 `../analysis/experiments/patches/wave3_astra_ffa.diff` 一致）及三档陪练源码。

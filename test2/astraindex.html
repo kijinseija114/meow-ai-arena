@@ -1,0 +1,1887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0907">
+<title>Yesterday Is My Teammate</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  color-scheme:dark;
+  --bg:#090907;--panel:#100f0d;--ink:#f5e8cd;--sub:#c1b396;--muted:#a09580;
+  --gold:#ffb339;--light:#ffd784;--edge:#674923;--rule:#43341e;--cyan:#58ebef;
+  --mono:Consolas,"Liberation Mono","Courier New",monospace;--sans:"Microsoft YaHei UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --gap:clamp(16px,2.3vh,26px);--pad:clamp(14px,1.85vh,22px);--hud:clamp(52px,6.85vh,70px);
+}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans)}
+body{min-height:100svh;display:flex;flex-direction:column;align-items:center;padding:clamp(18px,3.1vh,42px) 0;background:
+  radial-gradient(ellipse at 48% 39%,#22190655,transparent 74%),
+  radial-gradient(#b9974912 .8px,transparent 1px) 0 0/5px 5px,#090907}
+body::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:5;background:repeating-linear-gradient(transparent 0 2px,#0000000b 2px 3px)}
+button,input{font:inherit}button{color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap;user-select:none;line-height:1.25;transition:background-color .12s,color .12s,box-shadow .12s,border-color .12s}
+button:disabled{cursor:default;opacity:.39}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--light);outline-offset:3px}
+button:not(:disabled):active,button.pushed{transform:translateY(2px)}
+button svg,.icon{width:1.3em;height:1.3em;flex:none;display:block}
+canvas{display:block;image-rendering:pixelated}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%);margin:-1px}
+.console{width:min(94vw, max(1030px,142vh),1360px);margin:auto;position:relative}
+.mast,.brand,.nav,.row,.head,.history-top,.history-row,.keys,.left-keys,.actions,.legend,.label,.clock,.count,.tip,.track-head,.track-id,.track-info,.dialog-head,.dialog-actions,.status,.ribbon{display:flex;align-items:center}
+.mast,.head,.history-top,.keys,.track-head,.dialog-head{justify-content:space-between}
+.mast{padding-bottom:clamp(16px,2.5vh,30px);border-bottom:1px solid #785320;position:relative;margin-bottom:var(--gap);gap:16px}
+.mast::after{content:"";position:absolute;bottom:-1px;left:0;height:2px;width:82px;background:var(--gold);box-shadow:0 0 11px #ffac2166}
+.brand{margin:0;gap:clamp(10px,1.25vw,18px);max-width:67%;min-width:0}
+#logo{width:clamp(51px,7.15vh,82px);flex:none}
+#wordmark{width:clamp(390px,67vh,760px);max-width:calc(100% - 95px)}
+.nav{gap:10px;font-weight:600;font-size:14px}
+.tool,.action,.tab,.square{border:1px solid #5d4829;border-radius:5px;background:linear-gradient(#211c13,#17140e);color:#efdcb9;box-shadow:0 2px #060502}
+.tool{height:40px;padding:0 16px}
+.tool svg,.action svg,.label svg,.tip svg,.history-top svg{color:var(--gold)}
+.tool.icon-only{padding:0;width:42px}
+.tool:not(:disabled):hover,.action:not(:disabled):hover,.square:not(:disabled):hover,.tab:hover,.level-item:not(:disabled):hover,.key:not(:disabled):hover{border-color:var(--gold);background:#342714;color:#fff1d5;box-shadow:inset 0 0 8px #fcad1c0e}
+.main{display:grid;grid-template-columns:minmax(0,2.36fr) minmax(290px,1fr);gap:var(--gap)}
+.panel{position:relative;min-width:0;border:1px solid var(--edge);border-radius:7px;background:var(--panel);box-shadow:inset 0 0 0 3px #21190835,0 7px 24px #0003}
+.level{padding:0 var(--pad)}
+.head{height:var(--hud);gap:10px}
+.label{gap:13px;min-width:0}
+.tag{display:inline-flex;align-items:center;justify-content:center;height:27px;padding:0 10px;color:#211508;background:var(--gold);font:900 16px/1 var(--mono);letter-spacing:.65px;border-radius:3px;box-shadow:0 0 14px #ffac2221}
+h2,h3,p{margin:0}
+h2{font-size:clamp(18px,2.32vh,23px);line-height:1.35;letter-spacing:1.2px}
+.clock,.count{color:var(--gold);gap:10px;font-family:var(--mono);line-height:1;align-items:center}
+.clock span{letter-spacing:1.6px;font-size:16px;font-weight:bold}
+.clock svg{width:21px;height:21px}
+.clock strong{font-size:clamp(26px,3.6vh,37px);letter-spacing:1.5px;color:var(--light);text-shadow:0 0 13px #ffb63455}
+.modes{display:flex;align-items:stretch;gap:3px;padding:3px;background:#090907;border:1px solid #49391f;border-radius:6px}
+.modes button{font-size:13px;font-weight:600;border-radius:3px;gap:7px;padding:7px 12px;color:#bfb094;border:1px solid transparent}
+.modes button:hover{background:#282013;color:var(--ink)}
+.modes svg{width:18px;height:15px}
+.modes button[aria-pressed=true]{color:var(--light);border-color:#926124;background:#352610}
+.modes #mixed[aria-pressed=true]{border-color:#92536b;background:#311e27;color:#ffd6e4}
+#mixed[aria-pressed=true] .fwd{stroke:var(--cyan)}#mixed[aria-pressed=true] .rev{stroke:#ff80ba}
+.track.reverse .cells{flex-direction:row-reverse}
+.track.reverse .track-info small::before{width:0;height:0;border:5px solid transparent;border-right:7px solid currentColor;border-left:0;background:none;box-shadow:none;border-radius:0}
+.track.reverse .track-info small.paused::before{opacity:.75}
+.track.reverse .track-info small{gap:4px}
+.file-actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 9px}
+.file-actions button{flex:1;font-size:14px;padding:0 10px}
+#content .test-list{font-size:13px;line-height:1.75;color:#d8ccb1;margin:9px 0}
+.test-list summary{cursor:pointer;font-weight:600}
+.test-list ul{padding-left:1.6em;margin:4px 0 0}
+.ribbon .tab{min-width:0}
+.screen{position:relative;background:#0b0a08;isolation:isolate;box-shadow:0 0 0 1px #412f16,0 0 0 4px #080704}
+#map{width:100%;height:auto;aspect-ratio:17/10}
+.screen::after{content:"";pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 20px #04020050;background:repeating-linear-gradient(#0000 0 2px,#0b060016 2px 3px)}
+.tip{min-height:clamp(50px,6.55vh,66px);gap:10px;color:var(--sub);font-size:clamp(13px,1.72vh,16px);letter-spacing:.25px;line-height:1.6}
+.tip svg{width:21px;height:21px;flex:none}
+.tip b,.accent{color:var(--gold)}.a{color:var(--cyan)}.b{color:#ff82be}.mint{color:#76eda5}
+.tip.warn,.warn{color:#ffa373}
+.tip.review,.review .tip svg{color:#87dfec}
+kbd{font:700 .94em/1.45 var(--mono);height:1.54em;min-width:1.6em;border:1px solid #86612b;background:#271d0c;color:var(--light);padding:0 .31em;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;vertical-align:baseline;box-shadow:0 1px #070502;margin:0 .09em}
+.timeline{display:flex;flex-direction:column;padding:0 calc(var(--pad) + 2px);min-height:0}
+.timeline .head{border-bottom:1px solid var(--rule);flex:none}
+.timeline .label{gap:10px}
+.timeline h2{font-size:clamp(17px,2.18vh,21px)}
+.timeline .label svg{width:23px;height:23px}
+.count{gap:7px;font-size:17px;font-weight:700}
+.count span{color:#af9a75;font-weight:400}
+.count canvas{height:21px;width:21px;margin-right:2px}
+.tapes-area{flex:1;position:relative;min-height:0}
+#tracks{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;scrollbar-color:#86612b transparent;scrollbar-width:thin;overscroll-behavior:contain;padding-top:5px}
+.track{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:clamp(10px,1.8vh,21px) 0;min-width:0;border-bottom:1px dashed #413524;--tone:var(--gold)}
+.track:hover{background:#ffca5210}.track:focus-visible{outline-offset:-2px}
+.track-head{gap:5px;color:var(--tone);height:25px}
+.track-id{gap:9px;font-size:15px;letter-spacing:.6px;font-weight:700;white-space:nowrap}
+.track-id canvas{width:26px;height:26px;flex:none}
+.track-info{gap:10px;font:600 15px/1 var(--mono);color:var(--sub)}
+.track-info small{color:var(--tone);font:normal 12px/1.2 var(--sans);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.track-info small::before{content:"";height:6px;width:6px;background:currentColor;border-radius:50%;box-shadow:0 0 8px currentColor}
+.track-info small.paused::before{box-shadow:none;background:none;border:1px solid;height:5px;width:5px}
+.cells{display:flex;gap:4px;margin-top:12px}
+.cell{height:clamp(17px,2.45vh,25px);min-width:0;flex:1;background:#211e18;border:1px solid #383124;border-radius:2px;display:flex;align-items:center;justify-content:center;font:bold clamp(11px,1.6vh,16px)/1 var(--mono);overflow:hidden;color:var(--tone)}
+.cell.future{border-color:color-mix(in srgb,var(--tone) 38%,#16130e);color:color-mix(in srgb,var(--tone) 60%,#16130e)}
+.cell.past{background:color-mix(in srgb,var(--tone) 18%,#181510);border-color:color-mix(in srgb,var(--tone) 60%,#181510)}
+.cell.now{background:var(--tone);color:#12100d;border-color:var(--tone)}
+.dense .track{padding:7px 0}
+.dense .cells{margin-top:5px;gap:3px}.dense .cell{height:15px;font-size:12px}
+.compact .track{display:flex;flex-direction:column;justify-content:center;flex:1;min-height:35px;max-height:64px;padding:1px 0}
+.compact .track-id canvas{height:21px;width:21px}.compact .track-id{font-size:13px}
+.compact .track-info{font-size:13px}.compact .track-info small{font-size:11px}
+.compact .cells{margin-top:3px;gap:2px}.compact .cell{height:9px;font-size:0}
+.compact .track-head{height:21px}
+.signal{margin:auto 0;padding:12px 0 14px;color:var(--sub)}
+.signal-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;line-height:1.4}
+.signal-title{display:flex;align-items:center;gap:7px;font-weight:600}
+.signal-title svg{color:var(--gold);width:18px;height:18px}
+.signal-state{font-size:12px;letter-spacing:.4px;color:#baac92}
+.scope{display:block;width:100%;height:clamp(72px,10vh,106px);margin-top:10px;background:#0b0c09;outline:1px solid #3a3021;border-radius:2px}
+@media(min-width:901px){
+  .tapes-area{container:tapes / size}
+  @container tapes (max-height:409px){
+    .with-signal .track{padding-block:10px}
+    .with-signal .cells{margin-top:8px}
+    .signal{padding-block:8px}
+    .scope{height:70px;margin-top:7px}
+  }
+  @container tapes (max-height:362px){
+    .with-signal .track{padding-block:7px}
+    .with-signal .cells{margin-top:6px}.with-signal .cell{height:17px}
+    .scope{height:64px}
+  }
+  @container tapes (max-height:330px){
+    #tracks.compact{padding-top:0}
+    .compact .track{min-height:29px;padding:0}
+    .compact .cells{margin-top:1px}.compact .cell{height:5px}
+    .with-signal .track{padding-block:6px}
+    .with-signal .cells{margin-top:4px}.with-signal .cell{height:15px}
+    .signal{padding-block:7px}.scope{height:60px}
+  }
+}
+.empty{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;color:var(--muted);font-size:14px;padding:10px 0}
+.empty canvas{width:min(83%,31vh,296px);height:auto;margin-bottom:clamp(3px,1.4vh,19px)}
+.empty strong{color:#e8d7b7;font-size:16px;letter-spacing:1px;font-weight:600}
+.empty p{font-size:clamp(13px,1.71vh,15px)}
+.history{padding:clamp(13px,1.9vh,22px) 0 var(--pad);border-top:1px solid #564021;flex:none}
+.history-top{color:#e8d9bd;font-size:14px;letter-spacing:.6px}
+.history-top .label{gap:8px;font-weight:600}
+.history-top .label svg{width:18px;height:18px}
+#readout{color:var(--sub);font:600 15px var(--mono);letter-spacing:1px}
+.history-row{margin-top:12px;gap:6px}
+.square{height:32px;width:32px;flex:none;border-color:#4b3c24;color:#ebca8f}
+.square svg{width:17px;height:17px}
+#scrub{appearance:none;min-width:24px;flex:1;width:0;height:24px;margin:0 7px;background:transparent;cursor:pointer;--pos:0%}
+#scrub::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--gold) var(--pos),#493c25 var(--pos));border-radius:3px}
+#scrub::-webkit-slider-thumb{appearance:none;width:9px;height:16px;margin-top:-6px;border-radius:1px;background:var(--gold);box-shadow:0 0 8px #ffc46440}
+#scrub::-moz-range-track{height:4px;background:#594222}#scrub::-moz-range-progress{background:var(--gold)}#scrub::-moz-range-thumb{border:0;background:var(--gold);width:10px;height:16px;border-radius:1px}
+#scrub:disabled{cursor:default;opacity:.72}
+.back-live{color:var(--cyan);font-size:13px;gap:6px}
+.keys{padding:clamp(13px,2vh,24px) var(--pad);margin-top:var(--gap);gap:12px;flex-wrap:wrap}
+.left-keys,.actions{gap:clamp(12px,1.65vw,28px)}
+.legend{gap:10px;font-weight:600;color:#e8d8b7;font-size:15px;white-space:nowrap}
+.row{gap:5px}
+.key{min-width:35px;height:35px;box-shadow:0 3px #49351a,0 4px #040403;border:1px solid #966c32;background:linear-gradient(#342815,#231c11);color:var(--light);border-radius:5px;font:700 18px/1 var(--mono);padding:0 7px}
+.key.space{font-size:15px;min-width:85px;letter-spacing:1px}
+.actions{gap:clamp(9px,1vw,17px)}
+.action{padding:0 clamp(15px,1.75vw,30px);height:clamp(42px,5.4vh,54px);font-size:15px;font-weight:600;letter-spacing:.4px;gap:9px}
+.action kbd{border-color:#7b633f;background:#100d07;color:#eed2a1;margin-left:4px;font-size:14px}
+.primary{background:linear-gradient(#ffc554,#ffab29);border:1px solid #ffd373;box-shadow:0 3px 0 #874c07,inset 0 1px #fff2b156,0 0 22px #ffac2311;color:#201302;font-weight:800}
+.action.primary svg{color:inherit}
+.primary kbd{border-color:#955a12;color:inherit;background:#f29c20;box-shadow:none}
+.primary:not(:disabled):hover{background:#ffd474;box-shadow:0 3px #a9660c,0 0 23px #ffac2336;color:#190f03}
+.pushed:not(:disabled),.key:active:not(:disabled){background:#edaa38;color:#160e03;box-shadow:0 1px #a9660c}
+#rewind{padding:0 clamp(17px,2.5vw,40px)}
+.mobile-keys{display:none}
+dialog{padding:0;width:min(535px,93vw);max-height:89svh;overflow:auto;border:1px solid #bc8437;color:var(--ink);background:#12100d;border-radius:8px;box-shadow:0 0 0 4px #151108,0 14px 70px #000b;scrollbar-width:thin;scrollbar-color:#74521f #100e0b}
+dialog::backdrop{background:#030302c9;backdrop-filter:blur(4px)}
+.dialog-head{position:sticky;top:0;z-index:2;background:#1b160f;padding:16px 22px;border-bottom:1px solid var(--edge)}
+.dialog-head h2{font-size:19px;color:var(--light)}
+.dialog-head svg{color:var(--gold)}
+#content{padding:22px 24px 24px;line-height:1.8;font-size:14px;color:#e5d5bb}
+#content h3{color:var(--light);letter-spacing:.4px;font-size:16px;margin:0 0 6px}
+#content p+p,#content p+h3,#content ol+h3{margin-top:12px}
+#content ol{padding-left:23px;margin:6px 0 12px}#content li{padding-left:4px;margin-bottom:6px}
+#content li::marker{font-family:var(--mono);color:var(--gold)}
+#content .note{font-size:13px;color:var(--sub)}
+.dialog-actions{flex-wrap:wrap;justify-content:flex-end;gap:12px;margin-top:22px}
+.dialog-actions .action{height:42px;font-size:14px;padding:0 16px}
+.level-item{display:grid;width:100%;text-align:left;grid-template-columns:auto 1fr auto;align-items:center;padding:15px;gap:16px;white-space:normal;border:1px solid var(--edge);border-radius:5px;background:#1c1710}
+.level-item+.level-item{margin-top:12px}
+.level-item strong,.level-item small{display:block}
+.level-item strong{color:var(--ink);font-size:17px}
+.level-item small{color:var(--sub);font-size:13px;margin-top:6px;line-height:1.5}
+.level-item .num{color:var(--gold);font:bold 28px var(--mono)}
+.level-item.current{border-color:var(--gold)}
+.level-item svg{color:var(--gold)}
+.ribbon{gap:9px;margin-bottom:18px}
+.tab{flex:1;height:36px;font:700 14px var(--mono)}
+.tab.on{background:var(--gold);color:#1c1305;border-color:var(--gold)}
+.route{margin:14px 0;border-block:1px solid var(--rule)}
+.run{padding:11px 0;display:grid;grid-template-columns:6em 1fr;align-items:center;gap:10px;line-height:1.7;font-size:13px;color:var(--sub)}
+.run+.run{border-top:1px dashed var(--rule)}
+.run code{font:700 16px/1.6 var(--mono);color:var(--light);letter-spacing:1px;white-space:normal;overflow-wrap:anywhere}
+.run .key-counts{font:13px/1.5 var(--mono);color:#dbc9a6;word-spacing:3px;white-space:normal}
+.run small{display:block;font-size:12px}
+.run .accent{font-weight:700}
+#results{font-size:13px;line-height:1.9;margin-top:16px;color:var(--sub)}
+#results:empty{display:none}
+#verify{scroll-margin-block:20px}
+#results div{border-top:1px dashed var(--rule);padding:6px 0}
+.win-view{text-align:center}
+.win-view canvas{margin:4px auto 16px;width:90px}
+#content .win-view h3{font-size:23px}
+.win-view+.dialog-actions{justify-content:center}
+.inspect-map{width:100%;margin:0 0 13px}.inspect-log{font:600 15px/1.8 var(--mono);overflow-wrap:anywhere;letter-spacing:2px;max-height:110px;overflow-y:auto;color:var(--muted);margin-top:8px}
+.inspect-log mark{color:var(--panel);background:var(--gold)}
+.inspect-index{font:600 14px var(--mono);color:var(--light);min-width:96px;text-align:center}
+.inspect-bar{justify-content:center;gap:10px;margin:13px 0}
+@media(max-width:1100px){
+  .brand{max-width:62%}.nav{gap:7px}.tool{padding:0 12px}
+  .legend{font-size:14px;gap:8px}.key{min-width:32px;height:33px}
+  .left-keys{gap:14px}.action{padding:0 13px;font-size:14px}.actions{gap:9px}
+  .track-info{gap:7px}.track-id{font-size:14px;gap:6px}.track-info small{font-size:11px}
+}
+@media(max-height:750px) and (min-width:901px){
+  :root{--gap:14px;--pad:13px;--hud:48px}
+  body{padding:16px 0}.mast{padding-bottom:14px} .tip{min-height:45px}
+  .keys{padding-block:12px}
+}
+@media(max-width:1120px){
+  .modes button{padding:5px 8px;font-size:12px;gap:5px}
+  .level h2{font-size:18px}
+  .level .tag{white-space:nowrap}.level .clock{gap:8px}.level .clock strong{font-size:26px}
+}
+@media(max-width:1000px){
+  .console{width:96vw}.main{gap:13px;grid-template-columns:minmax(0,2.25fr) minmax(273px,1fr)}
+  :root{--pad:12px;--gap:15px;--hud:50px}
+  .brand{max-width:61%}#logo{width:50px}#wordmark{max-width:calc(100% - 64px)}
+  .empty{font-size:13px}.empty canvas{width:71%;margin-bottom:4px}
+  .tip{font-size:13px;min-height:47px}.history{padding-block:13px}
+  .action{padding:0 11px;gap:6px}.action kbd{margin:0;font-size:12px}
+  .track{padding:10px 0}
+}
+@media(max-width:900px){
+  body{padding:21px 0}.console{width:min(95vw,780px)}
+  .main{display:contents}.console{display:flex;flex-direction:column}
+  .mast{padding-bottom:16px}.brand{max-width:72%}.nav{gap:8px}
+  .tool{font-size:16px;gap:0;padding:0;width:40px;height:39px}.tool span{display:none}
+  .level{order:1}.keys{order:2;margin:var(--gap) 0;padding:12px;justify-content:space-between}
+  .timeline{order:3}.timeline .head{height:48px}
+  .tapes-area{flex:none}#tracks{position:static;max-height:none;overflow:visible}
+  .signal{padding:13px 0}.scope{height:75px}
+  .empty{flex-direction:row;gap:12px;padding:8px 0;justify-content:flex-start}
+  .empty strong{font-size:14px}.empty canvas{width:110px;margin:0}
+  .history-top{font-size:14px}.history-row{margin-top:9px}.square{height:35px;width:35px}
+  .tip{font-size:14px}.track-id{gap:9px}.track-info small{font-size:12px}
+  .cell{height:22px}.key{min-width:30px;height:32px;font-size:16px}.key.space{min-width:65px}
+  .action kbd{display:none}.action{height:39px;font-size:14px;padding:0 10px}#rewind{padding:0 14px}
+  .legend{gap:6px}.actions{gap:7px}.left-keys{gap:11px}.clock strong{font-size:26px}
+  .keys{gap:10px}.compact .cell{height:16px;font-size:12px}.compact .track{min-height:52px}
+}
+@media(max-width:745px){
+  .keys{justify-content:center;gap:16px}.actions,.left-keys{flex:1 0 100%;justify-content:center}
+  .actions .action{flex:1}.actions kbd{display:inline-flex}
+  .left-keys{gap:25px}.row{gap:8px}.key{width:43px;height:35px}
+  .key.space{width:90px}.legend{gap:12px}.brand{max-width:calc(100% - 145px)}
+}
+@media(max-width:650px){
+  .level .head{height:auto;flex-wrap:wrap;padding:10px 1px;gap:9px}
+  .modes{order:3;width:100%}.modes button{flex:1;font-size:13px;padding:7px 5px}
+}
+@media(max-width:580px){
+  .level h2{font-size:16px}.level .clock{gap:6px}.level .clock strong{font-size:22px}
+  .ribbon{gap:5px}.ribbon .tab{font-size:12px}
+  .dialog-actions .action{font-size:13px}
+  body{padding:13px 0 20px}
+  :root{--pad:8px;--gap:11px;--hud:44px}
+  .console{width:96vw}
+  .mast{gap:5px;padding:0 2px 12px}
+  #logo{width:36px}.brand{gap:6px;max-width:calc(100% - 112px)}
+  #wordmark{max-width:calc(100% - 42px)}
+  .nav{gap:4px}.tool,.tool.icon-only{width:32px;height:33px;font-size:14px}
+  .head{padding:0 2px}.label{gap:9px}.tag{font-size:13px;height:22px;padding:0 6px;letter-spacing:0}
+  h2{font-size:16px;letter-spacing:.5px}.clock{gap:6px}.clock svg{width:16px;height:16px}.clock span{font-size:13px}
+  .clock strong{font-size:22px;letter-spacing:.5px}
+  .tip{font-size:12px;letter-spacing:0;gap:6px;min-height:42px;padding:7px 1px}.tip svg{width:17px;height:17px}
+  .keys{display:grid;grid-template-columns:1.05fr 1fr;gap:12px;padding:10px}
+  .left-keys{display:none}.mobile-keys{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,40px);gap:5px}
+  .mobile-keys .key{height:100%;width:100%;min-width:0;padding:0;box-shadow:0 2px #503918;font-size:15px}
+  .mobile-keys .key:nth-child(1){grid-area:1/2}.mobile-keys .key:nth-child(2){grid-area:2/1}
+  .mobile-keys .key:nth-child(3){grid-area:2/2;font:700 13px var(--sans)}.mobile-keys .key:nth-child(4){grid-area:2/3}.mobile-keys .key:nth-child(5){grid-area:3/2}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .action,#rewind{padding:0 4px;height:39px;gap:5px;font-size:13px}.actions kbd{display:none}
+  .actions .action{min-width:0}.actions #rewind,.actions #solution{grid-column:1/3}
+  .actions #rewind{height:40px;font-size:15px}.actions #solution{height:36px}
+  .timeline{padding:0 13px}.timeline .head{height:43px}.timeline h2{font-size:16px}
+  .timeline .label svg{width:19px;height:19px}.count{font-size:15px}.count canvas{width:18px;height:18px}
+  .track{padding:7px 0 11px}.track-id canvas{width:22px;height:22px}
+  .track-id{font-size:14px}.track-info{font-size:13px}
+  .cells{margin-top:8px;gap:3px}.cell{height:19px}.empty strong{display:none}
+  .signal{padding-block:10px}.scope{height:67px;margin-top:8px}
+  .signal-top{font-size:12px}
+  .empty canvas{width:86px}.empty p{font-size:12px}
+  .history{padding:10px 0 13px}.history-top{font-size:13px}
+  .history-row{gap:5px}#readout{font-size:14px}
+  #content{padding:16px}.dialog-head{padding:12px 16px}
+  .dialog-actions .action{padding:0 11px}.level-item{gap:10px;padding:12px}
+  .run{grid-template-columns:5.6em 1fr}.run code{font-size:14px}
+}
+@media(max-width:370px){
+  .mobile-keys{grid-template-rows:repeat(3,37px)}.keys{padding:8px;gap:8px}
+  .action,#rewind{font-size:12px}.actions{gap:5px}.actions .action{height:35px}
+  .empty canvas{width:70px}.empty{gap:6px}
+  .tip{font-size:11px}.tag{font-size:12px}h2{font-size:15px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="console">
+  <header class="mast">
+    <h1 class="brand"><span class="sr">Yesterday Is My Teammate</span><canvas id="logo" width="38" height="32" aria-hidden="true"></canvas><canvas id="wordmark" aria-hidden="true"></canvas></h1>
+    <nav class="nav" aria-label="游戏菜单">
+      <button class="tool" id="select" aria-label="选择关卡" title="选择关卡"><i data-icon="levels"></i><span>选择关卡</span></button>
+      <button class="tool" id="help" aria-label="玩法说明" title="玩法说明（?）"><i data-icon="book"></i><span>玩法说明</span></button>
+      <button class="tool icon-only" id="sound" aria-label="音效" aria-pressed="true" title="关闭音效"><i data-icon="sound"></i></button>
+    </nav>
+  </header>
+  <div class="main">
+    <section class="level panel" aria-label="关卡地图">
+      <div class="head">
+        <div class="label"><span class="tag" id="number">LEVEL 01</span><h2 id="title">初次回响</h2></div>
+        <div class="modes" role="group" aria-label="时间模式（快捷键 T）">
+          <button id="normal" aria-pressed="false" title="正常时间 · 所有幽灵正行（T 切换）"><i data-icon="normal"></i>正常时间</button>
+          <button id="mixed" aria-pressed="true" title="奇数正行，偶数逆行（T 切换）"><i data-icon="mixed"></i>奇正偶逆</button>
+        </div>
+        <div class="clock"><i data-icon="clock"></i><span>TICK</span><strong id="tick">000</strong></div>
+      </div>
+      <div class="screen">
+        <canvas id="map" width="544" height="320" role="img" aria-label="游戏地图"></canvas>
+      </div>
+      <div class="tip" role="status"><i data-icon="bulb"></i><span id="hint"></span></div>
+    </section>
+    <aside class="timeline panel" aria-label="时间线与历史回看">
+      <div class="head">
+        <div class="label"><i data-icon="lines"></i><h2>时间线</h2></div>
+        <div class="count" id="count" title="时间幽灵数量，上限 8 个"><canvas id="ghost-icon" width="24" height="24" aria-hidden="true"></canvas><b id="ghosts">0</b><span>/ 8</span></div>
+      </div>
+      <div class="tapes-area">
+        <div id="tracks"></div>
+        <div class="empty" id="empty">
+          <canvas id="hologram" width="176" height="95" aria-hidden="true"></canvas>
+          <strong>暂无时间幽灵</strong>
+          <p>按 <kbd>R</kbd> 回溯，留下过去的自己</p>
+        </div>
+      </div>
+      <div class="history">
+        <div class="history-top">
+          <div class="label"><i data-icon="history"></i>历史回看</div>
+          <button class="back-live" id="live" hidden>返回当前<i data-icon="end"></i></button>
+          <span id="readout">000 / 000</span>
+        </div>
+        <div class="history-row">
+          <button id="first" class="square" title="回到开头（Home）" aria-label="回到开头"><i data-icon="first"></i></button>
+          <button id="prev" class="square" title="上一个 Tick（←）" aria-label="上一个 Tick"><i data-icon="left"></i></button>
+          <input type="range" aria-label="回看历史 Tick" id="scrub" min="0" max="0" step="1" value="0">
+          <button id="next" class="square" title="下一个 Tick（→）" aria-label="下一个 Tick"><i data-icon="right"></i></button>
+          <button id="last" class="square" title="回到当前（End）" aria-label="回到当前"><i data-icon="end"></i></button>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <section class="panel keys" aria-label="游戏操作">
+    <div class="left-keys">
+      <div class="legend">
+        <div class="row">
+          <button class="key" data-move="W" aria-label="向上 W">W</button>
+          <button class="key" data-move="A" aria-label="向左 A">A</button>
+          <button class="key" data-move="S" aria-label="向下 S">S</button>
+          <button class="key" data-move="D" aria-label="向右 D">D</button>
+        </div>
+        移动
+      </div>
+      <div class="legend"><button class="key space" data-move="." aria-label="空格等待">SPACE</button>等待</div>
+    </div>
+    <div class="mobile-keys">
+      <button class="key" data-move="W" aria-label="向上"><i data-icon="up"></i></button>
+      <button class="key" data-move="A" aria-label="向左"><i data-icon="back"></i></button>
+      <button class="key" data-move="." aria-label="等待">等待</button>
+      <button class="key" data-move="D" aria-label="向右"><i data-icon="forward"></i></button>
+      <button class="key" data-move="S" aria-label="向下"><i data-icon="down"></i></button>
+    </div>
+    <div class="actions">
+      <button class="action primary" id="rewind" title="回溯至本轮开始（R）"><i data-icon="rewind"></i><span>回溯</span><kbd>R</kbd></button>
+      <button class="action" id="undo" title="撤销上一步或上一次回溯（Z）"><i data-icon="undo"></i>撤销<kbd>Z</kbd></button>
+      <button class="action" id="reset" title="重置本关，可撤销"><i data-icon="reset"></i>重置</button>
+      <button class="action" id="solution" title="查看通关序列与验证方法"><i data-icon="code"></i>解法与验证</button>
+    </div>
+  </section>
+</main>
+<dialog id="modal" aria-labelledby="dialog-title">
+  <div class="dialog-head"><h2 id="dialog-title"></h2><button class="square" id="close" aria-label="关闭" title="关闭（Esc）"><i data-icon="close"></i></button></div>
+  <div id="content"></div>
+</dialog>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const pad = (n, width=3) => String(n).padStart(width,"0");
+const part = {
+  normal:'<path d="M2 6h19l-4-4M2 18h19l-4-4"/>',
+  mixed:'<path class="fwd" d="M2 6h19l-4-4"/><path class="rev" d="M22 18H3l4 4"/>',
+  save:'<path d="M4 3h13l4 4v14H3V3zM7 3v7h9V3m0 18v-7H8v7"/>',
+  load:'<path d="M3 19V5h6l3 3h9v3M3 20l3-8h16l-3 8z"/>',
+  levels:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+  book:'<path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/>',
+  sound:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/>',
+  mute:'<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',
+  clock:'<path d="M9 2h6m-3 0v3m6 2 2-2M12 9v5l3 1"/><circle cx="12" cy="13.5" r="8.3"/>',
+  lines:'<path d="M3 5h18M3 12h18M3 19h18"/><path fill="#110e09" d="M6 3h4v4H6zm8 7h4v4h-4zM8 17h4v4H8z"/>',
+  signal:'<path d="M2 17h5V7h9v10h6"/>',
+  bulb:'<path d="M9 17v-2a6.5 6.5 0 1 1 6 0v2zm1 4h4M12 1V0M3 4l-1-1m19 1 1-1M3 13l-1 1m19-1 1 1"/>',
+  history:'<path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.4 7M12 7v6l3 2"/>',
+  first:'<path d="M5 5v14" stroke-width="2.6"/><path d="M19 5v14L9 12z" fill="currentColor" stroke="none"/>',
+  end:'<path d="M19 5v14" stroke-width="2.6"/><path d="M5 5v14l10-7z" fill="currentColor" stroke="none"/>',
+  left:'<path fill="currentColor" stroke="none" d="M17 4v16L5 12z"/>',
+  right:'<path fill="currentColor" stroke="none" d="M7 4v16l12-8z"/>',
+  rewind:'<path fill="currentColor" stroke="none" d="M12 4v7L23 4v16l-11-7v7L1 12z"/>',
+  undo:'<path d="M8 4 2 10l6 6m-5-6h11a7 7 0 0 1 7 7v2"/>',
+  reset:'<path d="M20 5v6h-6m6 0a8.5 8.5 0 1 0-2.2 7"/>',
+  code:'<path d="m7 6-5 6 5 6m10-12 5 6-5 6M14 4l-4 16"/>',
+  up:'<path d="m4 11 8-8 8 8m-8-7v17"/>',
+  down:'<path d="m4 13 8 8 8-8m-8 7V3"/>',
+  back:'<path d="m11 4-8 8 8 8M4 12h17"/>',
+  forward:'<path d="m13 4 8 8-8 8m7-8H3"/>',
+  close:'<path d="m5 5 14 14M5 19 19 5"/>',
+  check:'<path d="m3 13 6 6L21 5"/>'
+};
+function icon(name){
+  return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true">'+part[name]+'</svg>';
+}
+document.querySelectorAll("[data-icon]").forEach(e=>e.outerHTML=icon(e.dataset.icon));
+
+/* The simulation uses integer cells. It has no dependency on the DOM, clock, or renderer. */
+const COLS=17, ROWS=10, LIMIT=8;
+const NORMAL="normal", MIXED="mixed";
+const motions={W:-COLS,A:-1,S:COLS,D:1,".":0};
+const arrows={W:"↑",A:"←",S:"↓",D:"→",".":"·"};
+const amber="#ffb438", aqua="#56ecf2", rose="#ff75b1", green="#75f9a5";
+const colors=[aqua,rose,"#b59aff","#83ed90","#ffa377","#75a8ff","#e2ec73","#e896fa"];
+const levels=[
+  {
+    name:"初次回响",goal:"留下一名幽灵，让它替你踩住 A 板。",
+    rows:[
+      "#################",
+      "#..........#....#",
+      "#...a......#..E.#",
+      "#..........#....#",
+      "###..####..###..#",
+      "#..........A....#",
+      "#.....##...#....#",
+      "#.P...##...#..###",
+      "#..........#....#",
+      "#################"
+    ],
+    wires:[[[4,2],[9,2],[9,5],[11,5]]],
+    lamps:[[2,0],[9,0],[14,0],[1,4],[6,4],[12,4],[7,6],[4,9],[9,9],[13,9]],
+    vents:[[7,3],[2,6],[12,7],[12,1],[5,8],[1,1]],
+    solution:["DDWWWWW","WWDDDDDDDDDDDDWWW"],
+    notes:["走到 A 板并回溯","从中路穿门，再向上进入出口"],
+    explain:"幽灵在第 7 Tick 踩住 A 板，重演完毕后驻留。你在第 11 Tick 进入 A 门。"
+  },
+  {
+    name:"双重接力",goal:"让两名幽灵分别守住 A、B 两块压力板。",
+    rows:[
+      "#################",
+      "#......#.....#..#",
+      "#..a...#..b..#E.#",
+      "#....###.....#..#",
+      "###..####..###..#",
+      "#......#.....B..#",
+      "#......A..#..#..#",
+      "#.P..#.#..#..#..#",
+      "#....#.#.....#..#",
+      "#################"
+    ],
+    wires:[[[3,2],[3,5],[4,5],[4,6],[7,6]],[[10,2],[10,5],[13,5]]],
+    lamps:[[3,0],[10,0],[14,0],[1,4],[6,4],[12,4],[10,6],[3,9],[8,9],[14,9]],
+    vents:[[1,1],[6,2],[9,1],[11,7],[3,8],[15,5]],
+    solution:["DWWWWW","WDDDDDDWDDWWW","WDDDDDDWDDDDDDWWW"],
+    notes:["到达 A 板并回溯","通过 A 门，到 B 板后回溯","依次穿过 A、B 两扇门"],
+    explain:"第 6 Tick 幽灵 01 踩上 A，幽灵 02 穿门。第 13 Tick 幽灵 02 踩上 B，你同时进入 B 门。",
+    mixed:{
+      second:"WDDDDDDWDDWWW"+".".repeat(13),
+      note:"到 B 后再等 13 拍，延长逆行时的踩板时间",
+      explain:"逆行的 02 从 B 板出发，先倒放 13 拍等待。你在第 6 拍穿过 A 门，第 13 拍进入 B 门，第 14 拍幽灵离开 B 板。"
+    }
+  },
+  {
+    name:"一拍之差",goal:"让 B 比 A 晚 1 Tick 触发，并在这一拍进门。",
+    relay:true,
+    rows:[
+      "#################",
+      "#.....#....#....#",
+      "#..a..#....#..#.#",
+      "#.....###..#..#.#",
+      "####.......#....#",
+      "#.P........X..E.#",
+      "####.......#....#",
+      "#.....###..#..#.#",
+      "#...b.#....#....#",
+      "#################"
+    ],
+    wires:[[[3,2],[4,2],[4,4],[9,4],[10,4.78],[11,4.78]],[[4,8],[4,6],[9,6],[10,5.22],[11,5.22]]],
+    lamps:[[2,0],[8,0],[14,0],[7,3],[2,4],[2,6],[7,7],[2,9],[9,9],[14,9]],
+    vents:[[1,1],[5,3],[7,5],[9,2],[9,8],[15,1],[15,8]],
+    solution:["..DDWWWA","....DDSSS","DDDDDDDDDDDD"],
+    notes:["等待 2 拍，第 8 拍到 A","等待 4 拍，第 9 拍到 B","第 9 拍进门，继续直行"],
+    explain:"A 板刚被踩下的下一拍，B 板也要刚被踩下。门只在 B 触发的那一拍开放。你必须在上一拍就站到门左侧。",
+    mixed:{
+      second:"DDSSSW........",
+      note:"踩 B 后上移一格，等 8 拍再回溯",
+      explain:"02 会先倒放 8 拍等待。第 8 拍 01 到 A，第 9 拍 02 退回 B，同时你进入脉冲门。"
+    }
+  },
+  {
+    name:"逆流之门",goal:"用逆行幽灵提前踩下 B，在第 4 拍进入限时门。",
+    deadline:4,
+    rows:[
+      "#################",
+      "#.....#.....#...#",
+      "#.b...#.....#.E.#",
+      "#.....#..#..#...#",
+      "###.###..#..##..#",
+      "#.....A.P...B...#",
+      "#.....#.....#...#",
+      "#..##.#.a...#.###",
+      "#.....#.....#...#",
+      "#################"
+    ],
+    wires:[[[8,7],[7,7],[7,5],[6,5]],[[2,2],[11,2],[11,5],[12,5]]],
+    lamps:[[3,0],[9,0],[14,0],[1,4],[5,4],[12,4],[4,7],[3,9],[10,9],[14,9]],
+    vents:[[1,1],[8,3],[1,7],[10,6],[13,8],[15,3]],
+    solution:["SS","AAAAAWWWADDDS","DDDDDDWWW"],
+    notes:["到 A 板后回溯，01 将在第 2 拍开门","从 A 门向左，踩 B 后再走 D×3、S，按 R","连续右走 6 格，第 4 拍穿门，再向上到出口"],
+    explain:"第二轮第 9 拍踩到 B，第 13 拍结束。02 从第 13 帧逆行，第 4 拍退回第 9 帧，正好踩 B。你同时进入 B 门。第 5 拍门断电，仍可从门格走出。即使忽略所有墙，从起点到 B 板也要 9 拍，正常时间来不及。"
+  }
+].map((l,i)=>{
+  if(l.rows.length!==ROWS||l.rows.some(s=>s.length!==COLS))throw Error("Invalid map");
+  const tiles=l.rows.join("");
+  return {...l,index:i,tiles,spawn:tiles.indexOf("P"),exit:tiles.indexOf("E"),
+    plates:["a","b"].map(c=>tiles.indexOf(c)).filter(p=>p>=0),
+    doors:["A","B","X"].map(c=>tiles.indexOf(c)).filter(p=>p>=0)};
+});
+// Tapes are immutable historical positions, numbered from 1 in creation order.
+// The source index never depends on wall collisions or on the recorded key.
+function reversed(mode,number){return mode===MIXED&&number%2===0}
+function sourceTick(length,t,reverse){return reverse?Math.max(length-t,0):Math.min(t,length)}
+function sample(tapes,mode,t){
+  return tapes.map((tape,i)=>tape[sourceTick(tape.length-1,t,reversed(mode,i+1))]);
+}
+function signals(l,t,ghosts,previous){
+  const sensed=ghosts.reduce((m,g)=>m|atPlate(l,g.p),atPlate(l,previous?.p??l.spawn));
+  const pressed=sensed&~(previous?.sensed??0);
+  let open=l.relay?((previous?.pressed&1)&&(pressed&2)?3:0):sensed;
+  // A physical power cutoff, independent of the actor and the playback mode.
+  if(l.deadline&&t>l.deadline)open&=~2;
+  return {sensed,pressed,open};
+}
+function begin(l,tapes=[],before=null,mode=before?.mode??NORMAL){
+  const ghosts=sample(tapes,mode,0);
+  const first={t:0,p:l.spawn,face:1,key:"",blocked:false,ghosts,...signals(l,0,ghosts,null),won:false};
+  return {level:l,tapes,frames:[first],before,mode};
+}
+function latest(g){return g.frames[g.frames.length-1]}
+function atPlate(l,p){return l.tiles[p]==="a"?1:l.tiles[p]==="b"?2:0}
+function pass(l,p,open){
+  switch(l.tiles[p]){
+    case undefined: case "#":return false;
+    case "A":return !!(open&1);
+    case "B":return !!(open&2);
+    case "X":return open===3;
+    default:return true;
+  }
+}
+function advance(l,tapes,s,key,mode=NORMAL){
+  const t=s.t+1;
+  // 1. Every echo advances on its own historical tape, then holds its endpoint.
+  const ghosts=sample(tapes,mode,t);
+  // 2. Sample ghosts now and the player BEFORE moving. Rising edges drive the pulse gate.
+  const {sensed,pressed,open}=signals(l,t,ghosts,s);
+  // 3. Only entering a blocked cell is forbidden. Actors never block each other.
+  const dest=s.p+motions[key], blocked=!pass(l,dest,open)&&dest!==s.p;
+  const p=blocked?s.p:dest;
+  return {t,p,face:key==="A"?-1:key==="D"?1:s.face,key,blocked,ghosts,sensed,pressed,open,won:p===l.exit};
+}
+function step(g,key){
+  if(!Object.hasOwn(motions,key)||latest(g).won)return false;
+  g.frames.push(advance(g.level,g.tapes,latest(g),key,g.mode));
+  return true;
+}
+function rewind(g,mode=g.mode??NORMAL){
+  if(!latest(g).t||latest(g).won||g.tapes.length>=LIMIT)return g;
+  const tape=g.frames.map(({p,face,key,blocked})=>({p,face,key,blocked}));
+  return begin(g.level,[...g.tapes,tape],g,mode);
+}
+function inputs(g){return g.frames.slice(1).map(f=>f.key).join("")+(g.tail||"")}
+function runInputs(g,keys){
+  for(let i=0;i<keys.length;i++){
+    // A mode change can make an earlier move reach the exit. Keep the unused
+    // input so a round trip through the other mode is lossless.
+    if(latest(g).won){g.tail=keys.slice(i);break}
+    if(!step(g,keys[i]))throw Error("无效操作");
+  }
+  return g;
+}
+function inMode(g,mode){
+  if((g.mode??NORMAL)===mode)return g;
+  // Only the unfinished player's round is recalculated. Never alter source rounds.
+  return runInputs(begin(g.level,g.tapes,g.before,mode),inputs(g));
+}
+// Z operates on the selected level only. T is a global setting, so undoing
+// an R at tick zero restores the preceding round under the selected mode.
+function undo(g){
+  if(g.frames.length>1){g.frames.pop();delete g.tail;return g}
+  return g.before?inMode(g.before,g.mode??NORMAL):g;
+}
+function restart(g){return latest(g).t||g.tapes.length?begin(g.level,[],g):g}
+
+// Independent sessions for the verifier. No saved game, input handler or display is touched.
+function simulate(l,runs,mode=NORMAL){
+  let g=begin(l,[],null,mode);
+  for(let i=0;i<runs.length;i++){
+    for(const key of runs[i])if(!step(g,key))throw Error("无效操作或在终点后继续移动");
+    if(i<runs.length-1){
+      const next=rewind(g);
+      if(next===g)throw Error("回溯失败");
+      g=next;
+    }
+  }
+  return g;
+}
+// An optimistic flood fill: allow a ghost to press EVERY previously reachable
+// plate at all times. Failure even under this relaxation proves the lower bound.
+function possible(l,numGhosts){
+  if(l.relay&&numGhosts<2){
+    // For an entry at t the player must be next to X at t-1, so they can
+    // supply neither a distant A at t-1 nor a distant B at t. A single
+    // ghost also cannot reach both non-adjacent plates in one step.
+    const distance=(a,b)=>Math.abs(a%COLS-b%COLS)+Math.abs(Math.floor(a/COLS)-Math.floor(b/COLS));
+    const [a,b]=l.plates, gate=l.doors[0];
+    if(distance(a,gate)>2&&distance(b,gate)>1&&distance(a,b)>1){
+      const withoutGate={...l,relay:false,tiles:l.tiles.replace("X","#")};
+      return possible(withoutGate,0);
+    }
+  }
+  let pads=0;
+  for(let n=0;n<=numGhosts;n++){
+    const q=[l.spawn], seen=new Set(q);
+    let reached=0;
+    for(const p of q){
+      if(p===l.exit)return true;
+      const mask=pads|atPlate(l,p);
+      reached|=atPlate(l,p);
+      for(const k of "WASD"){
+        const to=p+motions[k];
+        if(!seen.has(to)&&pass(l,to,mask)){seen.add(to);q.push(to)}
+      }
+    }
+    pads|=reached;
+  }
+  return false;
+}
+// Version 1 was an in-memory game (or array of games). Read those frames
+// directly, defaulting missing direction metadata to normal time. Version 2
+// stores each original round once, including resets and the exact visited cells.
+function saveGame(g){
+  const rounds=[];
+  for(let r=g;r;r=r.before){
+    rounds.push({mode:r.mode??NORMAL,reset:!!r.before&&!r.tapes.length,keys:inputs(r),path:r.frames.map(f=>f.p)});
+  }
+  return rounds.reverse();
+}
+function legacyRounds(raw){
+  const rounds=[];
+  const convert=(frames,reset=false,mode=NORMAL)=>{
+    if(!Array.isArray(frames)||!frames.length)throw Error("缺少旧版轨迹");
+    return {mode,reset,keys:frames.slice(1).map(f=>f.key).join(""),path:frames.map(f=>f.p)};
+  };
+  for(let r=raw;r;r=r.before){
+    const tapes=r.tapes??[];
+    if(!Array.isArray(tapes)||tapes.length>LIMIT)throw Error("幽灵数量无效");
+    rounds.push(convert(r.frames,!!r.before&&!tapes.length,r.mode??NORMAL));
+    if(!r.before)for(let i=tapes.length-1;i>=0;i--)rounds.push(convert(tapes[i]));
+  }
+  return rounds.reverse();
+}
+function loadGame(l,rounds){
+  if(!Array.isArray(rounds)||!rounds.length)throw Error("缺少回合");
+  let g=null;
+  for(const r of rounds){
+    const mode=r.mode??NORMAL;
+    if(![NORMAL,MIXED].includes(mode)||typeof r.keys!=="string"||/[^WASD.]/.test(r.keys))throw Error("存档含无效操作");
+    if(!g||r.reset)g=begin(l,[],g,mode);
+    else{
+      const next=rewind(g,mode);
+      if(next===g)throw Error("存档的回溯顺序无效");
+      g=next;
+    }
+    runInputs(g,r.keys);
+    if(!Array.isArray(r.path)||g.frames.length!==r.path.length||g.frames.some((f,i)=>f.p!==r.path[i]))
+      throw Error("历史位置与该轮操作不一致");
+  }
+  return g;
+}
+function saveState(games,index,cursor,cleared){
+  return {version:2,index,cursor,mode:games[index].mode??NORMAL,cleared:[...cleared],games:games.map(saveGame)};
+}
+function readState(raw){
+  if(!raw||![1,2].includes(raw.version??1))throw Error("不支持的存档版本");
+  const single=raw.frames?raw:raw.game;
+  const index=raw.index??single?.level?.index??0;
+  const mode=raw.mode??single?.mode??NORMAL;
+  const list=Array.isArray(raw)?raw:raw.games??(single?{[index]:single}:null);
+  if(![NORMAL,MIXED].includes(mode)||!Number.isInteger(index)||!levels[index]||!list?.[index])
+    throw Error("无效的关卡或时间模式");
+  const games=levels.map((l,i)=>{
+    if(!list[i])return begin(l,[],null,mode);
+    const g=loadGame(l,raw.version===2?list[i]:legacyRounds(list[i]));
+    return inMode(g,mode);
+  });
+  const cursor=raw.cursor??latest(games[index]).t;
+  if(!Number.isInteger(cursor)||cursor<0||cursor>latest(games[index]).t)throw Error("历史游标越界");
+  // A mode switch also recalculates inactive levels. Reaching an exit in
+  // that projection is not a new achievement earned by loading a file.
+  const hasRecord=Array.isArray(raw.cleared);
+  const cleared=new Set((hasRecord?raw.cleared:[]).filter(i=>Number.isInteger(i)&&levels[i]));
+  if(!hasRecord)games.forEach((g,i)=>{if(latest(g).won)cleared.add(i)});
+  return {games,index,cursor,mode,cleared};
+}
+function routeFor(l,mode){
+  if(mode!==MIXED||!l.mixed)return l;
+  const solution=l.solution.slice(),notes=l.notes.slice();
+  solution[1]=l.mixed.second;notes[1]=l.mixed.note;
+  return {...l,solution,notes,explain:l.mixed.explain};
+}
+// An independent timeline oracle. Read the original round in chronological
+// order (or from its last position) and rederive every sample without using
+// sample(), sourceTick(), signals(), or advance().
+function assertTimeline(g){
+  const l=g.level;
+  let checked=0;
+  for(let r=g;r;r=r.before){
+    const originals=[];
+    for(let parent=r;parent.tapes.length;parent=parent.before){
+      if(!parent.before||parent.before.tapes.length!==parent.tapes.length-1)throw Error("时间线缺少来源");
+      originals.unshift(parent.before.frames);
+    }
+    const paths=originals.map((frames,i)=>{
+      const tape=r.tapes[i];
+      if(tape.length!==frames.length||frames.some((f,k)=>f.p!==tape[k].p||f.key!==tape[k].key))
+        throw Error("轨迹与原始记录不符");
+      return r.mode===MIXED&&i%2===1?frames.slice().reverse():frames;
+    });
+    let lastMask=0,lastEdge=0,player=l.spawn;
+    for(const [t,f] of r.frames.entries()){
+      const fail=msg=>{throw Error("第 "+(paths.length+1)+" 轮 T"+t+" · "+msg)};
+      if(f.t!==t||f.ghosts.length!==paths.length)fail("时间轴错位");
+      const occupied=new Set([player]);
+      paths.forEach((path,i)=>{
+        const ref=path[t]??path[path.length-1],h=f.ghosts[i];
+        if(h.p!==ref.p||h.face!==ref.face||h.blocked!==ref.blocked||h.key!==ref.key)fail("幽灵 "+(i+1)+" 位置或帧不符");
+        occupied.add(ref.p);
+      });
+      const mask=l.plates.reduce((m,p,i)=>occupied.has(p)?m+(1<<i):m,0);
+      const edge=mask&~lastMask;
+      const expected=l.relay?((lastEdge&1)&&(edge&2)?3:0):l.deadline&&t>l.deadline?mask&1:mask;
+      if(f.sensed!==mask||f.pressed!==edge||f.open!==expected)fail("压力板或门时序不符");
+      const dest=t?player+motions[f.key]:player,tile=l.tiles[dest];
+      const closed=tile==="#"||tile==="A"&&!(expected&1)||tile==="B"&&!(expected&2)||tile==="X"&&expected!==3;
+      const blocked=dest!==player&&closed;
+      if(!blocked)player=dest;
+      if(f.blocked!==blocked||f.p!==player||f.won!==(player===l.exit))fail("玩家状态不符");
+      lastMask=mask;lastEdge=edge;checked++;
+    }
+  }
+  return checked;
+}
+function verify(l,mode){
+  try{
+    if(mode!==MIXED&&mode!==NORMAL)mode=l.deadline?MIXED:NORMAL;
+    const {solution}=routeFor(l,mode);
+    const g=simulate(l,solution,mode),now=latest(g);
+    const check=(ok,why)=>{if(!ok)throw Error(why)};
+    const checked=assertTimeline(g);
+    check(now.won&&now.p===l.exit,"未到达出口");
+    check(g.frames.every(s=>!s.blocked)&&g.tapes.every(t=>t.every(f=>!f.blocked)),"路线意外受阻");
+    check(g.tapes.length===l.plates.length,"幽灵数量不符");
+    check(!possible(l,g.tapes.length-1),"存在更少幽灵的潜在解法");
+    check(g.tapes.every((t,i)=>t.some(f=>f.p===l.plates[i])),"幽灵未到达目标板");
+    const openings=[[7],[6,mode===MIXED?0:13],[9],[2,4]][l.index];
+    const entries=[[11],[6,13],[9],[2,4]][l.index];
+    l.doors.forEach((door,i)=>{
+      check(g.frames.find(f=>pass(l,door,f.open))?.t===openings[i],"开门时机不符");
+      const visit=l.deadline&&i===0?g.before:g;
+      check(visit.frames.find(f=>f.p===door)?.t===entries[i],"入门时机不符");
+    });
+    let detail="少一名幽灵时出口不可达";
+    if(l.relay){
+      check(g.frames.filter(f=>f.open).length===1&&g.frames[8].pressed===1&&g.frames[9].pressed===2&&g.frames[9].p===l.doors[0],"脉冲时序不符");
+      const [a,b,c]=solution;
+      for(const alt of mode===MIXED?[b.slice(0,-1),b+"."]:[b.slice(1),"."+b]){
+        let trial=simulate(l,[a,alt,c],mode);
+        check(!latest(trial).won&&trial.frames.every(f=>!f.open),"错拍仍能开门");
+      }
+      check(!latest(simulate(l,[a,b,"."+c],mode)).won,"晚一拍仍能入门");
+      detail="B 早／晚 1 拍均未开门，玩家晚 1 拍也未通过";
+    }
+    if(l.deadline){
+      const [a,b,c]=solution,plate=l.plates[1],spawn=l.spawn;
+      const min=Math.abs(plate%COLS-spawn%COLS)+Math.abs(Math.floor(plate/COLS)-Math.floor(spawn/COLS));
+      check(min>l.deadline&&!possible({...l,tiles:l.tiles.replace("B","#")},LIMIT),"正常时间存在绕路");
+      check(g.frames[0].ghosts[1].p===g.tapes[1][13].p&&g.frames[4].ghosts[1].p===plate,"逆行未命中 B");
+      const normal=simulate(l,solution,NORMAL);
+      check(!latest(normal).won&&!normal.frames.some(f=>f.open&2),"正常时间意外通过");
+      for(const alt of [b.slice(0,-1),b+"."])check(!latest(simulate(l,[a,alt,c],MIXED)).won,"错拍仍能通过");
+      detail="正行到 B 板至少要 "+min+" 拍，门只供电 "+l.deadline+" 拍，无法绕行";
+    }
+    return {ok:true,t:now.t,n:g.tapes.length,detail,checked};
+  }catch(e){return {ok:false,detail:e.message}}
+}
+
+// Also callable from the browser console. Fixtures only drive the real game
+// engine, and the oracle above compares independent snapshots, never the UI.
+function runTimelineTests(){
+  const cases=[];
+  function test(name,fn){
+    try{fn();cases.push({name,ok:true})}
+    catch(e){cases.push({name,ok:false,error:e.message})}
+  }
+  function check(ok,why){if(!ok)throw Error(why)}
+  for(const mode of [NORMAL,MIXED])for(const l of levels){
+    if(mode===NORMAL&&l.deadline)continue;
+    test((mode===NORMAL?"正常":"奇正偶逆")+" · "+l.name,()=>{
+      const result=verify(l,mode);check(result.ok,result.detail);
+    });
+  }
+  const [first,second,,last]=levels;
+  test("八名幽灵的方向、碰壁、等待和驻留",()=>{
+    let g=begin(first,[],null,MIXED);
+    for(let i=0;i<LIMIT;i++){
+      runInputs(g,i%2===0?"DW.":"SS.AA");
+      g=rewind(g);assertTimeline(g);
+    }
+    runInputs(g,"........");
+    assertTimeline(g);
+    check(g.frames.map(f=>f.ghosts[1].p).join(",")==="137,137,138,138,138,121,121,121,121","静止帧被跳过");
+    check(latest(g).ghosts.every((h,i)=>h.p===(i%2?first.spawn:105)),"最终驻留位置不符");
+    check(g===rewind(g)&&g.tapes.length===8,"回溯上限失效");
+  });
+  test("第 0 拍踩板、离板及玩家行动顺序",()=>{
+    const plan=routeFor(second,MIXED).solution;
+    const g=simulate(second,[...plan.slice(0,2),".".repeat(30)],MIXED);
+    assertTimeline(g);
+    check(g.frames[0].open===2&&g.frames[13].open===3&&g.frames[14].open===1,"B 板释放时间不符");
+    const p=simulate(first,["DDWWWWWA."],MIXED);
+    check(!p.frames[7].open&&p.frames[8].open===1&&!p.frames[9].open,"玩家影响压力板早了一拍");
+  });
+  test("逆行穿过当前已关闭的门",()=>{
+    const g=simulate(last,[...last.solution.slice(0,2),"DDDDDD",".","...."],MIXED);
+    assertTimeline(g);
+    check(g.frames[1].ghosts[1].p===last.plates[1]+3&&g.frames[2].ghosts[1].p===last.plates[1]+2,"历史采样错误");
+    const h=simulate(last,[...last.solution.slice(0,2),"DDDDDD","DDDDDD",".........."],MIXED);
+    assertTimeline(h);
+    check(h.frames[2].ghosts[3].p===last.doors[1]&&!(h.frames[2].open&2),"当前门状态干扰了历史位置");
+  });
+  test("切换模式、重算门、回溯与撤销",()=>{
+    const g=simulate(last,last.solution,MIXED),old=JSON.stringify(saveGame(g));
+    const normal=inMode(g,NORMAL),back=inMode(normal,MIXED);
+    assertTimeline(normal);assertTimeline(back);
+    check(!latest(normal).won&&latest(back).won&&JSON.stringify(saveGame(back))===old,"模式切换不可逆");
+    const prior=undo(restart(back));
+    check(prior===back&&latest(prior).won,"撤销重置失败");
+    const atZero=simulate(last,[...last.solution.slice(0,2),""],MIXED);
+    const once=undo(atZero);check(once.tapes.length===1&&latest(once).t===13,"撤销回溯失败");
+    assertTimeline(rewind(once));
+    const long=simulate(last,[...last.solution.slice(0,2),"DDDDDDWWW.."],NORMAL);
+    check(inputs(inMode(inMode(long,MIXED),NORMAL))===inputs(long),"提前抵达导致按键丢失");
+  });
+  test("两次回溯后切换模式，存读档再撤销",()=>{
+    // Player cell, ghost cell, sampled plates, rising edges, open doors at t=6.
+    const routes=[
+      ["DDWWWWWDDD","WDD",104,55,0,0,0],
+      ["DWWWWWDDAS","DSA",122,37,1,1,1],
+      ["DDWWWADDSW","WAD",87,37,1,1,0],
+      ["WWSSSSDDWW","ASS",92,127,1,1,1]
+    ];
+    for(const start of [MIXED,NORMAL])for(const [i,[ten,three,p,h,mask,edge,open]] of routes.entries()){
+      const mode=start===NORMAL?MIXED:NORMAL,l=levels[i];
+      let g=runInputs(begin(l,[],null,start),ten);
+      g=runInputs(rewind(g),three);
+      g=runInputs(undo(undo(g)),".....");
+      const kept=three[0]+".....";
+      check(inputs(g)===kept&&latest(g).t===6,"已撤销的按键仍在当前轮");
+      const expected=JSON.stringify(g.frames);
+      const after=inMode(rewind(g),mode);
+      const slots=levels.map(v=>v===l?after:begin(v,[],null,mode));
+      const file=JSON.stringify(saveState(slots,i,0,new Set()));
+      const restored=readState(JSON.parse(file)),loaded=restored.games[i];
+      check(restored.index===i&&restored.cursor===0&&loaded.mode===mode,"模式、关卡或回看位置丢失");
+      check(loaded.tapes.length===2&&latest(loaded).t===0&&latest(loaded).ghosts[1].p===(mode===MIXED?p:l.spawn),"读档未恢复第 0 拍");
+      assertTimeline(loaded);
+      const result=undo(loaded),s=latest(result);
+      check(result.mode===mode&&s.t===6&&result.tapes.length===1&&result.tapes[0].length===11,"撤销边界或模式错误");
+      check(s.p===p&&s.ghosts[0].p===h&&s.sensed===mask&&s.pressed===edge&&s.open===open,"第 6 拍世界状态错误");
+      check(JSON.stringify(result.frames)===expected&&inputs(result)===kept,"读档后原有分支被改变");
+      check(JSON.stringify(saveGame(result))===JSON.stringify(saveGame(undo(after))),"读档与直接撤销结果不同");
+      assertTimeline(result);
+      let earlier=result;
+      for(let k=0;k<7;k++)earlier=undo(earlier);
+      check(!earlier.tapes.length&&inputs(earlier)===ten&&earlier.mode===mode,"第一轮撤销历史丢失");
+    }
+  });
+  test("读档保持通关记录，后台关卡不额外计分",()=>{
+    const slots=levels.map(l=>begin(l,[],null,MIXED));
+    slots[1]=simulate(second,second.solution,MIXED);
+    check(!latest(slots[1]).won,"后台路线应先被 B 门拦截");
+    const projected=slots.map(g=>inMode(g,NORMAL));
+    check(latest(projected[1]).won,"切换模式后后台路线应到达出口");
+    for(const earned of [[],[2]]){
+      const file=JSON.stringify(saveState(projected,0,0,new Set(earned)));
+      const state=readState(JSON.parse(file));
+      check(JSON.stringify(saveState(state.games,state.index,state.cursor,state.cleared))===file,"读档改变了通关记录");
+    }
+  });
+  test("无模式旧档与新版存档往返",()=>{
+    const old=simulate(second,second.solution,NORMAL);
+    const legacy=JSON.parse(JSON.stringify(old,(k,v)=>k==="mode"||k==="background"?undefined:v));
+    const decoded=readState({index:1,games:[null,legacy],cursor:6});
+    check(decoded.mode===NORMAL&&decoded.cursor===6&&latest(decoded.games[1]).won,"旧版进度未还原");
+    assertTimeline(decoded.games[1]);
+    const g=restart(inMode(decoded.games[1],MIXED));
+    const data=saveState([begin(first,[],null,MIXED),g],1,0,new Set([1]));
+    const loaded=readState(JSON.parse(JSON.stringify(data)));
+    check(loaded.cleared.has(1)&&JSON.stringify(saveGame(loaded.games[1]))===JSON.stringify(data.games[1]),"存档往返不一致");
+    assertTimeline(loaded.games[1]);
+  });
+  test("主动注入错误位置，确认测试能检出",()=>{
+    const corrupt=simulate(last,last.solution,MIXED);
+    corrupt.frames[1].ghosts[1]={...corrupt.frames[1].ghosts[1],p:last.spawn};
+    let rejected=false;
+    try{assertTimeline(corrupt)}catch{rejected=true}
+    check(rejected,"错误位置未被发现");
+  });
+  return {ok:cases.every(t=>t.ok),passed:cases.filter(t=>t.ok).length,total:cases.length,cases};
+}
+
+/* Original bitmap type, sprites and map tiles. The game draws only the selected snapshot. */
+const letters={
+  A:[30,51,51,63,51,51,51], B:[62,51,51,62,51,51,62], C:[31,48,48,48,48,48,31],
+  D:[62,51,51,51,51,51,62], E:[63,48,48,62,48,48,63], H:[51,51,51,63,51,51,51],
+  I:[15,6,6,6,6,6,15], M:[99,119,127,107,99,99,99], O:[30,51,51,51,51,51,30],
+  P:[62,51,51,62,48,48,48], R:[62,51,51,62,54,51,51], S:[31,48,48,30,3,3,62],
+  T:[63,63,12,12,12,12,12], W:[99,99,99,107,127,119,99], X:[51,51,30,12,30,51,51], Y:[51,51,51,30,12,12,12],
+  0:[30,51,55,63,59,51,30],1:[6,14,6,6,6,6,15],2:[62,3,3,30,48,48,63],
+  3:[62,3,3,30,3,3,62],4:[51,51,51,63,3,3,3],5:[63,48,48,62,3,3,62],
+  6:[31,48,48,62,51,51,30],7:[63,3,6,12,24,24,24],8:[30,51,51,30,51,51,30],9:[30,51,51,31,3,3,62]
+};
+function rect(c,x,y,w,h,color){c.fillStyle=color;c.fillRect(x,y,w,h)}
+function glow(c,x,y,r,color,strength=1){
+  c.save();c.globalAlpha*=strength;
+  const g=c.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,color);g.addColorStop(.43,color+"60");g.addColorStop(1,color+"00");
+  rect(c,x-r,y-r,r*2,r*2,g);c.restore();
+}
+function mix(a,b,n){
+  let s="#";
+  for(let i=1;i<7;i+=2)s+=Math.round(parseInt(a.slice(i,i+2),16)*(1-n)+parseInt(b.slice(i,i+2),16)*n).toString(16).padStart(2,"0");
+  return s;
+}
+function pixels(c,text,x,y,color,z=1){
+  let left=x;
+  for(const char of text){
+    if(char===" "){left+=4*z;continue}
+    const rows=letters[char],w=char==="I"||char==="1"?4:char==="M"||char==="W"?7:6;
+    if(c)rows.forEach((mask,j)=>{
+      for(let k=0;k<w;k++)if(mask&(1<<(w-1-k)))rect(c,left+k*z,y+j*z,z,z,color);
+    });
+    left+=(w+1)*z;
+  }
+  return left;
+}
+function sprite(c,x,y,pattern,palette,z=1){
+  pattern.forEach((row,j)=>{
+    for(let i=0;i<row.length;i++)if(palette[row[i]])rect(c,x+i*z,y+j*z,z,z,palette[row[i]]);
+  });
+}
+function makeLogo(){
+  const title=$("wordmark"), a="YESTERDAY IS MY ",b="TEAMMATE";
+  title.width=pixels(null,a+b,0,0,null,2)-2;title.height=17;
+  const w=title.getContext("2d");
+  pixels(w,a+b,0,3,"#66370f",2);
+  pixels(w,a+b,0,2,"#a25c16",2);
+  const end=pixels(w,a,0,0,"#ffebbc",2);
+  pixels(w,b,end,0,"#ffb12d",2);
+  w.globalCompositeOperation="source-atop";rect(w,0,0,title.width,1,"#fff5bf88");
+  const c=$("logo").getContext("2d");
+  for(const [x,y,len,col] of [[5,4,9,"#d58620"],[1,8,11,"#905624"],[7,11,8,"#ef9c25"],[1,14,8,"#905624"],[6,17,12,"#ffc14a"],[0,21,11,"#b8751b"],[6,25,10,"#f4a127"],[2,28,8,"#8b5120"]])rect(c,x,y,len,2,col);
+  for(const y of [1,27]){
+    rect(c,12,y,25,4,"#ffad26");rect(c,14,y,21,1,"#ffe49a");
+    rect(c,12,y+3,25,1,"#ba6614");
+  }
+  for(const [y,l] of [[5,14],[7,14],[9,15],[11,17],[13,19],[15,21]]){
+    for(const yy of [y,30-y]){rect(c,l,yy,3,2,"#ffbb43");rect(c,46-l,yy,3,2,"#ffbb43")}
+  }
+  for(let i=0;i<3;i++)rect(c,19+i*2,8+i*2,11-i*4,2,i?"#ffa620":"#ffdf74");
+  for(let i=0;i<3;i++)rect(c,23-i*2,21+i*2,3+i*4,2,i?"#ffad24":"#ffdf74");
+  rect(c,24,16,1,3,"#fff6c4");
+}
+const suit=[
+ "......#########......",
+ "....##wwwwwwwww##....",
+ "...#wwwqqwwwwwwww#...",
+ "..#wwwqqwwwwwwwwww#..",
+ "..#wwww###########w#.",
+ ".#www##hhhhhhhhhhh##.",
+ ".#qww#hhjjjjjjjjjjj#.",
+ ".#qww#hjjjccjjjjccj#.",
+ ".#qww#jjjjccjjjjccj#.",
+ ".#gqw#jjjjttjjjjttj#.",
+ ".#gqqq#jjjjjjjjjjj#..",
+ "..#ggqq###########...",
+ ".#####qqqwwwwwwq#....",
+ "#ggo#booggggggo#.....",
+ "#gao#wqq##www#ww#....",
+ "#bao#www#qwgq#qw#....",
+ "#boo#qqg#qqqq#gg#....",
+ ".###o###boooob##.....",
+ "...#ggqqg###qqg#.....",
+ "...#gqqq#..#qww#.....",
+ "...#oooo#..#oooo#....",
+ "....####....####....."
+];
+const suitInk={"#":"#100c0b",w:"#fff8dd",q:"#ffd574",g:"#fda72f",o:"#c66a17",a:"#ffc14a",b:"#794222",h:"#44505b",j:"#101923",c:"#c6ffff",t:"#55e5fb"};
+function astronaut(c,x,y,face=1){
+  c.save();c.translate(x,y);c.scale(face,1);sprite(c,-10,-11,suit,suitInk);c.restore();
+}
+function ghost(c,x,y,color,z=1,face=1,alpha=.83){
+  c.save();c.translate(x,y);c.scale(z*face,z);c.globalAlpha*=alpha;
+  const white=mix(color,"#ffffff",.60),mid=mix(color,"#070c19",.30),dark=mix(color,"#070c19",.5),deep=mix(color,"#04061b",.84);
+  // Horizontal spans form a rounded head and an uneven, trailing hem.
+  const sides=[5,3,2,1,1,0];
+  for(let i=0;i<17;i++){
+    const s=sides[i]||0;
+    rect(c,-10+s,-10+i,20-2*s,1,i<2?white:i>14?mid:color);
+    if(i>1){
+      rect(c,-10+s,-10+i,1,1,white);rect(c,9-s,-10+i,1,1,dark);
+      if(i>4)rect(c,8-s,-10+i,1,1,mid);
+    }
+  }
+  rect(c,-10,7,2,2,mid);rect(c,-10,9,2,1,color);
+  rect(c,-7,7,5,2,mid);rect(c,-6,9,3,1,dark);
+  rect(c,0,7,4,2,mid);rect(c,1,9,2,1,dark);
+  rect(c,6,7,4,2,mid);rect(c,7,9,3,1,dark);
+  rect(c,-6,-6,2,1,white);rect(c,-7,-5,1,2,white);
+  for(const i of [-3,4]){
+    rect(c,i,-3,3,5,deep);rect(c,i+1,-3,1,1,"#ffffff80");
+  }
+  rect(c,-6,2,2,1,white);rect(c,7,2,2,1,white);
+  for(const [i,j] of [[-7,5],[-4,6],[1,5],[5,6],[7,4]])rect(c,i,j,1,1,dark);
+  c.restore();
+}
+function ellipse(c,x,y,rx,ry,col,dashes=0,thick=1){
+  for(let i=0;i<240;i++){
+    if(dashes&&(i+6)%dashes<4)continue;
+    const angle=i*Math.PI/120;
+    rect(c,Math.round(x+rx*Math.cos(angle)),Math.round(y+ry*Math.sin(angle)),1,thick,col);
+  }
+}
+function star(c,x,y,r,col){
+  rect(c,x-r,y,2*r+1,1,col);rect(c,x,y-r,1,2*r+1,col);
+  if(r>2)rect(c,x-1,y-1,3,3,col);
+}
+function drawHologram(mixed=false){
+  const c=$("hologram").getContext("2d");
+  c.clearRect(0,0,176,95);
+  glow(c,88,43,56,"#0c959d",.23);
+  for(let i=0;i<120;i++){
+    const x=(i*53+23)%164+6,y=(i*i*7+11*i)%83+4;
+    rect(c,x,y,i%8?1:2,1,i%5?"#8ef8fa24":"#ffb93977");
+  }
+  for(const [x,y,r] of [[24,45,2],[48,21,3],[128,14,2],[140,46,3],[110,6,1],[57,63,1],[157,30,1],[20,67,1]]){
+    glow(c,x,y,7,"#ffae26",.13);star(c,x,y,r,r>1?"#ffc35b":"#99672c");
+  }
+  for(const [x,y,h] of [[35,50,7],[55,39,8],[121,34,7],[129,54,7],[68,57,9],[111,61,6],[101,62,9],[77,63,5],[83,60,8],[94,56,10]]){
+    rect(c,x,y,1,h,"#40d8eb44");rect(c,x,y+h-1,1,1,"#71fbff");
+  }
+  for(const [r,ry,col,gap] of [[66,14,"#583e1c",22],[56,11,"#95672b",40],[49,9,"#46341e",0],[37,7,"#b2833f",57],[29,5,"#267577",0],[25,4,"#4db5b6",0],[17,2,"#64edf0",0]]){
+    ellipse(c,88,75,r,ry,col,gap);
+  }
+  for(const [x,y] of [[28,71],[57,84],[119,67],[136,78],[79,88]])rect(c,x,y,5,1,"#f9b944");
+  c.save();c.translate(88,75);c.scale(1,.24);glow(c,0,0,45,"#18f4ff",.56);c.restore();
+  const hologhosts=mixed?[[55,32,1,"#4be3ed"],[121,39,-1,rose]]:[[88,34,1,"#4be3ed"]];
+  for(const [x,y,f,col] of hologhosts){
+    glow(c,x,y,37,col,.36);
+    ghost(c,x,y,col,2,f,.95);
+    for(let j=-20;j<20;j+=3)rect(c,x-20,y+j,40,1,"#0724252e");
+    for(const [dx,dy,len] of [[-26,-2,11],[-24,9,8],[-32,14,6],[-14,23,2],[9,21,3],[-36,0,5]])
+      rect(c,x+f*dx,y+dy,f*len,1,col+"bd");
+  }
+  if(mixed){
+    for(const [y,f,color] of [[29,1,aqua],[40,-1,rose]]){
+      rect(c,81,y,15,2,color);
+      for(let i=0;i<5;i++)rect(c,87+f*(7-i),y-f*i,2,2,color);
+    }
+    glow(c,116,75,15,rose,.15);
+  }
+}
+makeLogo();
+ghost($("ghost-icon").getContext("2d"),12,12,amber,1,1,1);
+
+const TILE=32, map=$("map"), ctx=map.getContext("2d");
+const X=p=>p%COLS*TILE+16, Y=p=>Math.floor(p/COLS)*TILE+16;
+const isWall=(l,x,y)=>l.rows[y]?.[x]==="#";
+const inSet=(points,x,y)=>points.some(([i,j])=>x===i&&y===j);
+function hash(x,y,n=0){
+  let t=Math.imul(x+129,198491317)^Math.imul(y+29,6542989)^Math.imul(n+3,357239);
+  t=Math.imul(t^(t>>>16),73244475);return (t^(t>>>16))>>>0;
+}
+function brackets(c,x,y,w,h,len,color){
+  for(const i of [0,1])for(const j of [0,1]){
+    rect(c,x+i*(w-len),y+j*(h-1),len,1,color);
+    rect(c,x+i*(w-1),y+j*(h-len),1,len,color);
+  }
+}
+function floorTile(c,l,x,y){
+  const r=hash(x,y);
+  rect(c,0,0,32,32,"#332b1f");
+  rect(c,1,1,31,31,["#171614","#191712","#151513","#181713"][r%4]);
+  rect(c,1,1,31,1,"#211e17");rect(c,1,1,1,31,"#1e1c16");
+  for(let k=0;k<19;k++){
+    const u=hash(x,y,k);
+    rect(c,2+u%28,2+(u>>10&255)%28,1+(k%3===0?1:0),1,["#342d201f","#07060231","#ffd5890b"][k%3]);
+  }
+  if(isWall(l,x,y-1)){
+    const g=c.createLinearGradient(0,0,0,12);g.addColorStop(0,"#060401d6");g.addColorStop(1,"#06040100");
+    rect(c,0,0,32,12,g);
+  }
+  if(isWall(l,x-1,y))rect(c,0,0,3,32,"#04030255");
+  if(isWall(l,x+1,y))rect(c,30,0,2,32,"#04030244");
+  if(isWall(l,x,y+1))rect(c,0,30,32,2,"#04030266");
+  if(!isWall(l,x-1,y)&&!isWall(l,x,y-1)){
+    star(c,0,0,1,"#514125");rect(c,0,0,1,1,"#917040");
+  }
+  if(inSet(l.vents,x,y)){
+    rect(c,8,11,17,11,"#2c271e");rect(c,8,11,16,10,"#0b0b0a");
+    for(let i=0;i<4;i++)rect(c,10,12+i*2,12,1,"#3c3426");
+    brackets(c,8,11,17,11,2,"#5d4928");
+  }else if(r%7===0){
+    rect(c,4,5,2,1,"#514021");rect(c,4,7,4,1,"#382e1f");
+  }else if(r%5===0){
+    for(let f=0;f<3;f++)rect(c,24+2*f,27,1,2,"#423523");
+  }
+}
+function wallTile(c,l,x,y){
+  const n=isWall(l,x,y-1),s=isWall(l,x,y+1),w=isWall(l,x-1,y),e=isWall(l,x+1,y);
+  const r=hash(x,y,88),h=s?32:25;
+  const lit=inSet(l.lamps,x,y);
+  const bronze="#875222", gold="#e59b38", dark="#171108";
+  rect(c,0,0,32,32,"#110e08");
+  // Upper planes, contact joints, and inset access panels
+  rect(c,1,1,31,h-1,"#694219");
+  rect(c,2,2,29,h-3,"#302315");
+  rect(c,3,3,28,h-5,"#443019");
+  rect(c,4,4,26,h-7,["#2f2316","#302314","#332613","#342613"][r%4]);
+  rect(c,2,h-2,29,2,"#1c140b");
+  rect(c,30,2,2,h-3,"#231808");
+  for(let j=0;j<13;j++){
+    let d=hash(x,y,j);
+    rect(c,5+d%21,5+(d>>12&255)%(h-10),1+d%3,1,j%2?"#ffb94009":"#0c060233");
+  }
+  // Peripheral trunking runs across the boundary walls.
+  const outer=x===0||y===0||x===COLS-1||y===ROWS-1;
+  if(outer&&((w&&e)||(n&&s))){
+    c.save();
+    if(n&&s){c.translate(32,0);c.rotate(Math.PI/2)}
+    const len=n&&s?32:h;
+    const yy=Math.floor(len/2)-4;
+    rect(c,0,yy-1,32,10,"#211706");
+    rect(c,0,yy,32,1,"#63401c");rect(c,0,yy+7,32,1,"#523319");
+    for(let i=0;i<2;i++){
+      rect(c,0,yy+2+3*i,32,2,"#3e2911");
+      rect(c,0,yy+2+3*i,32,1,"#82501e");
+    }
+    if(r%3!==1){
+      rect(c,4,yy-2,24,13,"#120e07");rect(c,5,yy-1,22,11,"#62401a");
+      rect(c,6,yy,20,9,"#302111");rect(c,8,yy+2,16,5,"#22180d");
+      if(r%2){
+        for(let j=0;j<6;j++)rect(c,10+j*2,yy+2,1,5,"#533719");
+      }else{
+        rect(c,9,yy+3,2,2,lit?"#ffb933":"#a16b27");
+        rect(c,13,yy+3,2,2,"#744418");rect(c,18,yy+3,5,1,"#503217");
+      }
+    }else{
+      for(const m of [4,24]){rect(c,m,yy-1,4,10,"#211609");rect(c,m+1,yy-1,2,10,bronze)}
+    }
+    c.restore();
+  }else{
+    brackets(c,5,5,23,h-10,3,"#805023");
+    if(r%4===0||(!n&&!s&&r%2)){
+      rect(c,9,7,14,h-14,"#1d150b");
+      for(let i=0;i<6;i++)rect(c,10+i*2,8,1,h-16,"#523516");
+    }else if(r%3===0){
+      for(let i=0;i<5;i++)for(let j=0;j<5;j++)rect(c,8+i*3+j,Math.floor(h/2)+2-j,2,1,"#775023");
+    }else{
+      rect(c,8,8,6,1,"#583c1c");rect(c,8,10,3,1,"#553716");
+      rect(c,20,h-9,3,2,"#694118");
+    }
+  }
+  if(!s){
+    rect(c,0,h,32,7,"#261908");
+    rect(c,0,h,32,1,"#774215");rect(c,0,h+1,32,1,"#4d2e0f");
+    rect(c,0,h-2,32,1,"#b2681d");rect(c,0,h-1,32,1,gold);
+    rect(c,0,31,32,1,"#0d0b07");rect(c,1,30,30,1,"#553212");
+    for(let a of [1,27]){rect(c,a,h,3,6,"#171005");rect(c,a,h,1,5,bronze)}
+    if(!lit)for(let i=0;i<5;i++)rect(c,10+i*3,h+2,2,2,"#120d06");
+  }
+  if(!n){
+    rect(c,0,0,32,3,dark);rect(c,0,1,32,1,y===0?"#af6b20":gold);
+    rect(c,0,2,32,1,bronze);rect(c,4,2,9,1,"#ab641d");
+  }
+  for(const [side,xx] of [[!w,0],[!e,31]]){
+    if(!side)continue;
+    const dx=xx===0?1:-1;
+    rect(c,xx,0,1,32,dark);
+    rect(c,xx+dx,1,1,h-1,xx===0&&x>0?"#f3a634":"#c7852f");
+    rect(c,xx+2*dx,2,1,h-3,"#71411b");
+    if(s)rect(c,xx+dx,0,1,2,"#ce892f");
+  }
+  if(lit&&!s){
+    rect(c,6,23,20,7,"#1a1105");rect(c,8,24,16,5,"#995413");
+    rect(c,9,25,14,3,"#ff9a18");rect(c,10,25,12,2,"#fff1a3");
+  }
+  if(y===ROWS-1&&lit){
+    rect(c,6,0,20,5,dark);rect(c,8,1,16,3,"#ff9116");rect(c,9,1,14,2,"#ffe994");
+  }
+  if((x===0||x===COLS-1)&&[2,5,7].includes(y)){
+    const lx=x===0?27:0;
+    rect(c,lx,6,5,20,dark);rect(c,lx+1,8,3,16,"#ff9412");rect(c,lx+2,9,1,14,"#fff5a2");
+  }
+  if(outer&&((!n&&!e)||(!n&&!w)||(!s&&!w&&x===0&&y===ROWS-1)||(!s&&!e&&x===COLS-1&&y===ROWS-1))){
+    rect(c,7,7,18,18,"#150f08");rect(c,8,8,16,16,bronze);rect(c,9,9,14,14,"#3b2a12");
+    brackets(c,8,8,16,16,4,"#cb8031");rect(c,12,12,8,8,dark);
+    rect(c,14,14,4,4,"#a16923");
+  }
+}
+function buildRoom(l){
+  const base=document.createElement("canvas");
+  base.width=map.width;base.height=map.height;
+  const c=base.getContext("2d");
+  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+    c.save();c.translate(x*TILE,y*TILE);
+    (isWall(l,x,y)?wallTile:floorTile)(c,l,x,y);
+    c.restore();
+  }
+  // Lamps cast warm pools onto nearby tiles.
+  c.save();c.globalCompositeOperation="lighter";
+  for(const [x,y] of l.lamps){
+    const px=32*x+16,py=32*y+(y===9?2:26);
+    glow(c,px,py,38,"#fc7807",.24);glow(c,px,py,13,"#ff910c",.36);
+  }
+  for(const x of [29,515])for(const y of [80,176,240])glow(c,x,y,26,"#ff870c",.25);
+  c.restore();
+  l.background=base;
+}
+function wire(c,points,color,active){
+  const pts=points.map(([x,y])=>[Math.round(x*32+16),Math.round(y*32+16)]);
+  c.save();
+  c.beginPath();
+  for(const [i,[x,y]] of pts.entries())i?c.lineTo(x+.5,y+.5):c.moveTo(x+.5,y+.5);
+  c.lineJoin="round";c.lineWidth=5;c.strokeStyle="#090b0ad4";c.stroke();
+  c.lineWidth=3;c.strokeStyle=active?color+"99":color+"26";c.stroke();
+  c.lineWidth=1;c.setLineDash(active?[]:[5,4]);
+  c.strokeStyle=active?"#e3ffff":color+"db";
+  if(active){c.shadowColor=color;c.shadowBlur=5}
+  c.stroke();
+  for(const [x,y] of pts.slice(1,-1)){
+    rect(c,x-2,y-2,5,5,"#13120e");brackets(c,x-2,y-2,5,5,3,active?color:mix(color,"#14140e",.44));
+    rect(c,x,y,1,1,active?"#ffffff":color);
+  }
+  c.restore();
+}
+function padTile(c,p,index,on,occupied){
+  const color=index?rose:aqua,shade=mix(color,"#060806",.72);
+  c.save();c.translate(X(p),Y(p));
+  glow(c,0,0,on?38:30,color,on?.44:.25);
+  // Octagonal pressure plate, rim and travel.
+  const layer=(x,y,w,h,b,a)=>{
+    rect(c,x+b,y,w-2*b,h,a);rect(c,x,y+b,w,h-b*2,a);
+    for(let k=1;k<b;k++)rect(c,x+b-k,y+k,w-2*(b-k),h-2*k,a);
+  };
+  if(occupied){
+    layer(-14,0,28,15,4,"#080d0e");
+    layer(-13,1,26,12,4,on?color:shade);
+    layer(-11,2,22,9,3,"#0a1615");
+    rect(c,-6,12,12,1,on?"#edffff":color);
+    rect(c,-18,-14,9,10,"#0a1214");pixels(c,index?"B":"A",-17,-13,color);
+    if(on)brackets(c,-16,-2,32,18,4,color);
+    c.restore();return;
+  }
+  layer(-14,-10,28,25,4,"#080d0e");
+  layer(-13,-9,26,23,4,shade);
+  layer(-12,-8,24,21,4,mix(color,"#050b09",.4));
+  const y=on?-8:-11;
+  layer(-13,y,26,22,4,color);layer(-12,y+1,24,20,4,shade);layer(-10,y+3,20,16,3,on?color:"#0b2022");
+  rect(c,-6,y,12,1,"#efffff");rect(c,-4,12,8,1,color);
+  pixels(c,index?"B":"A",-6,y+4,on?"#102221":color,2);
+  if(on){brackets(c,-16,-14,32,30,5,color);glow(c,0,2,17,color,.3)}
+  c.restore();
+}
+function gate(c,p,kind,on,armed){
+  c.save();c.translate(X(p),Y(p));
+  const a=kind==="B"?rose:aqua,b=kind==="X"?rose:a;
+  glow(c,0,0,31,a,on?.09:.20);
+  if(!on){
+    rect(c,-9,-14,18,28,"#061516d9");
+    for(let i=0;i<3;i++){
+      const x=-7+i*6,col=i===0?a:i===2?b:mix(a,b,.5);
+      rect(c,x-1,-14,5,28,col+"3d");rect(c,x,-14,3,28,col+"cb");
+      rect(c,x+1,-14,1,28,mix(col,"#ffffff",.65));
+    }
+    rect(c,-9,-7,18,14,"#0b1919");rect(c,-8,-6,16,12,"#142426");
+    if(kind==="X"){
+      pixels(c,"A",-7,-3,a);pixels(c,"B",1,-3,b);
+    }else{
+      // Lock
+      rect(c,-3,-4,6,5,a);rect(c,-2,-3,4,4,"#142426");
+      rect(c,-5,-1,10,7,a);rect(c,-1,1,2,3,"#172121");
+    }
+  }else{
+    for(const dx of [-6,2])for(let i=0;i<5;i++){
+      rect(c,dx+i,i-4,2,2,green);rect(c,dx+i,4-i,2,2,green);
+    }
+  }
+  for(const sign of [-1,1]){
+    const y=sign<0?-18:12,col=on?green:sign<0?a:b;
+    rect(c,-13,y,26,7,"#080c0d");rect(c,-11,y+1,22,5,mix(col,"#0e1719",.6));
+    rect(c,-9,y+(sign<0?4:1),18,2,col);
+    for(const x of [-11,9])rect(c,x,y+2,2,3,col);
+    if(armed&&sign===-1)glow(c,0,-14,18,a,.7);
+  }
+  c.restore();
+}
+function exitTile(c,p){
+  c.save();c.translate(X(p),Y(p));
+  glow(c,0,0,47,"#31ef83",.28);
+  rect(c,-14,-16,28,33,"#071b12");rect(c,-13,-15,26,32,"#228b52");
+  rect(c,-12,-14,24,31,green);rect(c,-10,-12,20,29,"#113d26");
+  rect(c,-9,-11,18,27,"#0b241b");
+  for(let y=-10;y<=12;y+=2)rect(c,-8,y,17,1,"#63f7951a");
+  rect(c,-15,13,30,4,"#214635");rect(c,-14,13,28,2,green);
+  rect(c,-9,16,18,1,"#37b672");rect(c,-7,18,14,1,"#286e49");
+  rect(c,-6,-1,12,3,green);for(let i=0;i<7;i++)rect(c,i,-6+i,3,3,green);
+  for(let i=0;i<7;i++)rect(c,i,6-i,3,3,green);
+  rect(c,-16,-26,32,11,"#0c1e13");pixels(c,"EXIT",-12,-24,green);
+  glow(c,0,-9,28,"#46ff88",.14);
+  c.restore();
+}
+
+function renderMap(l,s,c=ctx,mode=NORMAL){
+  if(!l.background)buildRoom(l);
+  c.drawImage(l.background,0,0);
+  l.wires.forEach((pts,i)=>wire(c,pts,i?rose:aqua,s.sensed&(1<<i)));
+  l.plates.forEach((p,i)=>padTile(c,p,i,s.sensed&(1<<i),s.p===p||s.ghosts.some(g=>g.p===p)));
+  l.doors.forEach(p=>gate(c,p,l.tiles[p],pass(l,p,s.open),!!(s.pressed&1)));
+  if(l.deadline){
+    const p=l.doors[1],x=X(p),y=Y(p)-32,remaining=Math.max(0,l.deadline-s.t);
+    const col=s.open&2?green:remaining?amber:"#ff8366";
+    rect(c,x-13,y-7,27,15,"#120e0b");brackets(c,x-13,y-7,27,15,3,col);
+    pixels(c,"T"+pad(remaining,2),x-10,y-3,col);
+    for(let j=0;j<l.deadline;j++)rect(c,x-9+j*5,y+5,4,1,j<remaining?col:"#54321c");
+  }
+  exitTile(c,l.exit);
+  const counts=new Map();
+  for(const g of s.ghosts)counts.set(g.p,(counts.get(g.p)||0)+1);
+  const seen=new Map();
+  s.ghosts.forEach((g,i)=>{
+    const n=counts.get(g.p)+(s.p===g.p?1:0),k=seen.get(g.p)||0;
+    seen.set(g.p,k+1);
+    const x=X(g.p)+(n>1?Math.round(-7+k*14/(n-1)):0);
+    const y=Y(g.p)-(atPlate(l,g.p)?5:0);
+    glow(c,x,y,23,colors[i],.29);
+    ghost(c,x,y,colors[i],1,g.face,.72);
+    rect(c,x-4,y+12,8,1,colors[i]);
+    if(n===1&&reversed(mode,i+1)){
+      for(const left of [x-5,x+1])for(let k=0;k<4;k++){
+        rect(c,left+k,y-16+k,2,1,colors[i]);rect(c,left+k,y-16-k,2,1,colors[i]);
+      }
+    }
+  });
+  const x=X(s.p),y=Y(s.p),lift=atPlate(l,s.p)?-3:0;
+  glow(c,x,y,31,"#ffa328",.28);
+  rect(c,x-9,y+10,18,3,"#08060494");rect(c,x-12,y+11,24,1,"#100d098c");
+  astronaut(c,x,y+lift,s.face);
+  const arrowY=y-20+lift;
+  for(let i=0;i<5;i++)rect(c,x-5+i,arrowY+i,11-2*i,1,i<2?"#ffe39a":amber);
+  if(!s.t)brackets(c,x-15,y-14,31,29,5,"#ef9e32");
+  if(s.won)for(const [dx,dy] of [[-16,2],[16,-6],[-11,-16],[8,15]])star(c,x+dx,y+dy,2,green);
+  if(c!==ctx)return;
+  const pos=p=>"第 "+(Math.floor(p/COLS)+1)+" 行第 "+(p%COLS+1)+" 列";
+  map.setAttribute("aria-label","第 "+(l.index+1)+" 关，玩家在"+pos(s.p)+"，出口在"+pos(l.exit)+"。"+l.plates.map((p,i)=>"AB"[i]+" 板在"+pos(p)).join("，")+"。"+l.doors.map(p=>"门在"+pos(p)+(pass(l,p,s.open)?"，已打开":"，已关闭")).join("。"));
+}
+/* UI. Sessions are independent so changing a level never overwrites a route. */
+let index=0,cursor=0,enabled=true,audio=null,preview=null;
+const games=levels.map(l=>begin(l,[],null,MIXED)), cleared=new Set();
+const modeName=mode=>mode===MIXED?"奇正偶逆":"正常时间";
+const game=()=>games[index], current=()=>latest(game()), reviewing=()=>cursor!==current().t;
+const modal=$("modal"), tracks=$("tracks"), empty=$("empty");
+const A='<strong class="a">A</strong>', B='<strong class="b">B</strong>', R='<kbd>R</kbd>', EXIT='<strong class="mint">EXIT</strong>';
+const sounds={
+  move:[[220,0,.045]], wait:[[148,0,.064]], block:[[102,0,.085],[78,.055,.08]],
+  open:[[440,0,.08],[660,.06,.13]], rewind:[[784,0,.09],[587,.05,.09],[392,.11,.1],[196,.17,.14]],
+  undo:[[330,0,.06],[247,.04,.06]],win:[[392,0,.14],[494,.10,.13],[587,.19,.16],[784,.3,.3]],
+  click:[[520,0,.04]]
+};
+function sound(name){
+  if(!enabled)return;
+  try{
+    audio??=new (window.AudioContext||window.webkitAudioContext)();
+    if(audio.state==="suspended")audio.resume().catch(()=>{});
+    for(const [frequency,delay,length] of sounds[name]){
+      const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime+delay;
+      osc.type="square";osc.frequency.value=frequency;
+      gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.023,t+.005);
+      gain.gain.exponentialRampToValueAtTime(.0001,t+length);
+      osc.connect(gain);gain.connect(audio.destination);
+      osc.start(t);osc.stop(t+length+.015);
+    }
+  }catch{/* Sound is optional on browsers without Web Audio. */}
+}
+function resetTrackList(n){
+  tracks.replaceChildren();
+  tracks.className=n>=5?"dense compact":n>=3?"dense":n?"with-signal":"";
+  for(let i=-1;i<n;i++){
+    const row=document.createElement("button"),live=i<0;
+    row.className="track";
+    row.style.setProperty("--tone",live?amber:colors[i]);
+    const name=live?"当前玩家":"幽灵 "+pad(i+1,2);
+    row.innerHTML='<span class="track-head"><span class="track-id"><canvas width="24" height="24" aria-hidden="true"></canvas>'+name+'</span><span class="track-info"><small></small><span class="progress"></span></span></span><span class="cells" aria-hidden="true"></span>';
+    const c=row.querySelector("canvas").getContext("2d");
+    if(live)astronaut(c,12,12);
+    else ghost(c,12,12,colors[i],1,1,1);
+    row.addEventListener("click",()=>inspect(i));
+    tracks.append(row);
+  }
+  if(!n)tracks.append(empty);
+  if(n>0&&n<=2)tracks.insertAdjacentHTML("beforeend",
+    '<div class="signal"><div class="signal-top"><span class="signal-title">'+icon("signal")+'压力板信号</span><span class="signal-state"></span></div><svg class="scope" role="img" aria-label="各压力板逐拍信号" viewBox="0 0 300 84" preserveAspectRatio="none"></svg></div>');
+}
+function showSignals(g,s){
+  const chart=tracks.querySelector(".scope");
+  if(!chart)return;
+  const l=g.level,max=latest(g).t,start=Math.max(0,Math.min(s.t-12,max-16)),stop=Math.min(max,start+16);
+  tracks.querySelector(".signal-state").innerHTML=l.doors.map(p=>{
+    const open=pass(l,p,s.open),name=l.tiles[p]==="X"?"脉冲门":l.tiles[p]+" 门";
+    return `<span class="${open?"mint":""}">${name}${open?"已开":"已关"}</span>`;
+  }).join("　");
+  const tx=t=>28+(t-start)*16;
+  let svg="";
+  for(let i=0;i<=16;i++){
+    const t=start+i,x=tx(t);
+    svg+=`<path stroke="${i%4?"#292218":"#413626"}" d="M${x} 6v58"/>`;
+    if(i%4===0)svg+=`<text x="${x}" y="78" fill="#ae9a77" text-anchor="middle">${t}</text>`;
+  }
+  l.plates.forEach((p,i)=>{
+    const mid=l.plates.length===1?34:20+30*i,h=l.plates.length===1?14:8,col=i?rose:aqua;
+    const y=t=>mid+(g.frames[t].sensed&(1<<i)?-h:h);
+    svg+=`<path stroke="#382f21" d="M28 ${mid+h}h256M28 ${mid-h}h256"/>
+      <text x="10" y="${mid+4}" font-weight="bold" fill="${col}">${"AB"[i]}</text>`;
+    let path=`M28 ${y(start)}`;
+    for(let t=start+1;t<=stop;t++)path+=`H${tx(t)}V${y(t)}`;
+    svg+=`<path d="${path}" stroke="${col}" fill="none" stroke-width="2" />
+          <rect x="${tx(s.t)-2.5}" y="${y(s.t)-2.5}" width="5" height="5" fill="${col}"/>`;
+  });
+  if(s.t<stop)svg+=`<rect x="${tx(s.t)+3}" width="${tx(stop)-tx(s.t)}" height="65" fill="#06070588"/>`;
+  chart.innerHTML=`<g font-family="Consolas, monospace" font-size="12">${svg}</g><path d="M${tx(s.t)} 5v59" stroke="#ffbc53" stroke-dasharray="3 3"/>`;
+}
+function renderTracks(g,s){
+  const n=g.tapes.length;
+  if(tracks.querySelectorAll(".track").length!==n+1)resetTrackList(n);
+  if(!n&&empty.dataset.mode!==g.mode){
+    empty.dataset.mode=g.mode;
+    drawHologram(g.mode===MIXED);
+  }
+  showSignals(g,s);
+  $("ghosts").textContent=n;
+  $("count").setAttribute("aria-label","时间幽灵 "+n+" 个，最多 8 个");
+  tracks.querySelectorAll(".track").forEach((row,i)=>{
+    const live=i===0,tape=live?g.frames:g.tapes[i-1],len=tape.length-1;
+    const playhead=Math.min(len,s.t),ended=playhead===len,reverse=!live&&reversed(g.mode,i);
+    const label=live?(reviewing()?"回看中":s.won?"已抵达":"录制中"):reverse?(ended?"停在起点":"逆行中"):(ended?"停在终点":"正行中");
+    row.classList.toggle("reverse",reverse);
+    const progress=(live&&!reviewing())?pad(playhead):pad(playhead)+"/"+pad(len);
+    const info=row.querySelector("small");
+    info.textContent=label;info.className=(!live&&ended)||reviewing()?"paused":"";
+    row.querySelector(".progress").textContent=progress;
+    row.title=(live?"本轮":"幽灵 "+pad(i,2))+" · "+label+" · "+progress+" Tick"+(reverse?" · 原第 "+(len-playhead)+" 帧":"")+"，点击查看历史";
+    row.setAttribute("aria-label",row.title);
+    const start=Math.max(1,Math.min(playhead-11,len-15));
+    let cells="";
+    for(let j=start;j<start+16;j++){
+      const k=reverse?len-j:j, f=tape[k],cls=!f?"":j===playhead?"now":j<playhead?"past":"future";
+      if(!f){cells+='<span class="cell"></span>';continue}
+      const prior=tape[reverse?k+1:k-1],blocked=reverse?prior.blocked:f.blocked;
+      const glyph=blocked?"×":arrows[Object.keys(motions).find(key=>motions[key]===f.p-prior.p)];
+      const label="Tick "+j+(reverse?" · 原第 "+k+" 帧":"")+" · "+(blocked?"受阻":glyph==="·"?"等待":glyph);
+      cells+='<span class="cell '+cls+'" title="'+label+'">'+glyph+'</span>';
+    }
+    row.querySelector(".cells").innerHTML=cells;
+  });
+}
+function tip(msg,kind=""){
+  $("hint").parentNode.className="tip "+kind;
+  $("hint").innerHTML=msg;
+}
+function guidance(l,g,s){
+  const n=g.tapes.length, p=atPlate(l,s.p);
+  if(reviewing())return tip("正在回看第 "+s.t+" 拍。按 <kbd>→</kbd> 逐步查看，按 <kbd>End</kbd> 返回当前。","review");
+  if(s.won)return tip("已到达 "+EXIT+"，本关完成。可回看历史或按 <kbd>Z</kbd> 撤销最后一步。");
+  const nextReverse=reversed(g.mode,n+1);
+  if(l.deadline){
+    if(g.mode===NORMAL)return tip("正常时间到达 "+B+" 至少要 9 拍。按 <kbd>T</kbd> 切换到「奇正偶逆」，赶在第 4 拍进门。","warn");
+    if(s.p%COLS>=12)return tip("已穿过限时门。继续向右，再向上前往 "+EXIT+"。");
+    if(!n)return tip(B+" 门只供电 4 拍。先踩 "+A+" 板再回溯，让 01 为你打开左边的门。");
+    if(nextReverse){
+      if(s.t>=l.deadline&&g.frames[s.t-l.deadline].p===l.plates[1])
+        return tip("4 拍前你在 "+B+" 板上。现在按 "+R+"，幽灵就能在第 4 拍退回板上。");
+      const hit=g.frames.findLastIndex(f=>atPlate(l,f.p)===2);
+      if(hit<0)return tip("穿过左边的 "+A+" 门，踩到 "+B+" 板后继续走 4 拍，让逆行幽灵准时返回。");
+      const extra=s.t-hit;
+      if(extra>4)return tip("离开 "+B+" 已超过 4 拍。按 <kbd>Z</kbd> 撤销到离板后第 4 拍。");
+      return tip("离开 "+B+" 板后再走 "+(4-extra)+" 拍，再按 "+R+" 回溯。");
+    }
+    if(s.t>=l.deadline)return tip(B+" 门供电结束。撤销到本轮开头，检查逆行幽灵是否在第 4 拍踩板。","warn");
+    return tip("向右直走，第 4 拍进 "+B+" 门，与逆行幽灵踩板同步。");
+  }
+  if(l.relay){
+    if(nextReverse&&n===1&&g.frames.some(f=>atPlate(l,f.p)===2))
+      return tip("让 02 在第 9 拍退回 "+B+"。离开板子后等 8 拍，再按 "+R+"。");
+    if(s.p===l.doors[0])return tip("同步成功！门再次关闭时仍可离开门格，继续向右走。");
+    if(s.open&&s.p!==l.doors[0])return tip("开门脉冲仅持续这一拍。按 <kbd>Z</kbd> 撤销，趁门开启时进入。","warn");
+    if(s.pressed&1&&!(s.sensed&2))return tip(A+" 已触发！下一拍让 "+B+" 刚好被踩下，同时向右进门。");
+    if((s.pressed&2)&&!s.open)return tip(B+" 触发时机不对。需要先踩 "+A+"，恰好下一拍踩 "+B+"。","warn");
+    if(p&&n<2)return tip("已站上 "+(p===1?A:B)+" 板，按 "+R+" 记录这一拍。两板的触发时间需相差 1 拍。");
+    if(s.p%COLS>11)return tip("已通过脉冲门，前往 "+EXIT+"。");
+    if(s.blocked&&s.p===l.doors[0]-1)return tip("脉冲门未开。按下 "+A+" 后的下一拍必须同时触发 "+B+" 并进门。","warn");
+    return tip("先触发 "+A+"，恰好下一拍触发 "+B+"。门只在 "+B+" 触发的这一拍开放。");
+  }
+  if(p===2&&n===1&&nextReverse){
+    let wait=0;
+    for(let k=s.t;k>0&&g.frames[k-1].p===s.p;k--)wait++;
+    return tip(wait>=13?"已记录 13 拍踩板时间，按 "+R+" 让 02 从这里逆行。":"在 "+B+" 板上再等 "+(13-wait)+" 拍。按 <kbd>Space</kbd> 等待，完成后再回溯。");
+  }
+  if(p&&nextReverse)return tip("下一名幽灵将从这里逆行。先在板上按 <kbd>Space</kbd> 等待，记录需要的踩板时长。");
+  if(p===1&&!(s.ghosts.some(h=>atPlate(l,h.p)===1)))return tip("已站上 "+A+" 板，按 "+R+" 回溯。幽灵会沿你的路线走到这里并停留。");
+  if(p===2&&!(s.ghosts.some(h=>atPlate(l,h.p)===2)))return tip("已站上 "+B+" 板。再按一次 "+R+"，让两个幽灵一起开门。");
+  if(s.blocked&&"AB".includes(l.tiles[s.p+motions[s.key]]))return tip("门还没开。可以按 <kbd>Space</kbd> 等待幽灵到达压力板。","warn");
+  if(l.index===0){
+    if(!n)return tip("走到 "+A+" 压力板上，按 "+R+" 回溯，让过去的自己为你开门。");
+    if(s.open&1)return tip(A+" 门已开启。穿过门，前往绿色出口 "+EXIT+"。");
+    if(g.tapes.some(t=>atPlate(l,t[t.length-1].p)===1))return tip("幽灵会重演你的操作。向右前进，在 "+A+" 门开启后穿过它。");
+    return tip("让一名幽灵停在 "+A+" 板上。走到板上后按 "+R+" 回溯。");
+  }
+  if(!n)return tip("分别让两名幽灵踩住 "+A+" 和 "+B+" 板。先到 "+A+" 板，再按 "+R+"。");
+  if(n===1&&nextReverse)return tip("穿过 "+A+" 门，在 "+B+" 板上等 13 拍再回溯。02 会从终点倒放这段等待。");
+  if(!g.tapes.some(t=>atPlate(l,t[t.length-1].p)===2))return tip("穿过 "+A+" 门，站在 "+B+" 板上再按 "+R+" 回溯。");
+  return tip("与两名幽灵同步前进，依次穿过 "+A+"、"+B+" 两扇门，到达 "+EXIT+"。");
+}
+function render(){
+  const g=game(),s=g.frames[cursor],l=g.level,max=current().t,old=reviewing();
+  for(const m of [NORMAL,MIXED])$(m).setAttribute("aria-pressed",String(g.mode===m));
+  $("number").textContent="LEVEL "+pad(index+1,2);
+  $("title").textContent=l.name;
+  $("tick").textContent=pad(cursor);
+  renderMap(l,s,ctx,g.mode);renderTracks(g,s);
+  $("readout").textContent=pad(cursor)+" / "+pad(max);
+  $("live").hidden=!old;
+  $("first").disabled=$("prev").disabled=cursor===0;
+  $("last").disabled=$("next").disabled=!old;
+  const scrub=$("scrub");
+  scrub.disabled=!max;scrub.max=max;scrub.value=cursor;
+  scrub.setAttribute("aria-valuetext","第 "+cursor+" 拍，共 "+max+" 拍");
+  scrub.style.setProperty("--pos",(max?cursor/max*100:0)+"%");
+  document.querySelectorAll("[data-move]").forEach(el=>el.disabled=old||s.won);
+  $("undo").disabled=old||(!max&&!g.before);
+  $("undo").title=old?"返回当前后可撤销":max?"撤销第 "+max+" 拍（Z）":!g.before?"还没有可撤销的操作":
+    (g.tapes.length?"撤销回溯，恢复上一轮":"撤销关卡重置")+"，保留"+modeName(g.mode)+"（Z）";
+  $("reset").disabled=old;
+  const main=$("rewind");
+  main.disabled=old;
+  const mode=s.won?"clear":g.tapes.length===LIMIT?"full":"normal";
+  if(main.dataset.mode!==mode||mode==="clear"){
+    main.dataset.mode=mode;
+    if(s.won){
+      const next=index<levels.length-1?"下一关":"通关记录";
+      main.innerHTML=icon("forward")+next;main.title=next;
+    }else{
+      main.innerHTML=icon("rewind")+"<span>"+(mode==="full"?"已满":"回溯")+"</span><kbd>R</kbd>";
+      main.title=mode==="full"?"已达 8 个幽灵上限":"回溯至本轮开始（R）";
+    }
+  }
+  guidance(l,g,s);
+}
+function showTick(t){
+  cursor=Math.min(current().t,Math.max(0,Number(t)));render();
+}
+function switchMode(mode){
+  if(game().mode===mode)return;
+  const old=reviewing(),at=cursor;
+  for(let i=0;i<games.length;i++)games[i]=inMode(games[i],mode);
+  if(current().won)cleared.add(index);
+  showTick(old?at:current().t);
+  sound("click");
+}
+function perform(key){
+  if(modal.open)return;
+  const g=game(),s=current();
+  if(reviewing()){tip("历史回看已暂停输入。按 <kbd>End</kbd> 或点击「返回当前」继续。","review");return}
+  if(key==="Z"){
+    if(!s.t&&!g.before)return;
+    games[index]=undo(g);sound("undo");showTick(current().t);
+    if(!s.t){
+      if(current().won)cleared.add(index);
+      tip("已撤销"+(g.tapes.length?"回溯":"重置")+"，回到第 "+(game().tapes.length+1)+" 轮第 "+current().t+" 拍。时间模式保持为「"+modeName(game().mode)+"」。");
+    }
+  }else if(key==="RESET"){
+    games[index]=restart(g);sound("undo");showTick(0);
+    if(games[index]!==g)tip("本关已重置。按 <kbd>Z</kbd> 可恢复重置前的进度。");
+  }else if(s.won){
+    if(key==="R")showWin();
+  }else if(key==="R"){
+    if(g.tapes.length>=LIMIT){sound("block");return tip("已有 8 名幽灵。按 <kbd>Z</kbd> 撤销操作，或重置本关。","warn")}
+    if(!s.t){sound("block");return tip("先移动或等待至少 1 拍，再按 "+R+" 回溯。")}
+    games[index]=rewind(g);sound("rewind");showTick(0);
+  }else if(step(g,key)){
+    const f=current();
+    sound(f.won?"win":f.blocked?"block":(f.open&~s.open)?"open":key==="."?"wait":"move");
+    showTick(f.t);
+    if(f.won){cleared.add(index);showWin()}
+  }
+}
+
+function showDialog(title,body){
+  preview=null;
+  $("dialog-title").textContent=title;
+  $("content").innerHTML=body;
+  if(!modal.open)modal.showModal();
+  modal.scrollTop=0;
+}
+function closeDialog(){preview=null;modal.close()}
+$("close").onclick=closeDialog;
+modal.addEventListener("cancel",()=>{preview=null});
+modal.addEventListener("click",e=>{
+  const r=modal.getBoundingClientRect();
+  if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeDialog();
+});
+function choose(i){
+  index=i;closeDialog();showTick(current().t);sound("click");
+  if(current().won)cleared.add(index);
+}
+let preImport=null;
+function downloadSave(){
+  const data=JSON.stringify(saveState(games,index,cursor,cleared));
+  const link=document.createElement("a"),url=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+  link.href=url;link.download="Yesterday-Is-My-Teammate.json";link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function applySave(state){
+  games.splice(0,games.length,...state.games);
+  cleared.clear();state.cleared.forEach(i=>cleared.add(i));
+  index=state.index;
+  closeDialog();showTick(state.cursor);sound("click");
+}
+async function importSave(input){
+  const file=input.files[0];
+  if(!file)return;
+  try{
+    const raw=JSON.parse((await file.text()).replace(/^\uFEFF/,""));
+    const state=readState(raw);
+    state.games.forEach(assertTimeline);
+    if(!modal.open||!input.isConnected)return;
+    preImport=saveState(games,index,cursor,cleared);
+    applySave(state);
+    const boundary=!current().t&&game().before;
+    tip("已读取"+(raw.version===2?"":"旧版")+"存档 · "+modeName(state.mode)+"。"+(boundary?"按 <kbd>Z</kbd> 撤销上次"+(game().tapes.length?"回溯":"重置")+"。":"")+"可在「选择关卡」中撤销导入。");
+  }catch{
+    if(input.isConnected){
+      $("save-info").textContent="读取失败。请检查 JSON 格式和历史位置。原进度已保留。";
+      input.value="";
+    }
+  }
+}
+function pickLevel(){
+  showDialog("选择关卡",levels.map((l,i)=>`
+    <button class="level-item ${i===index?"current":""}" data-level="${i}">
+      <span class="num">${pad(i+1,2)}</span>
+      <span><strong>${l.name} ${i===index?'<span class="accent">· 当前</span>':""}</strong><small>${l.goal}</small></span>
+      ${cleared.has(i)?'<span class="mint" aria-label="已通关">'+icon("check")+'</span>':icon("right")}
+    </button>`).join("")+`
+    <div class="file-actions">
+      <button class="tool" id="export-save">${icon("save")}导出存档</button>
+      <button class="tool" id="import-save">${icon("load")}读取存档</button>
+      ${preImport?'<button class="tool" id="undo-import">撤销导入</button>':""}
+    </div>
+    <input type="file" id="save-file" accept=".json,application/json" hidden>
+    <p class="note" id="save-info" role="status">切关保留进度。关闭或刷新前请导出 JSON。无时间模式的旧版记录默认按正常时间读取。</p>`);
+  $("content").querySelectorAll("[data-level]").forEach(el=>el.onclick=()=>choose(+el.dataset.level));
+  $("export-save").onclick=downloadSave;
+  $("import-save").onclick=()=>$("save-file").click();
+  $("save-file").onchange=e=>importSave(e.target);
+  if(preImport)$("undo-import").onclick=()=>{const state=readState(preImport);preImport=null;applySave(state)};
+}
+function help(){
+  showDialog("玩法说明",`
+    <h3>和过去的自己一起抵达 ${EXIT}</h3>
+    <p>你是有金色箭头的宇航员。用 <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 上、左、下、右移动，<kbd>Space</kbd> 原地等一拍。每次按下消耗 1 Tick，撞墙或撞门也会消耗一拍。停下思考时，时间静止。</p>
+    <h3>用 ${R} 留下幽灵，用 <kbd>T</kbd> 切换时间</h3>
+    <p>回溯时你回到起点，所有幽灵从各自的第 0 拍重新播放。你们可以重叠、相互穿过，也都可以踩板。</p>
+    <p><strong class="accent">正常时间</strong>　全部幽灵从起点正行，重演结束后留在终点。</p>
+    <p><strong class="b">奇正偶逆</strong>　01、03、05、07 正行。02、04、06、08 从记录的终点出现，每拍退回一个历史位置，最终驻留在起点。等待和撞墙照样占一拍，当前关着的门不会改变旧轨迹。</p>
+    <p>切换模式时，已录好的轨迹保持原样。各关本轮都会从第 0 拍重新计算，输入不变，门和玩家的落点可能改变。</p>
+    <p>最多保留 8 名幽灵。至少走过一拍才能回溯。</p>
+    <h3>撤销与存档</h3>
+    <p><kbd>Z</kbd> 撤销本关最后一拍。在第 0 拍，它会撤销上次回溯或重置。撤销回溯会移除刚生成的幽灵，恢复上一轮末尾。时间模式是全局设置，按 <kbd>T</kbd> 切换。</p>
+    <p>保存和读取不消耗拍数，读档后可以继续撤销。要恢复导入前的进度，打开「选择关卡」并点「撤销导入」。</p>
+    <h3>每一拍的顺序</h3>
+    <ol>
+      <li>幽灵先行动，走完的幽灵保持原位。</li>
+      <li>根据幽灵的新位置和你移动前的位置结算压力板与门。</li>
+      <li>你再行动。门只限制进入，即使门关上，你仍可从门格离开。</li>
+    </ol>
+    <p>普通门由同色压力板控制。逆行幽灵在第 0 拍就能压住板子。第三关要先踩下 ${A}，下一拍刚好踩下 ${B}，门只开这一拍。</p>
+    <p>第四关的 ${B} 门只供电到第 4 拍，门上方的数字显示剩余拍数。让逆行幽灵提前踩板，配合你在第 4 拍进门。</p>
+    <h3>查看时间线</h3>
+    <p>亮格表示已播放的步数，圆点为等待，× 为受阻。逆行时间线从右往左读，箭头显示实际位移。点任一时间线查看原始回合。用 <kbd>←</kbd> <kbd>→</kbd> 或滑杆逐拍回看本轮，<kbd>End</kbd> 回到当前。存档导出和读取在「选择关卡」里。</p>
+    <div class="dialog-actions"><button class="action" id="to-solutions">${icon("code")}解法与验证</button><button class="action primary" id="got-it">继续游戏</button></div>`);
+  $("got-it").onclick=closeDialog;
+  $("to-solutions").onclick=()=>solutions(index);
+}
+function grouped(seq){
+  return seq.match(/(.)\1*/g).map(r=>(r[0]==="."?"空格":r[0])+(r.length>1?"×"+r.length:"")).join(" ");
+}
+function solutions(i){
+  const mode=levels[i].deadline?MIXED:game().mode,l=routeFor(levels[i],mode);
+  showDialog("解法与验证",`
+    <div class="ribbon" aria-label="关卡解法">${levels.map((v,k)=>`<button class="tab ${k===i?"on":""}" data-tab="${k}" aria-pressed="${k===i}">LV. ${pad(k+1,2)}</button>`).join("")}</div>
+    <h3>${pad(i+1,2)}　${l.name}　<span class="${mode===MIXED?"b":"accent"}">${modeName(mode)}</span></h3>
+    ${l.deadline&&game().mode===NORMAL?'<p class="warn">本关需要逆行幽灵。回到游戏后按 T 切换到「奇正偶逆」。</p>':""}
+    <p>重置本关后，按顺序输入。每个字母按一次，<kbd>.</kbd> 表示按一次空格，${R} 表示回溯。</p>
+    <div class="route">${l.solution.map((seq,k)=>`
+      <div class="run"><span>第 ${k+1} 轮<small>${seq.length} Tick</small></span>
+        <div><code>${seq}</code> ${k===l.solution.length-1?'<strong class="mint">→ EXIT</strong>':"→ "+R}<small class="key-counts">${grouped(seq)}</small><small>${l.notes[k]}</small></div></div>`).join("")}</div>
+    <p>${l.explain}</p>
+    <p class="note">验证会在独立对局中执行两种模式的通关路线，并逐帧核对历史位置、压力板和门。时间线测试也会检查回溯、撤销和存档兼容性，不影响当前进度。</p>
+    <div id="results" role="status"></div>
+    <div class="dialog-actions"><button class="action" id="back-game">返回游戏</button><button class="action primary" id="verify">${icon("check")}验证关卡与时间线</button></div>`);
+  $("content").querySelectorAll("[data-tab]").forEach(el=>el.onclick=()=>solutions(+el.dataset.tab));
+  $("back-game").onclick=closeDialog;
+  $("verify").onclick=()=>{
+    const tests=runTimelineTests(),results=levels.map(l=>verify(l,l.deadline?MIXED:game().mode));
+    $("results").innerHTML=results.map((r,k)=>`<div><strong class="${r.ok?"mint":"warn"}">${r.ok?"✓ 通过":"× 未通过"} · ${levels[k].name}</strong>${r.ok?"　"+r.n+" 名幽灵 · 末轮 "+r.t+" Tick":""}<br>${r.detail}</div>`).join("")+
+      `<details class="test-list" ${tests.ok?"":"open"}><summary class="${tests.ok?"mint":"warn"}">时间线一致性测试　${tests.passed} / ${tests.total} 通过</summary>
+      <ul>${tests.cases.map(c=>`<li>${c.ok?"✓":"×"} ${c.name}${c.ok?"":" · "+c.error}</li>`).join("")}</ul></details>`;
+    sound(tests.ok&&results.every(r=>r.ok)?"open":"block");
+    $("verify").scrollIntoView({block:"nearest"});
+  };
+}
+function inspect(i){
+  let source=game();
+  const reverse=i>=0&&reversed(source.mode,i+1);
+  // Each rewind retains the complete source round, including its contemporary doors and ghosts.
+  if(i>=0)while(source.tapes.length>i)source=source.before;
+  const end=latest(source).t;
+  showDialog(i<0?"当前玩家 · 本轮历史":"幽灵 "+pad(i+1,2)+(reverse?" · 逆行回看":" · 正行回看"),`
+    <canvas id="inspect-map" class="inspect-map" width="544" height="320" aria-label="所选时间线的历史地图"></canvas>
+    <div class="history-row inspect-bar">
+      <button class="square" id="inspect-first" aria-label="首拍">${icon("first")}</button>
+      <button class="square" id="inspect-prev" aria-label="前一拍">${icon("left")}</button>
+      <span id="inspect-t" class="inspect-index"></span>
+      <button class="square" id="inspect-next" aria-label="后一拍">${icon("right")}</button>
+      <button class="square" id="inspect-end" aria-label="末拍">${icon("end")}</button>
+    </div>
+    <p id="inspect-desc"></p>
+    <p class="note">按 ← → 逐拍查看。${reverse?"地图显示原始回合，宇航员是这一拍幽灵所在的位置。向后播放时，原始帧号递减。":"高亮字母是原始按键，点号代表空格。"}</p>
+    <div class="inspect-log" id="inspect-log"></div>`);
+  preview={source,reverse,t:Math.min(cursor,end),end,seq:source.frames.slice(1).map(f=>f.key).join("")};
+  $("inspect-first").onclick=()=>inspectStep(0);
+  $("inspect-prev").onclick=()=>inspectStep(preview.t-1);
+  $("inspect-next").onclick=()=>inspectStep(preview.t+1);
+  $("inspect-end").onclick=()=>inspectStep(end);
+  inspectStep(preview.t);
+}
+function inspectStep(t){
+  const {source,end,seq,reverse}=preview;
+  preview.t=t=Math.min(end,Math.max(0,t));
+  const k=sourceTick(end,t,reverse),s=source.frames[k],l=source.level;
+  renderMap(l,s,$("inspect-map").getContext("2d"),source.mode);
+  $("inspect-t").textContent=pad(t)+" / "+pad(end);
+  $("inspect-first").disabled=$("inspect-prev").disabled=!t;
+  $("inspect-end").disabled=$("inspect-next").disabled=t===end;
+  const action=!k?"起点":s.key==="."?"等待":(s.key+" "+arrows[s.key]+(s.blocked?" 受阻":""));
+  const desc=l.doors.map(p=>l.tiles[p]==="X"?"脉冲门":l.tiles[p]+" 门").map((name,j)=>name+(pass(l,l.doors[j],s.open)?"已开":"已关"));
+  $("inspect-desc").textContent=(reverse?"逆行 "+pad(t)+" · 原始帧 "+pad(k):"Tick "+pad(t))+" · "+action+"　"+desc.join("，");
+  $("inspect-log").innerHTML=k?seq.slice(0,k-1)+"<mark>"+seq[k-1]+"</mark>"+seq.slice(k):seq;
+  const mark=$("inspect-log").querySelector("mark");
+  if(mark)$("inspect-log").scrollTop=mark.offsetTop-$("inspect-log").offsetTop-36;
+}
+function showWin(){
+  const g=game(),s=current(),all=cleared.size===levels.length,last=index===levels.length-1;
+  const next=last?levels.findIndex((_,i)=>!cleared.has(i)):index+1;
+  showDialog(all?"全部关卡已完成":"关卡完成",`
+    <div class="win-view">
+      <canvas width="48" height="30" id="win-icons"></canvas>
+      <h3>${all?"昨日与你，一起抵达。":g.level.name+" · 通关"}</h3>
+      <p>${g.tapes.length} 名时间幽灵　·　末轮 ${s.t} Tick　·　共 ${s.t+g.tapes.reduce((a,t)=>a+t.length-1,0)} Tick</p>
+    </div>
+    <div class="dialog-actions">
+      <button class="action" id="review-win">${icon("history")}回看</button>
+      <button class="action" id="again">重玩本关</button>
+      <button class="action primary" id="continue">${next>=0?"下一关":"选择关卡"} ${icon("forward")}</button>
+    </div>`);
+  const c=$("win-icons").getContext("2d");
+  ghost(c,12,15,aqua);astronaut(c,36,15);
+  $("continue").onclick=()=>next>=0?choose(next):pickLevel();
+  $("again").onclick=()=>{closeDialog();perform("RESET")};
+  $("review-win").onclick=()=>{closeDialog();showTick(Math.max(0,s.t-1))};
+}
+
+$("select").onclick=pickLevel;
+for(const m of [NORMAL,MIXED])$(m).onclick=()=>switchMode(m);
+$("help").onclick=help;
+$("solution").onclick=()=>solutions(index);
+$("sound").onclick=()=>{
+  enabled=!enabled;
+  $("sound").setAttribute("aria-pressed",String(enabled));
+  $("sound").title=enabled?"关闭音效":"开启音效";
+  $("sound").innerHTML=icon(enabled?"sound":"mute");sound("click");
+};
+document.querySelectorAll("[data-move]").forEach(b=>b.onclick=()=>perform(b.dataset.move));
+$("rewind").onclick=()=>{
+  if(current().won&&!reviewing()){
+    if(index<levels.length-1)choose(index+1);else showWin();
+  }else perform("R");
+};
+$("undo").onclick=()=>perform("Z");
+$("reset").onclick=()=>perform("RESET");
+$("first").onclick=()=>showTick(0);
+$("prev").onclick=()=>showTick(cursor-1);
+$("next").onclick=()=>showTick(cursor+1);
+$("last").onclick=$("live").onclick=()=>showTick(current().t);
+$("scrub").oninput=e=>showTick(e.target.value);
+const timeKeys={ArrowLeft:-1,ArrowRight:1,BracketLeft:-1,BracketRight:1,Home:-Infinity,End:Infinity};
+document.addEventListener("keydown",e=>{
+  const code=e.code;
+  if(e.isComposing||e.altKey||e.metaKey||e.ctrlKey&&code!=="KeyZ")return;
+  if(Object.hasOwn(timeKeys,code)){
+    if(modal.open&&!preview)return;
+    e.preventDefault();
+    if(preview)inspectStep(preview.t+timeKeys[code]);
+    else showTick(cursor+timeKeys[code]);
+    return;
+  }
+  if(modal.open)return;
+  if(code==="KeyT"){e.preventDefault();if(!e.repeat)switchMode(game().mode===MIXED?NORMAL:MIXED);return}
+  if(e.key==="?"){e.preventDefault();help();return}
+  const key=code==="Space"?".":/^Key[WASDRZ]$/.test(code)?code[3]:"";
+  if(!key)return;
+  e.preventDefault();
+  if(e.repeat)return;
+  perform(key);
+  const selector=key==="R"?"#rewind":key==="Z"?"#undo":'[data-move="'+key+'"]';
+  document.querySelectorAll(selector).forEach(b=>b.classList.add("pushed"));
+});
+function liftKeys(){document.querySelectorAll(".pushed").forEach(b=>b.classList.remove("pushed"))}
+document.addEventListener("keyup",liftKeys);window.addEventListener("blur",liftKeys);
+render();
+</script>
+</body>
+</html>
